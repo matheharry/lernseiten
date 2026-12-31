@@ -202,9 +202,22 @@
       gap: var(--space-lg);
     }
     .title-head {
+      position: relative;
       padding-inline-end: var(--orb-clearance);
       display: grid;
       gap: var(--space-md);
+    }
+    .title-image {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
     }
     .lede {
       font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
@@ -309,6 +322,21 @@
     .section-intro {
       display: grid;
       gap: var(--space-xs);
+    }
+    .section-header.quiz-header {
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .section-header.quiz-header .section-status-btn {
+      margin-left: auto;
+    }
+    .quiz-title-img {
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      flex: 0 0 auto;
     }
     .section-status-btn {
       min-height: 44px;
@@ -910,6 +938,10 @@
       }
       .title-head {
         padding-inline-end: 0;
+        padding-bottom: calc(clamp(5rem, 13vw, 12rem) * 0.65);
+      }
+      .title-image {
+        width: clamp(5rem, 13vw, 7.5rem);
       }
     }
 
@@ -947,6 +979,10 @@
         <p class="lede">
           Hier lernst du Schritt für Schritt alle wichtigen Begriffe rund um den Kreis, wie du dein Heft ordentlich führst und wie dir jede Konstruktion mit Zirkel und Geodreieck gelingt.
         </p>
+        <img class="title-image"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798731571/kvy4jcznkvhbbvg0vaax.png"
+             alt="Winkende Person mit Brille und Vollbart"
+             width="1024" height="1024" loading="eager" decoding="async">
       </div>
 
       <!-- Overall Progress & Quick-Jump Pills -->
@@ -1596,11 +1632,15 @@
 
     <!-- SEKTION 6: QUIZ (5 FRAGEN HORIZONTAL) -->
     <section id="sec-quiz" class="learning-section">
-      <div class="section-header">
+      <div class="section-header quiz-header">
         <div class="section-intro">
           <span class="kicker">Etappe 6 · Wissens-Check</span>
           <h2>Kreis-Quiz: 5 Fragen für Profis</h2>
         </div>
+        <img class="quiz-title-img"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795124484/jvdls6qlxwr7cpn0an8m.png"
+             alt="Person mit fragendem Blick und Fragezeichen"
+             width="398" height="398" loading="eager" decoding="async">
         <button type="button" class="section-status-btn" id="done-btn-6" aria-pressed="false" onclick="toggleSectionDone(6)">
           <span aria-hidden="true">✓</span> Etappe 6 abschließen
         </button>
