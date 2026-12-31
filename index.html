@@ -92,55 +92,15 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
       text-decoration: none;
       white-space: nowrap;
       flex: 0 0 auto;
     }
 
-    .brand-orbs {
-      position: relative;
-      width: 44px;
-      height: 34px;
-      flex: 0 0 auto;
-    }
-
-    .brand-orbs i {
-      position: absolute;
+    .brand-logo {
       display: block;
-      border-radius: 50%;
-    }
-
-    .brand-orbs i:nth-child(1) {
-      width: 24px; height: 24px;
-      left: 18px; top: 2px;
-      background: var(--secondary);
-      opacity: 0.92;
-    }
-
-    .brand-orbs i:nth-child(2) {
-      width: 18px; height: 18px;
-      left: 10px; top: 12px;
-      background: var(--tertiary);
-    }
-
-    .brand-orbs i:nth-child(3) {
-      width: 26px; height: 26px;
-      left: 0; top: 4px;
-      background: var(--primary);
-      opacity: 0.94;
-    }
-
-    .brand-text {
-      font-family: var(--font-headline);
-      font-size: 1.32rem;
-      letter-spacing: -0.01em;
-      line-height: 1;
-    }
-
-    .brand-text em {
-      font-style: italic;
-      color: var(--primary);
+      height: 46px;
+      width: auto;
     }
 
     .nav-controls {
@@ -539,9 +499,8 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#/" id="homeLink" aria-label="Zur Übersicht der Lernseiten">
-        <span class="brand-orbs" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-text">MatheHarry <em>Lernseiten</em></span>
+      <a class="brand" href="#/" id="homeLink" aria-label="MatheHarry – zur Übersicht der Lernseiten">
+        <img class="brand-logo" src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798728205/jzdkexrbq95snf1wi1kg.png" alt="MatheHarry – Unterrichteter Dinge" width="944" height="293" />
       </a>
 
       <nav class="nav-controls" aria-label="Navigation zwischen den Lernseiten">
