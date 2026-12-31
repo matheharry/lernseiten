@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Forschen und Experimentieren — Physik entdecken</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #FAF5EB;
+      --surface-container-low: #FBF8F1;
+      --surface-container: #EFE6D5;
+      --surface-container-high: #E4D7BE;
+
+      /* Ink */
+      --on-surface: #222222;
+      --on-surface-variant: #4F4D47;
+
+      /* Hairline borders */
+      --outline: #222222;
+      --outline-variant: #CFC3AC;
+
+      /* Accents */
+      --primary: #1A6B66;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;
+      --on-primary-container: #134A46;
+      --secondary: #9A481B;
+      --tertiary: #E9CD92;
+      --on-tertiary: #222222;
+
+      /* Semantic */
+      --positive: #1A6B66;
+      --positive-container: #C7DCD7;
+      --warning: #9A481B;
+      --warning-container: #E9CD92;
+      --error: #9A1F3A;
+      --error-container: #F5D6DD;
+      --on-error: #FFFFFF;
+      --focus: #1A6B66;
+
+      /* Data visualization */
+      --data-1: #1A6B66;
+      --data-2: #B85223;
+      --data-3: #8C6414;
+      --data-4: #4A5568;
+      --data-context: #9E9480;
+
+      /* Typography */
+      --font-headline: 'DM Serif Display', serif;
+      --font-body: 'Lexend', sans-serif;
+      --font-label: 'Lexend', sans-serif;
+      --font-mono: 'Geist Mono', monospace;
+
+      --display-size: clamp(2.4rem, 1.4rem + 3.6vw, 4rem);
+      --headline-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Shape & Hairline Rules */
+      --rounded: 9999px;
+      --rounded-lg: 1.75rem 0.375rem 1.75rem 0.375rem;
+      --leaf-mirror: 0.375rem 1.75rem 0.375rem 1.75rem;
+      --hairline: 1px solid var(--outline);
+      --hairline-soft: 1px solid var(--outline-variant);
+
+      /* Overprinted title orbs */
+      --orb-r: 2.35rem;
+      --orb-r-small: 1.75rem;
+      --orb-clearance: 11rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.25rem) 4.25rem, color-mix(in srgb, var(--tertiary) 95%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.25rem) 3.4rem, color-mix(in srgb, var(--primary) 82%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.75rem) 4.4rem, color-mix(in srgb, var(--primary-container) 95%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header:not(.title-block) { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      max-width: 16ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .label-mono {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .accent-word {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    /* Hero / Title Block */
+    .title-block {
+      position: relative;
+      background-color: var(--surface-container-low);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title-block-head {
+      padding-inline-end: var(--orb-clearance);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .hero-lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+    }
+
+    /* Titelbild rechts unter den drei Kreisen (außerhalb des Textflusses) */
+    .title-image {
+      position: absolute;
+      right: var(--space-xl);
+      top: 7.5rem;
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Journey Nav Strip */
+    .journey-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline-soft);
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-soft);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--tertiary);
+      border-color: var(--outline);
+    }
+    .nav-pill.is-visited {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      border: var(--hairline);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* Section Shell */
+    .lesson-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    /* Quiz-Kopf: Bild rechts, über die Zeilen von h2 und Fließtext hinweg */
+    .quiz-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-md);
+    }
+    .quiz-header > .kicker {
+      grid-column: 1 / -1;
+    }
+    .quiz-header > h2 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+    .quiz-header > p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+    }
+    .quiz-header > .quiz-title-img {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      justify-self: end;
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+    .section-intro {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Leaf Cards & Callouts (Flat Vector, 1px hairline, diagonal rounding) */
+    .leaf-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .leaf-card.is-sage {
+      background: var(--primary-container);
+      color: var(--on-surface);
+      border-radius: var(--leaf-mirror);
+    }
+    .leaf-card.is-ochre {
+      background: color-mix(in srgb, var(--tertiary) 45%, var(--surface-container-low));
+    }
+
+    .callout-ivory {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-ivory.is-ochre-accent {
+      border-left-color: var(--secondary);
+      background: color-mix(in srgb, var(--tertiary) 28%, var(--surface-container-low));
+    }
+
+    /* Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Buttons & Pill Tabs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--tertiary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-ochre {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn-ochre:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 80%, var(--secondary));
+    }
+
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pill-tab:hover {
+      background: var(--surface-container);
+    }
+    .pill-tab.is-active,
+    .pill-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Station 1: Question Sorter & Flipcards */
+    .sorter-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sorter-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .sorter-scene {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+    .sorter-question {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .sorter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .sorter-feedback {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--leaf-mirror);
+      border: var(--hairline-soft);
+      font-size: 0.95rem;
+      display: none;
+    }
+    .sorter-feedback.is-visible { display: block; }
+    .sorter-feedback.is-good {
+      background: var(--positive-container);
+      border-color: var(--primary);
+    }
+    .sorter-feedback.is-info {
+      background: color-mix(in srgb, var(--tertiary) 45%, var(--surface-container-low));
+      border-color: var(--secondary);
+    }
+
+    /* Flipcards */
+    .flipcard-btn {
+      width: 100%;
+      min-height: 220px;
+      padding: var(--space-lg);
+      text-align: left;
+      background: var(--primary-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .flipcard-btn:hover {
+      background: color-mix(in srgb, var(--primary-container) 75%, var(--tertiary));
+    }
+    .flipcard-btn.is-flipped {
+      background: var(--surface-container-low);
+      border-radius: var(--leaf-mirror);
+    }
+    .flipcard-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      align-self: flex-start;
+    }
+    .flipcard-btn.is-flipped .flipcard-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .flipcard-title {
+      font-family: var(--font-headline);
+      font-size: 1.3rem;
+      line-height: 1.2;
+    }
+    .flipcard-hint {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Station 2: Dice Lab, Table & Chart */
+    .dice-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 54px;
+    }
+    .die-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .metric-val {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      line-height: 1.1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 220px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline-soft);
+    }
+    table.data-table th {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      border-bottom: var(--hairline);
+    }
+
+    /* Accordion */
+    .accordion-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .accordion-item {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      overflow: hidden;
+    }
+    .accordion-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      text-align: left;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .accordion-trigger:hover {
+      background: var(--surface-container);
+    }
+    .accordion-panel {
+      padding: 0 var(--space-lg) var(--space-md);
+      border-top: var(--hairline-soft);
+      padding-top: var(--space-md);
+      display: none;
+    }
+    .accordion-item.is-open .accordion-panel {
+      display: block;
+    }
+    .accordion-icon {
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+    .accordion-item.is-open .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Matching chips */
+    .match-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr);
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-soft);
+      border-radius: var(--leaf-mirror);
+    }
+
+    /* Station 3: Sliders & Pendulum */
+    .slider-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .slider-label-row label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      outline: var(--hairline);
+      cursor: pointer;
+    }
+    input[type="range"].custom-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      cursor: pointer;
+    }
+
+    .pendulum-stage {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      min-height: 280px;
+    }
+
+    /* Station 4: Forscherkreis */
+    .circle-stage {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      justify-items: center;
+      gap: var(--space-md);
+    }
+    .circle-node {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .circle-node:focus-visible {
+      outline: 3px solid var(--focus);
+    }
+    .step-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+
+    .order-item {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--leaf-mirror);
+      border: var(--hairline);
+      background: var(--background);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .order-item:hover:not(:disabled) {
+      background: var(--tertiary);
+    }
+    .order-item.is-solved {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      cursor: default;
+    }
+
+    /* Station 5: SI System & Units */
+    .si-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: var(--space-sm);
+    }
+    .si-tile {
+      min-height: 88px;
+      padding: var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .si-tile:hover {
+      background: var(--tertiary);
+    }
+    .si-tile.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .si-symbol {
+      font-family: var(--font-headline);
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+    .si-name {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+    }
+
+    .formula-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .formula-part {
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .part-symbol { background: var(--primary-container); }
+    .part-value { background: var(--tertiary); }
+    .part-unit { background: var(--surface-container-low); }
+
+    /* Station 6: Quiz */
+    .quiz-shell {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline-soft);
+    }
+    .quiz-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .quiz-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .quiz-dot.is-current {
+      background: var(--tertiary);
+    }
+    .quiz-dot.is-correct {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .quiz-dot.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-option {
+      width: 100%;
+      min-height: 54px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--leaf-mirror);
+      border: var(--hairline);
+      background: var(--background);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 45%, var(--background));
+    }
+    .quiz-option.is-chosen-correct {
+      background: var(--positive-container);
+      border-color: var(--primary);
+    }
+    .quiz-option.is-chosen-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .quiz-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .quiz-option.is-chosen-correct .quiz-letter {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .quiz-option.is-chosen-wrong .quiz-letter {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .quiz-feedback {
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: var(--hairline);
+      display: none;
+      gap: var(--space-xs);
+    }
+    .quiz-feedback.is-visible { display: grid; }
+    .quiz-feedback.is-correct {
+      background: var(--positive-container);
+      border-color: var(--primary);
+    }
+    .quiz-feedback.is-wrong {
+      background: color-mix(in srgb, var(--tertiary) 45%, var(--surface-container-low));
+      border-color: var(--secondary);
+    }
+
+    .quiz-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    .quiz-summary {
+      background: var(--primary-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+      gap: var(--space-md);
+    }
+    .quiz-summary.is-visible { display: grid; }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline-soft);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 780px) {
+      .two-col,
+      .two-col-equal {
+        grid-template-columns: 1fr;
+      }
+      .title-block-head {
+        padding-inline-end: 0;
+      }
+      .title-block {
+        background-image: none;
+      }
+      /* Ohne Kreise kein reservierter Streifen: Bild in den Fluss, rechtsbündig */
+      .title-image {
+        position: static;
+        justify-self: end;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .title-block,
+      .quiz-shell,
+      .leaf-card {
+        padding: var(--space-md);
+      }
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero / Title Block -->
+    <header class="title-block">
+      <div class="title-block-head">
+        <span class="kicker">Physik entdecken · 6. Schulstufe · March Harald</span>
+        <h1>Forschen und <span class="accent-word">Experimentieren</span></h1>
+        <p class="hero-lede">
+          Wie wird aus einer neugierigen Alltagsfrage echtes Wissen? <br>Auf dieser Seite erforschst du fünf wichtige Werkzeuge der Physik — vom ersten Beobachten bis zum internationalen Einheitensystem.
+        </p>
+      </div>
+      <img class="title-image"
+           src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795270476/vklul6ib8c5anuzlfjtn.png"
+           alt="Person mit Lupe und Rührgerät beim genauen Beobachten"
+           width="398" height="398" loading="eager" decoding="async">
+
+      <nav class="journey-strip" aria-label="Lernstationen">
+        <div class="nav-pills">
+          <a class="nav-pill" href="#station-1" data-station="1" onclick="markVisited(1)">1. Beobachten</a>
+          <a class="nav-pill" href="#station-2" data-station="2" onclick="markVisited(2)">2. Auswerten</a>
+          <a class="nav-pill" href="#station-3" data-station="3" onclick="markVisited(3)">3. Variablen</a>
+          <a class="nav-pill" href="#station-4" data-station="4" onclick="markVisited(4)">4. Forscherkreis</a>
+          <a class="nav-pill" href="#station-5" data-station="5" onclick="markVisited(5)">5. Einheiten</a>
+          <a class="nav-pill" href="#station-6" data-station="6" onclick="markVisited(6)">Quiz (5 Fragen)</a>
+        </div>
+        <div class="status-chip" id="global-score-badge">
+          <i data-lucide="award" aria-hidden="true"></i>
+          <span id="global-score-text">Quiz: 0 / 5</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- STATION 1: Experimentieren und Beobachten -->
+    <section class="lesson-section" id="station-1" aria-labelledby="h-station-1">
+      <div class="section-header">
+        <span class="kicker">Station 1 · Neugier &amp; Genauigkeit</span>
+        <h2 id="h-station-1">Am Anfang steht die richtige Frage — und genaues Beobachten</h2>
+        <p class="section-intro">
+          Wer nicht alles einfach als gegeben hinnimmt, sondern oft fragt „Warum ist das eigentlich so?“, denkt schon wie eine Physikerin oder ein Physiker. Aber nicht jede Frage gehört in die Physik — manche Fragen lassen sich nur mit Gefühlen beantworten, andere mit Messungen und Versuchen.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <!-- Interactive 1A: Question Sorter -->
+        <div class="leaf-card">
+          <div>
+            <span class="label-mono">Übung 1 · Fragen-Check</span>
+            <h3>Gehört diese Frage in die Physik?</h3>
+            <p>Klicke bei jeder Alltagsfrage an, ob man sie mit einem physikalischen Experiment untersuchen kann oder nicht.</p>
+          </div>
+
+          <div class="sorter-list" id="question-sorter-list">
+            <div class="sorter-item" data-qid="q1">
+              <span class="sorter-scene">Szene: Heißluftballon am Morgenhimmel</span>
+              <span class="sorter-question">„Warum bekommen manche Menschen in der Gondel Höhenangst?“</span>
+              <div class="sorter-actions">
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q1', 'physik', this)">Physikalische Frage</button>
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q1', 'andere', this)">Andere Wissenschaft</button>
+              </div>
+              <div class="sorter-feedback" id="fb-q1"></div>
+            </div>
+
+            <div class="sorter-item" data-qid="q2">
+              <span class="sorter-scene">Szene: Leuchter im Dom zu Pisa</span>
+              <span class="sorter-question">„Wovon hängt es ab, wie lange ein Leuchter für ein Hin und Her braucht?“</span>
+              <div class="sorter-actions">
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q2', 'physik', this)">Physikalische Frage</button>
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q2', 'andere', this)">Andere Wissenschaft</button>
+              </div>
+              <div class="sorter-feedback" id="fb-q2"></div>
+            </div>
+
+            <div class="sorter-item" data-qid="q3">
+              <span class="sorter-scene">Szene: Sonnenlicht durch ein Wasserglas</span>
+              <span class="sorter-question">„Warum entstehen bunte Regenbogenfarben auf dem Küchentisch?“</span>
+              <div class="sorter-actions">
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q3', 'physik', this)">Physikalische Frage</button>
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q3', 'andere', this)">Andere Wissenschaft</button>
+              </div>
+              <div class="sorter-feedback" id="fb-q3"></div>
+            </div>
+
+            <div class="sorter-item" data-qid="q4">
+              <span class="sorter-scene">Szene: Foto eines Regenbogens</span>
+              <span class="sorter-question">„Warum gefällt mir dieses Bild vom Regenbogen so gut?“</span>
+              <div class="sorter-actions">
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q4', 'physik', this)">Physikalische Frage</button>
+                <button type="button" class="pill-tab" onclick="checkQuestionType('q4', 'andere', this)">Andere Wissenschaft</button>
+              </div>
+              <div class="sorter-feedback" id="fb-q4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Callout + Interactive 1B: Flipcards -->
+        <div style="display: grid; gap: var(--space-lg);">
+          <div class="callout-ivory">
+            <span class="label-mono">Merksatz</span>
+            <p>
+              <strong>Beobachten heißt genau hinschauen</strong> — ohne sofort zu raten. In der Physik prüfen wir Vermutungen durch Versuche. Manchmal schaut man dabei sogar in eine „Blackbox“ hinein, indem man Licht oder Wellen nutzt, wie bei einem verschlossenen Karton oder bei der Erforschung des Erdinneren.
+            </p>
+          </div>
+
+          <div class="leaf-card is-sage">
+            <div>
+              <span class="label-mono">Übung 2 · Wende-Karten (Flipcards)</span>
+              <h3>Täuschung oder echte Beobachtung?</h3>
+              <p>Klicke auf eine Karte, um sie umzudrehen und die Auflösung zu lesen.</p>
+            </div>
+            <div class="card-grid-3" style="grid-template-columns: 1fr;">
+              <button type="button" class="flipcard-btn" id="flip-1" onclick="toggleFlipcard('flip-1')">
+                <span class="flipcard-badge">Vermutung aufdecken</span>
+                <span class="flipcard-title" data-front="„Zwischen den kleinen Wasserteilchen in einem Glas befindet sich ebenfalls Wasser oder Luft.“" data-back="Im Teilchenmodell befindet sich zwischen den Wasserteilchen absolut nichts — nur leerer Raum! Auch bei Erwärmung werden die Teilchen nicht größer, sie bewegen sich nur schneller.">„Zwischen den kleinen Wasserteilchen in einem Glas befindet sich ebenfalls Wasser oder Luft.“</span>
+                <span class="flipcard-hint"><i data-lucide="rotate-cw" aria-hidden="true"></i> Zum Umdrehen klicken</span>
+              </button>
+
+              <button type="button" class="flipcard-btn" id="flip-2" onclick="toggleFlipcard('flip-2')">
+                <span class="flipcard-badge">Vermutung aufdecken</span>
+                <span class="flipcard-title" data-front="„Wenn man einen Karton nicht öffnen darf, kann man niemals herausfinden, was darin liegt.“" data-back="Doch! Durch Schütteln, Wiegen oder Lichtstrahlen (wie bei einer optischen Blackbox mit Spiegeln) sammelst du Beobachtungen und baust ein Modell vom Inneren.">„Wenn man einen Karton nicht öffnen darf, kann man niemals herausfinden, was darin liegt.“</span>
+                <span class="flipcard-hint"><i data-lucide="rotate-cw" aria-hidden="true"></i> Zum Umdrehen klicken</span>
+              </button>
+
+              <button type="button" class="flipcard-btn" id="flip-3" onclick="toggleFlipcard('flip-3')">
+                <span class="flipcard-badge">Vermutung aufdecken</span>
+                <span class="flipcard-title" data-front="„Ein einziges Experiment reicht immer als endgültiger Beweis für alle Zeiten.“" data-back="Ein Experiment kann eine Theorie vorläufig bestätigen — oder sie endgültig widerlegen. Deshalb müssen Versuche genau beschrieben und von anderen wiederholbar sein.">„Ein einziges Experiment reicht immer als endgültiger Beweis für alle Zeiten.“</span>
+                <span class="flipcard-hint"><i data-lucide="rotate-cw" aria-hidden="true"></i> Zum Umdrehen klicken</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 2: Experimente und ihre Auswertung -->
+    <section class="lesson-section" id="station-2" aria-labelledby="h-station-2">
+      <div class="section-header">
+        <span class="kicker">Station 2 · Protokoll, Diagramm &amp; Mittelwert</span>
+        <h2 id="h-station-2">Ein Wurf ist Zufall — erst viele Versuche zeigen ein Muster</h2>
+        <p class="section-intro">
+          Bevor du ein Experiment startest, stellst du eine <strong>Hypothese</strong> (eine Vermutung) auf. Danach notierst du alle Messwerte ordentlich in einem <strong>Protokoll</strong>, zeichnest ein <strong>Diagramm</strong> und berechnest den <strong>Mittelwert</strong>. So werden Versuche wiederholbar und vergleichbar.
+        </p>
+      </div>
+
+      <!-- Interactive 2A: Dice Experiment -->
+      <div class="two-col">
+        <div class="leaf-card is-ochre">
+          <div>
+            <span class="label-mono">Labor 1 · Das Würfelexperiment</span>
+            <h3>Teste deine Hypothese mit dem Würfel</h3>
+            <p>Wähle zuerst deine Vermutung und würfle dann mehrmals. Beobachte, wie sich der Mittelwert bei vielen Würfen verhält!</p>
+          </div>
+
+          <div>
+            <span class="label-mono" style="display:block; margin-bottom: var(--space-xs);">1. Deine Hypothese vor dem Start:</span>
+            <div class="pill-tabs" role="group" aria-label="Hypothese wählen">
+              <button type="button" class="pill-tab" data-hyp="6" onclick="setDiceHypothesis('6')">Die 6 fällt am öftesten</button>
+              <button type="button" class="pill-tab" data-hyp="gleich" onclick="setDiceHypothesis('gleich')">Alle Zahlen fallen etwa gleich oft</button>
+              <button type="button" class="pill-tab" data-hyp="ungerade" onclick="setDiceHypothesis('ungerade')">Ungerade Zahlen gewinnen</button>
+            </div>
+            <p id="dice-hyp-status" style="margin-top: var(--space-xs); font-size: 0.9rem; color: var(--on-surface-variant);">Noch keine Hypothese gewählt.</p>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="rollDice(1)">
+              <i data-lucide="dices" aria-hidden="true"></i>
+              1× würfeln
+            </button>
+            <button type="button" class="btn btn-ochre" onclick="rollDice(10)">
+              10× würfeln
+            </button>
+            <button type="button" class="btn" onclick="resetDice()">
+              Zurücksetzen
+            </button>
+          </div>
+
+          <div>
+            <span class="label-mono">Letzte Würfe:</span>
+            <div class="dice-row" id="dice-visual-row" aria-live="polite">
+              <span style="color: var(--on-surface-variant); font-size: 0.95rem;">Klicke auf „1× würfeln“, um Daten zu sammeln.</span>
+            </div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <span class="label-mono">Würfe gesamt</span>
+              <div class="metric-val" id="dice-total">0</div>
+            </div>
+            <div class="metric-box">
+              <span class="label-mono">Augensumme</span>
+              <div class="metric-val" id="dice-sum">0</div>
+            </div>
+            <div class="metric-box">
+              <span class="label-mono">Mittelwert</span>
+              <div class="metric-val" id="dice-mean">—</div>
+            </div>
+          </div>
+
+          <p id="dice-math-line" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--on-surface-variant);">
+            Formel: Mittelwert = Augensumme ÷ Anzahl der Würfe (Zielwert bei vielen Würfen: 3,5)
+          </p>
+        </div>
+
+        <!-- Protocol table + Live SVG bar chart -->
+        <div class="leaf-card">
+          <div>
+            <span class="label-mono">Datenerfassung</span>
+            <h3>Protokoll-Tabelle &amp; Säulendiagramm</h3>
+          </div>
+
+          <div class="chart-box" style="min-height: 220px;">
+            <svg id="dice-chart-svg" viewBox="0 0 420 200" width="100%" height="200" role="img" aria-label="Säulendiagramm der gewürfelten Augenzahlen">
+              <!-- Rendered dynamically by JS -->
+            </svg>
+          </div>
+
+          <table class="data-table" aria-label="Würfel-Protokoll">
+            <thead>
+              <tr>
+                <th>Augenzahl</th>
+                <th>Anzahl (Häufigkeit)</th>
+                <th>Anteil</th>
+              </tr>
+            </thead>
+            <tbody id="dice-table-body">
+              <tr><td>1</td><td>0</td><td>0 %</td></tr>
+              <tr><td>2</td><td>0</td><td>0 %</td></tr>
+              <tr><td>3</td><td>0</td><td>0 %</td></tr>
+              <tr><td>4</td><td>0</td><td>0 %</td></tr>
+              <tr><td>5</td><td>0</td><td>0 %</td></tr>
+              <tr><td>6</td><td>0</td><td>0 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive 2B: Begriffspaarung + Aufklappbares Protokoll -->
+      <div class="two-col-equal">
+        <div class="leaf-card is-sage">
+          <div>
+            <span class="label-mono">Übung 3 · Fachbegriffe verstehen</span>
+            <h3>Wie sprechen Physikerinnen und Physiker?</h3>
+            <p>Klicke auf einen Fachbegriff und wähle die passende Alltags-Bedeutung.</p>
+          </div>
+          <div class="match-grid" id="vocab-match-grid">
+            <div class="match-row">
+              <strong>Hypothese</strong>
+              <span aria-hidden="true">→</span>
+              <select aria-label="Bedeutung für Hypothese" onchange="checkVocabMatch(this, 'vermutung')">
+                <option value="">Bitte wählen…</option>
+                <option value="versuch">Versuch oder Naturbeobachtung</option>
+                <option value="vermutung">Begründete Vermutung</option>
+                <option value="erkenntnis">Bestätigte Erkenntnis</option>
+              </select>
+            </div>
+            <div class="match-row">
+              <strong>Experiment</strong>
+              <span aria-hidden="true">→</span>
+              <select aria-label="Bedeutung für Experiment" onchange="checkVocabMatch(this, 'versuch')">
+                <option value="">Bitte wählen…</option>
+                <option value="versuch">Versuch oder Naturbeobachtung</option>
+                <option value="vermutung">Begründete Vermutung</option>
+                <option value="erkenntnis">Bestätigte Erkenntnis</option>
+              </select>
+            </div>
+            <div class="match-row">
+              <strong>Theorie</strong>
+              <span aria-hidden="true">→</span>
+              <select aria-label="Bedeutung für Theorie" onchange="checkVocabMatch(this, 'erkenntnis')">
+                <option value="">Bitte wählen…</option>
+                <option value="versuch">Versuch oder Naturbeobachtung</option>
+                <option value="vermutung">Begründete Vermutung</option>
+                <option value="erkenntnis">Bestätigte Erkenntnis</option>
+              </select>
+            </div>
+          </div>
+          <div class="callout-ivory" id="vocab-feedback">
+            <span class="label-mono">Rückmeldung</span>
+            <p id="vocab-feedback-text">Ordne alle drei Begriffe aus der Physik zu.</p>
+          </div>
+        </div>
+
+        <div>
+          <span class="label-mono" style="display:block; margin-bottom: var(--space-sm);">Checkliste · Was gehört in ein Versuchsprotokoll?</span>
+          <div class="accordion-list">
+            <div class="accordion-item is-open">
+              <button type="button" class="accordion-trigger" aria-expanded="true" onclick="toggleAccordion(this)">
+                <span>1. Fragestellung &amp; Hypothese</span>
+                <i data-lucide="chevron-down" class="accordion-icon" aria-hidden="true"></i>
+              </button>
+              <div class="accordion-panel">
+                <p>Schreibe genau auf, was du herausfinden willst und was du vor dem Versuch vermutest. Auch wenn deine Vermutung später falsch war, bleibt sie im Protokoll stehen!</p>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+                <span>2. Materialien &amp; Wiederholbarkeit</span>
+                <i data-lucide="chevron-down" class="accordion-icon" aria-hidden="true"></i>
+              </button>
+              <div class="accordion-panel">
+                <p>Liste alle Gegenstände und Schritte so genau auf, dass ein anderes Kind in einer anderen Schule den Versuch exakt genauso wiederholen kann.</p>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false" onclick="toggleAccordion(this)">
+                <span>3. Messwerte, Mittelwert &amp; Ergebnis</span>
+                <i data-lucide="chevron-down" class="accordion-icon" aria-hidden="true"></i>
+              </button>
+              <div class="accordion-panel">
+                <p>Trage jede Messung mit Einheit in eine Tabelle ein. Berechne bei mehreren Durchgängen den Mittelwert, damit kleine Messfehler weniger stören.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 3: Ein Experiment verändern (Kontrollierte Experimente) -->
+    <section class="lesson-section" id="station-3" aria-labelledby="h-station-3">
+      <div class="section-header">
+        <span class="kicker">Station 3 · Kontrollierte Experimente</span>
+        <h2 id="h-station-3">Verändere immer nur eine einzige Variable</h2>
+        <p class="section-intro">
+          Wie Galileo Galilei im Dom zu Pisa kannst du untersuchen, wovon die Schwingungsdauer eines Pendels abhängt. In einem Versuch gibt es drei veränderbare Bedingungen (<strong>Variablen</strong>): die Pendellänge, die Masse und die Auslenkung. Die goldene Regel lautet: Ändere pro Messung immer nur <strong>einen</strong> Wert!
+        </p>
+      </div>
+
+      <!-- Interactive 3A: Pendulum Simulator -->
+      <div class="two-col">
+        <div class="leaf-card">
+          <div>
+            <span class="label-mono">Labor 2 · Galileos Pendelversuch</span>
+            <h3>Finde heraus, was die Schwingungszeit verändert</h3>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-length">Pendellänge (l)</label>
+              <span class="slider-readout" id="readout-length">1,0 m</span>
+            </div>
+            <input type="range" id="slider-length" class="custom-slider" min="0.4" max="2.0" step="0.2" value="1.0" oninput="updatePendulumControls()">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-mass">Masse des Gewichts (m)</label>
+              <span class="slider-readout" id="readout-mass">2 kg</span>
+            </div>
+            <input type="range" id="slider-mass" class="custom-slider" min="1" max="5" step="1" value="2" oninput="updatePendulumControls()">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="slider-angle">Auslenkung (Startwinkel)</label>
+              <span class="slider-readout" id="readout-angle">20°</span>
+            </div>
+            <input type="range" id="slider-angle" class="custom-slider" min="10" max="40" step="10" value="20" oninput="updatePendulumControls()">
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="runPendulumMeasurement()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              1 Schwingung messen &amp; notieren
+            </button>
+            <button type="button" class="btn" onclick="clearPendulumLog()">
+              Protokoll leeren
+            </button>
+          </div>
+
+          <div class="callout-ivory is-ochre-accent" id="pendulum-advisor">
+            <span class="label-mono">Kontroll-Assistent</span>
+            <p id="pendulum-advisor-text">Starte deine erste Messung. Ändere danach gezielt nur eine der drei Variablen.</p>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="pendulum-stage">
+            <div style="display: flex; width: 100%; justify-content: space-between; align-items: center;">
+              <span class="label-mono">Live-Modell</span>
+              <span class="status-chip" style="min-height: 32px;" id="pendulum-timer-chip">Zeit T: 2,01 s</span>
+            </div>
+            <svg id="pendulum-svg" viewBox="0 0 320 220" width="320" height="220" role="img" aria-label="Animiertes Pendel">
+              <line x1="60" y1="18" x2="260" y2="18" stroke="var(--outline)" stroke-width="3" stroke-linecap="round"></line>
+              <line id="pendulum-rope" x1="160" y1="18" x2="160" y2="138" stroke="var(--outline)" stroke-width="2"></line>
+              <circle id="pendulum-bob" cx="160" cy="138" r="14" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <circle cx="160" cy="18" r="4" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="1.5"></circle>
+            </svg>
+          </div>
+
+          <div class="leaf-card is-sage">
+            <span class="label-mono">Dein Pendel-Protokoll</span>
+            <table class="data-table" aria-label="Pendel-Messwerte">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Länge</th>
+                  <th>Masse</th>
+                  <th>Winkel</th>
+                  <th>Zeit T</th>
+                </tr>
+              </thead>
+              <tbody id="pendulum-table-body">
+                <tr>
+                  <td colspan="5" style="color: var(--on-surface-variant);">Noch keine Messung eingetragen.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3B: Papierflieger Tab Comparison -->
+      <div class="leaf-card is-ochre">
+        <div>
+          <span class="label-mono">Übung 4 · Der Papierflieger-Vergleich</span>
+          <h3>Welcher Versuch ist ein faires, kontrolliertes Experiment?</h3>
+        </div>
+        <div class="pill-tabs" role="tablist" aria-label="Papierflieger-Versuche">
+          <button type="button" role="tab" class="pill-tab is-active" aria-selected="true" onclick="switchPlaneTab('a', this)">Versuch A: Chaos-Test</button>
+          <button type="button" role="tab" class="pill-tab" aria-selected="false" onclick="switchPlaneTab('b', this)">Versuch B: Kontrollierter Test</button>
+        </div>
+        <div id="plane-tab-panel" class="callout-ivory">
+          <span class="label-mono">Beobachtung zu Versuch A</span>
+          <p>Max baut einen Flieger aus dünnem Heftpapier mit breiten Flügeln und einen zweiten aus schwerem Karton mit schmalen Flügeln. Den ersten wirft er leicht, den zweiten sehr fest. <strong>Problem:</strong> Er hat Papierart, Flügelform UND Wurfkraft gleichzeitig verändert — man weiß am Ende nicht, woran der weitere Flug lag!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 4: Der Forscherkreis -->
+    <section class="lesson-section" id="station-4" aria-labelledby="h-station-4">
+      <div class="section-header">
+        <span class="kicker">Station 4 · Naturwissenschaftliches Arbeiten</span>
+        <h2 id="h-station-4">Der Forscherkreis: 5 Schritte, die nie aufhören</h2>
+        <p class="section-intro">
+          Forschung ist keine Einbahnstraße, sondern ein Kreislauf. Jede Antwort bringt neue Fragen hervor — und manchmal zeigt ein Experiment, dass eine Vermutung überarbeitet werden muss.
+        </p>
+      </div>
+
+      <!-- Interactive 4A: 5-Step Forscherkreis Diagram + Inspector -->
+      <div class="two-col">
+        <div class="circle-stage">
+          <svg id="circle-diagram-svg" viewBox="0 0 360 320" width="100%" style="max-width: 360px; min-height: 290px;" role="img" aria-label="Der 5-Schritte-Forscherkreis">
+            <!-- Outer ring -->
+            <circle cx="180" cy="160" r="110" fill="none" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="6 6"></circle>
+            <!-- Center badge -->
+            <circle cx="180" cy="160" r="46" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="1"></circle>
+            <text x="180" y="156" text-anchor="middle" font-family="DM Serif Display, serif" font-size="15" fill="var(--on-surface)">Forscher-</text>
+            <text x="180" y="175" text-anchor="middle" font-family="DM Serif Display, serif" font-size="15" fill="var(--on-surface)">kreis</text>
+
+            <!-- 5 Interactive Nodes (clickable SVG groups) -->
+            <g class="circle-node" id="cnode-1" tabindex="0" role="button" aria-label="Schritt 1: Beobachten" onclick="selectCircleStep(1)" onkeydown="handleCircleKey(event, 1)">
+              <circle cx="180" cy="48" r="28" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <text x="180" y="45" text-anchor="middle" font-family="Geist Mono, monospace" font-size="12" font-weight="600" fill="var(--on-primary)">1</text>
+              <text x="180" y="60" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" fill="var(--on-primary)">Beobachten</text>
+            </g>
+
+            <g class="circle-node" id="cnode-2" tabindex="0" role="button" aria-label="Schritt 2: Fragen und Hypothese" onclick="selectCircleStep(2)" onkeydown="handleCircleKey(event, 2)">
+              <circle cx="286" cy="126" r="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <text x="286" y="123" text-anchor="middle" font-family="Geist Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">2</text>
+              <text x="286" y="138" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" fill="var(--on-surface)">Hypothese</text>
+            </g>
+
+            <g class="circle-node" id="cnode-3" tabindex="0" role="button" aria-label="Schritt 3: Planen" onclick="selectCircleStep(3)" onkeydown="handleCircleKey(event, 3)">
+              <circle cx="246" cy="252" r="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <text x="246" y="249" text-anchor="middle" font-family="Geist Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">3</text>
+              <text x="246" y="264" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" fill="var(--on-surface)">Planen</text>
+            </g>
+
+            <g class="circle-node" id="cnode-4" tabindex="0" role="button" aria-label="Schritt 4: Durchführen" onclick="selectCircleStep(4)" onkeydown="handleCircleKey(event, 4)">
+              <circle cx="114" cy="252" r="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <text x="114" y="249" text-anchor="middle" font-family="Geist Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">4</text>
+              <text x="114" y="264" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" fill="var(--on-surface)">Durchführen</text>
+            </g>
+
+            <g class="circle-node" id="cnode-5" tabindex="0" role="button" aria-label="Schritt 5: Präsentieren und Diskutieren" onclick="selectCircleStep(5)" onkeydown="handleCircleKey(event, 5)">
+              <circle cx="74" cy="126" r="28" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></circle>
+              <text x="74" y="123" text-anchor="middle" font-family="Geist Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">5</text>
+              <text x="74" y="138" text-anchor="middle" font-family="Lexend, sans-serif" font-size="10" fill="var(--on-surface)">Diskutieren</text>
+            </g>
+          </svg>
+
+          <div class="step-buttons-row">
+            <button type="button" class="pill-tab is-active" data-cstep="1" onclick="selectCircleStep(1)">1. Beobachten</button>
+            <button type="button" class="pill-tab" data-cstep="2" onclick="selectCircleStep(2)">2. Hypothese</button>
+            <button type="button" class="pill-tab" data-cstep="3" onclick="selectCircleStep(3)">3. Planen</button>
+            <button type="button" class="pill-tab" data-cstep="4" onclick="selectCircleStep(4)">4. Durchführen</button>
+            <button type="button" class="pill-tab" data-cstep="5" onclick="selectCircleStep(5)">5. Diskutieren</button>
+          </div>
+        </div>
+
+        <div class="leaf-card is-sage" id="circle-detail-card">
+          <span class="label-mono" id="circle-step-kicker">Schritt 1 von 5</span>
+          <h3 id="circle-step-title">Beobachten in der Natur oder im Alltag</h3>
+          <p id="circle-step-desc">Alles beginnt mit wachen Sinnen. Du bemerkst etwas Spannendes: Zum Beispiel, dass Eis auf einem gestreuten Gehweg schneller schmilzt als auf dem Gehweg daneben.</p>
+          <div class="callout-ivory">
+            <span class="label-mono">Beispiel Eiswürfel-Versuch</span>
+            <p id="circle-step-example">„Schau mal! Auf der Seite mit Salz bilden sich viel früher Wasserpfützen.“</p>
+          </div>
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn" onclick="stepCircle(-1)">← Vorheriger Schritt</button>
+            <button type="button" class="btn btn-primary" onclick="stepCircle(1)">Nächster Schritt →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 4B: Sequence Trainer -->
+      <div class="leaf-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="label-mono">Übung 5 · Reihenfolge-Trainer</span>
+            <h3>Bringe dieses Forscher-Beispiel in die richtige Reihenfolge (1 bis 5)</h3>
+          </div>
+          <button type="button" class="btn" onclick="resetOrderGame()">Neu mischen</button>
+        </div>
+        <p id="order-status-text">Klicke zuerst auf den Baustein, der ganz am Anfang (Schritt 1: Beobachten) steht!</p>
+        <div style="display: grid; gap: var(--space-xs);" id="order-list">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 5: Messen und Einheiten -->
+    <section class="lesson-section" id="station-5" aria-labelledby="h-station-5">
+      <div class="section-header">
+        <span class="kicker">Station 5 · Internationale Sprache der Physik</span>
+        <h2 id="h-station-5">Physikalische Größen und die 7 SI-Basiseinheiten</h2>
+        <p class="section-intro">
+          Früher maß man mit „Elle“, „Klafter“ oder „Pfund“ — und in jedem Land bedeuteten sie etwas anderes. Heute nutzen Forschende auf der ganzen Welt das <strong>SI-System</strong> mit genau 7 Basiseinheiten. Denn eine physikalische Größe ist fast immer das Produkt aus <strong>Zahlenwert</strong> und <strong>Einheit</strong>!
+        </p>
+      </div>
+
+      <!-- Interactive 5A: Size = Number × Unit + 7 SI Base Units -->
+      <div class="leaf-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="label-mono">Baukasten · Größe vs. Einheit</span>
+            <h3>Klicke auf eine Messung, um sie zu zerlegen</h3>
+          </div>
+          <div class="pill-tabs">
+            <button type="button" class="pill-tab is-active" onclick="selectMeasurementExample('masse', this)">m = 25 kg</button>
+            <button type="button" class="pill-tab" onclick="selectMeasurementExample('laenge', this)">l = 3 m</button>
+            <button type="button" class="pill-tab" onclick="selectMeasurementExample('zeit', this)">t = 7 s</button>
+          </div>
+        </div>
+
+        <div class="formula-breakdown" id="formula-breakdown">
+          <span class="formula-part part-symbol">Größensymbol: m (Masse)</span>
+          <span>=</span>
+          <span class="formula-part part-value">Zahlenwert: 25</span>
+          <span>×</span>
+          <span class="formula-part part-unit">Einheit: [kg] (Kilogramm)</span>
+        </div>
+        <p id="formula-note" style="font-size: 0.95rem; color: var(--on-surface-variant);">
+          Tipp: Einheiten setzt man oft in eckige Klammern, damit man das Größensymbol <strong>m</strong> (für Masse) nicht mit der Einheit <strong>[m]</strong> (für Meter) verwechselt!
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <span class="label-mono" style="display:block; margin-bottom: var(--space-sm);">Die 7 SI-Basiseinheiten (klicke eine Kachel an)</span>
+          <div class="si-grid" id="si-grid">
+            <button type="button" class="si-tile is-active" data-si="kg" onclick="selectSiUnit('kg', this)">
+              <span class="si-symbol">kg</span>
+              <span class="si-name">Kilogramm</span>
+            </button>
+            <button type="button" class="si-tile" data-si="m" onclick="selectSiUnit('m', this)">
+              <span class="si-symbol">m</span>
+              <span class="si-name">Meter</span>
+            </button>
+            <button type="button" class="si-tile" data-si="s" onclick="selectSiUnit('s', this)">
+              <span class="si-symbol">s</span>
+              <span class="si-name">Sekunde</span>
+            </button>
+            <button type="button" class="si-tile" data-si="A" onclick="selectSiUnit('A', this)">
+              <span class="si-symbol">A</span>
+              <span class="si-name">Ampere</span>
+            </button>
+            <button type="button" class="si-tile" data-si="K" onclick="selectSiUnit('K', this)">
+              <span class="si-symbol">K</span>
+              <span class="si-name">Kelvin</span>
+            </button>
+            <button type="button" class="si-tile" data-si="mol" onclick="selectSiUnit('mol', this)">
+              <span class="si-symbol">mol</span>
+              <span class="si-name">Mol</span>
+            </button>
+            <button type="button" class="si-tile" data-si="cd" onclick="selectSiUnit('cd', this)">
+              <span class="si-symbol">cd</span>
+              <span class="si-name">Candela</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="leaf-card is-sage" id="si-detail-card">
+          <span class="label-mono" id="si-detail-kicker">SI-Basiseinheit · Masse</span>
+          <h3 id="si-detail-title">Kilogramm [kg]</h3>
+          <p id="si-detail-desc">Die Basiseinheit der Masse. Im Alltag begegnest du oft den Untereinheiten Gramm [g] oder Dekagramm [dag].</p>
+          <div class="callout-ivory">
+            <span class="label-mono">Warum Einheiten überlebenswichtig sind</span>
+            <p id="si-detail-extra">1999 verglühte die NASA-Raumsonde „Mars Climate Orbiter“, weil zwei Teams unterschiedliche Einheiten (englische Pfundkraft statt SI-Newton) verwendet hatten!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5B: Everyday Derived Units Converter -->
+      <div class="leaf-card is-ochre">
+        <div>
+          <span class="label-mono">Übung 6 · Abgeleitete Einheiten im Alltag</span>
+          <h3>Probiere den Alltags-Umrechner aus</h3>
+          <p>Aus den 7 Basiseinheiten baut man neue Einheiten wie Meter pro Sekunde [m/s] oder Kubikmeter [m³]. Im Alltag nutzen wir oft handlichere Größen.</p>
+        </div>
+
+        <div class="pill-tabs" role="tablist" aria-label="Alltags-Einheiten">
+          <button type="button" role="tab" class="pill-tab is-active" aria-selected="true" onclick="switchUnitMode('dag', this)">Wursttheke (dag ↔ g ↔ kg)</button>
+          <button type="button" role="tab" class="pill-tab" aria-selected="false" onclick="switchUnitMode('speed', this)">Autotacho (km/h ↔ m/s)</button>
+          <button type="button" role="tab" class="pill-tab" aria-selected="false" onclick="switchUnitMode('vol', this)">Trinkflasche (l ↔ dm³ ↔ m³)</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <label for="unit-slider" id="unit-slider-label">Menge an der Wursttheke in Dekagramm [dag]</label>
+            <span class="slider-readout" id="unit-slider-readout">20 dag</span>
+          </div>
+          <input type="range" id="unit-slider" class="custom-slider" min="5" max="100" step="5" value="20" oninput="updateUnitConverter()">
+        </div>
+
+        <div class="metrics-strip" id="unit-results-strip">
+          <div class="metric-box">
+            <span class="label-mono" id="u-lbl-1">Dekagramm [dag]</span>
+            <div class="metric-val" id="u-val-1">20 dag</div>
+          </div>
+          <div class="metric-box">
+            <span class="label-mono" id="u-lbl-2">Gramm [g]</span>
+            <div class="metric-val" id="u-val-2">200 g</div>
+          </div>
+          <div class="metric-box">
+            <span class="label-mono" id="u-lbl-3">Kilogramm [kg]</span>
+            <div class="metric-val" id="u-val-3">0,20 kg</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 6: Interaktives 5-Fragen-Quiz -->
+    <section class="lesson-section" id="station-6" aria-labelledby="h-station-6">
+      <div class="section-header quiz-header">
+        <span class="kicker">Abschluss-Check · 5 Fragen</span>
+        <h2 id="h-station-6">Teste dein Forscherwissen</h2>
+        <p class="section-intro">
+          Beantworte alle 5 Fragen nacheinander. Zu jeder Antwort bekommst du sofort eine Rückmeldung — so lernst du auch aus kniffligen Fallen!
+        </p>
+        <img class="quiz-title-img"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795124484/jvdls6qlxwr7cpn0an8m.png"
+             alt="Nachdenkliche Person mit einer Denkblase"
+             width="398" height="398" loading="eager" decoding="async">
+      </div>
+
+      <div class="quiz-shell" id="quiz-shell">
+        <div class="quiz-topbar">
+          <div style="display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+            <span class="label-mono" id="quiz-progress-label">Frage 1 von 5</span>
+            <div class="quiz-dots" id="quiz-dots" aria-label="Fragen-Navigation">
+              <button type="button" class="quiz-dot is-current" onclick="goToQuizQuestion(0)">1</button>
+              <button type="button" class="quiz-dot" onclick="goToQuizQuestion(1)">2</button>
+              <button type="button" class="quiz-dot" onclick="goToQuizQuestion(2)">3</button>
+              <button type="button" class="quiz-dot" onclick="goToQuizQuestion(3)">4</button>
+              <button type="button" class="quiz-dot" onclick="goToQuizQuestion(4)">5</button>
+            </div>
+          </div>
+          <div class="status-chip" id="quiz-score-indicator">
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <span id="quiz-score-text">Punkte: 0 / 5</span>
+          </div>
+        </div>
+
+        <div id="quiz-question-stage" style="display: grid; gap: var(--space-md);">
+          <h3 id="quiz-question-text">Frage wird geladen…</h3>
+          <div class="quiz-options" id="quiz-options-container">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback-box" aria-live="polite">
+            <span class="label-mono" id="quiz-feedback-title">Rückmeldung</span>
+            <p id="quiz-feedback-body"></p>
+          </div>
+        </div>
+
+        <div class="quiz-nav-row">
+          <button type="button" class="btn" id="quiz-prev-btn" onclick="stepQuiz(-1)" disabled>
+            ← Vorherige Frage
+          </button>
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn" id="quiz-reset-btn" onclick="resetQuiz(this)">
+              Quiz neu starten
+            </button>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="stepQuiz(1)">
+              Nächste Frage →
+            </button>
+          </div>
+        </div>
+
+        <div class="quiz-summary" id="quiz-summary-box">
+          <span class="label-mono">Geschafft! Dein Forscher-Ergebnis</span>
+          <h3 id="quiz-summary-title">Auswertung</h3>
+          <p id="quiz-summary-desc"></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>March Harald 2026</span>
+      <span>Alle Fortschritte werden automatisch zwischengespeichert.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* --- State Model --- */
+    var appState = {
+      visitedStations: [1],
+      questionChoices: {},
+      flippedCards: {},
+      diceHypothesis: null,
+      diceCounts: [0, 0, 0, 0, 0, 0],
+      diceHistory: [],
+      diceTotal: 0,
+      diceSum: 0,
+      pendulumRows: [],
+      lastPendulumConfig: null,
+      circleStep: 1,
+      orderSolvedCount: 0,
+      siUnit: 'kg',
+      unitMode: 'dag',
+      unitVal: 20,
+      quizIndex: 0,
+      quizAnswers: {}
+    };
+
+    var QUESTION_DATA = {
+      q1: {
+        correct: `andere`,
+        physikMsg: `Fast! Hier geht es um Gefühle im Gehirn — das erforscht vor allem die Psychologie, nicht die Physik. Eine physikalische Frage wäre z. B.: „Warum steigt ein Heißluftballon nach oben?“`,
+        andereMsg: `Richtig erkannt! Höhenangst gehört zur Psychologie oder Biologie. Die Physik fragt eher: „Wie ändert sich der Auftrieb, wenn die Luft im Ballon wärmer wird?“`
+      },
+      q2: {
+        correct: `physik`,
+        physikMsg: `Volltreffer! Genau diese Frage hat sich Galileo Galilei gestellt. Länge, Winkel und Zeit lassen sich messen und im Experiment testen.`,
+        andereMsg: `Tatsächlich ist das eine klassische Physik-Frage! Du kannst ein Pendel bauen, die Zeit stoppen und genau messen, wovon die Schwingungsdauer abhängt.`
+      },
+      q3: {
+        correct: `physik`,
+        physikMsg: `Genau! Lichtbrechung im Wasser ist ein spannendes Thema der Optik, einem Teilgebiet der Physik. Du kannst es mit Taschenlampe und Glas sofort nachbauen.`,
+        andereMsg: `Doch, das ist pure Physik! Weißes Licht besteht aus vielen Farben, die im Wasser unterschiedlich stark abgelenkt werden — das kannst du im Versuch beobachten.`
+      },
+      q4: {
+        correct: `andere`,
+        physikMsg: `Nicht ganz: Ob uns ein Foto gefällt, ist eine Frage des Geschmacks oder der Kunst — das kann kein Messgerät der Physik entscheiden.`,
+        andereMsg: `Richtig! Schönheit und Geschmack lassen sich nicht mit Stoppuhr oder Meterstab messen. Die Physik erklärt die Farben, die Kunst erklärt die Wirkung.`
+      }
+    };
+
+    var CIRCLE_STEPS = {
+      1: {
+        kicker: `Schritt 1 von 5`,
+        title: `Beobachten in der Natur oder im Alltag`,
+        desc: `Alles beginnt mit wachen Sinnen. Du bemerkst etwas Spannendes und schaust ganz genau hin, ohne sofort zu raten.`,
+        example: `„Schau mal! Auf dem gestreuten Weg schmilzt das Eis viel schneller als auf dem Weg nebenan.“`
+      },
+      2: {
+        kicker: `Schritt 2 von 5`,
+        title: `Fragen stellen & Hypothese bilden`,
+        desc: `Aus der Beobachtung entsteht eine messbare Frage und eine begründete Vermutung (Hypothese): „So könnte es zusammenhängen!“`,
+        example: `„Frage: Lässt Salz Eis schneller schmelzen? Hypothese: Ich vermute, ein Eiswürfel mit Salz schmilzt doppelt so schnell.“`
+      },
+      3: {
+        kicker: `Schritt 3 von 5`,
+        title: `Experiment fair planen`,
+        desc: `Du überlegst dir einen kontrollierten Versuch: Welche Materialien brauchst du? Welche eine Variable veränderst du, und was bleibt gleich?`,
+        example: `„Zwei gleich große Eiswürfel in zwei gleichen Schalen am selben Ort — nur auf einen streue ich 1 Teelöffel Salz.“`
+      },
+      4: {
+        kicker: `Schritt 4 von 5`,
+        title: `Durchführen, messen & protokollieren`,
+        desc: `Jetzt führst du den Versuch durch, misst mit passenden Einheiten (z. B. Sekunden, Gramm) und schreibst alles ehrlich ins Protokoll.`,
+        example: `„Alle 2 Minuten notiere ich, wie groß beide Eiswürfel noch sind, bis einer ganz geschmolzen ist.“`
+      },
+      5: {
+        kicker: `Schritt 5 von 5`,
+        title: `Ergebnisse präsentieren & diskutieren`,
+        desc: `Du wertest deine Daten (z. B. als Diagramm oder Mittelwert) aus und besprichst sie mit anderen. War die Hypothese falsch? Prima — daraus starten neue Fragen!`,
+        example: `„Ergebnis zeigen: Der Eiswürfel mit Salz war nach 12 Minuten weg, der andere erst nach 28 Minuten. Neue Frage: Klappt das auch mit Zucker?“`
+      }
+    };
+
+    var ORDER_STEPS = [
+      { id: 1, text: `Beobachten: Du merkst, dass deine rote Trinkflasche in der Sonne wärmer wird als die weiße.` },
+      { id: 2, text: `Hypothese: Du vermutest, dass dunklere Farben Sonnenlicht stärker aufnehmen.` },
+      { id: 3, text: `Planen: Du füllst zwei gleiche Gläser (eins mit schwarzem, eins mit weißem Papier umwickelt) mit gleich viel Wasser.` },
+      { id: 4, text: `Durchführen: Du stellst beide in die Sonne und misst alle 5 Minuten die Temperatur.` },
+      { id: 5, text: `Diskutieren: Du zeichnest ein Diagramm und stellst deiner Klasse vor, ob deine Vermutung gestimmt hat.` }
+    ];
+    var currentOrderShuffle = [];
+
+    var SI_UNITS = {
+      kg: {
+        kicker: `SI-Basiseinheit · Masse (Symbol m)`,
+        title: `Kilogramm [kg]`,
+        desc: `Misst die Masse eines Körpers. Im Alltag begegnen dir oft die Untereinheiten Gramm [g] und Dekagramm [dag] (1 kg = 100 dag = 1000 g).`,
+        extra: `Verwechslungsgefahr: Das Symbol der Größe Masse ist m, die Einheit der Länge ist [m]. Deshalb schreibt man Einheiten oft in eckige Klammern!`
+      },
+      m: {
+        kicker: `SI-Basiseinheit · Länge (Symbol l)`,
+        title: `Meter [m]`,
+        desc: `Die weltweite Grundeinheit für Längen, Abstände und Höhen. Früher gab es stattdessen „Elle“, „Fuß“ oder „Klafter“ — überall unterschiedlich lang!`,
+        extra: `Ein Meter entspricht ungefähr einem großen Erwachsenenschritt. Für weite Wege nutzt man Kilometer (1 km = 1000 m).`
+      },
+      s: {
+        kicker: `SI-Basiseinheit · Zeit (Symbol t)`,
+        title: `Sekunde [s]`,
+        desc: `Die Grundeinheit der Zeit. Beim Pendelversuch stoppst du die Schwingungsdauer in Sekunden [s] statt in Herzschlägen.`,
+        extra: `Auch die Frequenz (wie oft etwas pro Sekunde schwingt) leitet sich davon ab: 1 Hertz [Hz] = 1/s.`
+      },
+      A: {
+        kicker: `SI-Basiseinheit · Elektrische Stromstärke (Symbol I)`,
+        title: `Ampere [A]`,
+        desc: `Gibt an, wie stark elektrischer Strom durch ein Kabel fließt — zum Beispiel beim Laden eines Tablets oder in einer Taschenlampe.`,
+        extra: `Benannt nach dem französischen Physiker André-Marie Ampère.`
+      },
+      K: {
+        kicker: `SI-Basiseinheit · Temperatur (Symbol T)`,
+        title: `Kelvin [K]`,
+        desc: `Die wissenschaftliche Temperatureinheit. Sie beginnt beim tiefsten möglichen Punkt im Universum (0 K = -273,15 °C).`,
+        extra: `Ein Schritt von 1 Kelvin ist genauso groß wie ein Schritt von 1 Grad Celsius (°C).`
+      },
+      mol: {
+        kicker: `SI-Basiseinheit · Stoffmenge (Symbol n)`,
+        title: `Mol [mol]`,
+        desc: `Zählt winzige Teilchen (Atome oder Moleküle) in riesigen Mengen — so wie man im Alltag „ein Dutzend“ für 12 Stück sagt.`,
+        extra: `1 Mol sind rund 602 Trilliarden Teilchen! Besonders wichtig in der Chemie und Teilchenphysik.`
+      },
+      cd: {
+        kicker: `SI-Basiseinheit · Lichtstärke (Symbol Iv)`,
+        title: `Candela [cd]`,
+        desc: `Misst, wie hell eine Lichtquelle (z. B. eine Fahrradlampe) in eine bestimmte Richtung leuchtet.`,
+        extra: `Das Wort kommt vom lateinischen „candela“ für Kerze — eine normale Wachskerze hat ungefähr 1 Candela Lichtstärke.`
+      }
+    };
+
+    var QUIZ_QUESTIONS = [
+      {
+        question: `Welche Frage lässt sich am besten durch ein physikalisches Experiment untersuchen?`,
+        options: [
+          {
+            text: `„Warum finden viele Menschen Seifenblasen wunderschön?“`,
+            isCorrect: false,
+            feedback: `Nicht ganz: Ob etwas schön wirkt, hängt von unseren Gefühlen ab. Das lässt sich nicht mit Stoppuhr oder Lineal im Experiment messen.`
+          },
+          {
+            text: `„Wovon hängt es ab, wie lange eine Seifenblase in der Luft schwebt?“`,
+            isCorrect: true,
+            feedback: `Genau richtig! Hier kannst du Bedingungen (z. B. Größe oder Luftbewegung) gezielt verändern und die Zeit in Sekunden messen.`
+          },
+          {
+            text: `„Welcher Name passt am besten zu einer riesigen Seifenblase?“`,
+            isCorrect: false,
+            feedback: `Das ist eine kreative Frage, aber keine physikalische — ein Experiment kann nicht herausfinden, welcher Name schöner klingt.`
+          }
+        ]
+      },
+      {
+        question: `Lena würfelt fünfmal und notiert die Ergebnisse: 2, 4, 6, 4, 4. Wie groß ist der Mittelwert und warum wirft sie mehrmals?`,
+        options: [
+          {
+            text: `Der Mittelwert ist 4; mehrmals zu würfeln gleicht Zufallsschwankungen aus.`,
+            isCorrect: true,
+            feedback: `Perfekt gerechnet! (2 + 4 + 6 + 4 + 4) ÷ 5 = 20 ÷ 5 = 4. Viele Wiederholungen machen Ergebnisse verlässlicher.`
+          },
+          {
+            text: `Der Mittelwert ist 6, weil 6 die höchste geworfene Augenzahl ist.`,
+            isCorrect: false,
+            feedback: `Achtung: 6 ist nur das Maximum (der größte Wert). Für den Mittelwert zählst du alle fünf Zahlen zusammen und teilst durch 5.`
+          },
+          {
+            text: `Ein einziger Wurf hätte gereicht, weil ein Würfel immer gleich bleibt.`,
+            isCorrect: false,
+            feedback: `Bei einem einzigen Wurf entscheidet reiner Zufall! Erst durch viele wiederholte Würfe erkennt man ein verlässliches Muster.`
+          }
+        ]
+      },
+      {
+        question: `Tim möchte testen, ob ein schwerer Papierflieger weiter fliegt als ein leichter. Was muss er für ein kontrolliertes Experiment beachten?`,
+        options: [
+          {
+            text: `Er faltet einen großen schweren und einen kleinen leichten Flieger und wirft beide unterschiedlich fest.`,
+            isCorrect: false,
+            feedback: `Vorsicht! Hier werden Größe, Gewicht und Wurfkraft gleichzeitig verändert. Danach weiß niemand, was den Unterschied verursacht hat.`
+          },
+          {
+            text: `Er verwendet zwei genau gleiche Flieger, steckt an einen eine Büroklammer als Gewicht und wirft beide gleich fest.`,
+            isCorrect: true,
+            feedback: `Genau! Nur eine einzige Variable (das Gewicht) wird geändert. Form, Startpunkt und Wurfkraft bleiben fair und gleich.`
+          },
+          {
+            text: `Es genügt, den schweren Flieger drinnen und den leichten draußen bei Wind zu testen.`,
+            isCorrect: false,
+            feedback: `Unterschiedliche Orte (Wind draußen vs. Windstille drinnen) verfälschen das Experiment. Die Umgebung muss gleich bleiben.`
+          }
+        ]
+      },
+      {
+        question: `Was passiert im Forscherkreis, wenn ein sauber durchgeführtes Experiment deiner Vermutung (Hypothese) widerspricht?`,
+        options: [
+          {
+            text: `Man ändert heimlich die Zahlen im Protokoll, damit die Hypothese doch stimmt.`,
+            isCorrect: false,
+            feedback: `Niemals! Ehrliche Protokolle sind die wichtigste Regel der Wissenschaft — auch unerwartete Ergebnisse sind wertvoll.`
+          },
+          {
+            text: `Man bricht die Forschung ab, weil man sich falsch erinnert hat.`,
+            isCorrect: false,
+            feedback: `Eine widerlegte Vermutung ist kein Scheitern, sondern ein Fortschritt: Jetzt weißt du sicher, wie es NICHT funktioniert.`
+          },
+          {
+            text: `Die Hypothese wird überarbeitet, man stellt neue Fragen und plant ein verbessertes Experiment.`,
+            isCorrect: true,
+            feedback: `Richtig! Genau deshalb heißt es Forscherkreis: Jede Erkenntnis — ob bestätigt oder widerlegt — führt zu neuen Ideen und Fragen.`
+          }
+        ]
+      },
+      {
+        question: `Warum nutzt die Physik weltweit das SI-System mit einheitlichen Basiseinheiten wie Kilogramm [kg], Meter [m] und Sekunde [s]?`,
+        options: [
+          {
+            text: `Damit Messwerte auf der ganzen Welt eindeutig verstanden werden und keine gefährlichen Verwechslungen passieren.`,
+            isCorrect: true,
+            feedback: `Ganz genau! Einheitliche Einheiten sind wie eine gemeinsame Sprache — so wie beim Mars Climate Orbiter gezeigt wurde, wie teuer Fehler sind.`
+          },
+          {
+            text: `Damit das Zeichen m gleichzeitig Masse und Meter bedeutet und man sich Zahlen spart.`,
+            isCorrect: false,
+            feedback: `Im Gegenteil: Man trennt Größensymbole (m für Masse) und Einheiten ([m] für Meter) sorgfältig, damit keine Verwechslung entsteht.`
+          },
+          {
+            text: `Weil abgeleitete Alltagseinheiten wie Liter [l] oder km/h ab sofort verboten sind.`,
+            isCorrect: false,
+            feedback: `Alltagseinheiten wie Liter [l], Dekagramm [dag] oder km/h bleiben natürlich erlaubt — sie sind nur praktische Ableitungen der SI-Einheiten.`
+          }
+        ]
+      }
+    ];
+
+    /* --- Persistence Helper --- */
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          /* Ignore storage errors cleanly */
+        }
+      }
+    }
+
+    function markVisited(stationNum) {
+      if (appState.visitedStations.indexOf(stationNum) === -1) {
+        appState.visitedStations.push(stationNum);
+        saveState();
+      }
+      updateNavPills();
+    }
+
+    function updateNavPills() {
+      var pills = document.querySelectorAll('.nav-pill[data-station]');
+      for (var i = 0; i < pills.length; i++) {
+        var st = Number(pills[i].getAttribute('data-station'));
+        if (appState.visitedStations.indexOf(st) !== -1) {
+          pills[i].classList.add('is-visited');
+        }
+      }
+    }
+
+    /* --- Station 1: Question Sorter & Flipcards --- */
+    function checkQuestionType(qid, choice, btnEl) {
+      var data = QUESTION_DATA[qid];
+      if (!data) return;
+      appState.questionChoices[qid] = choice;
+      renderQuestionChoice(qid, choice);
+      markVisited(1);
+      saveState();
+    }
+
+    function renderQuestionChoice(qid, choice) {
+      var data = QUESTION_DATA[qid];
+      var item = document.querySelector('.sorter-item[data-qid="' + qid + '"]');
+      var fb = document.getElementById('fb-' + qid);
+      if (!item || !fb || !data) return;
+
+      var buttons = item.querySelectorAll('.pill-tab');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove('is-active');
+      }
+      if (choice === 'physik' && buttons[0]) buttons[0].classList.add('is-active');
+      if (choice === 'andere' && buttons[1]) buttons[1].classList.add('is-active');
+
+      var isRight = choice === data.correct;
+      fb.className = 'sorter-feedback is-visible ' + (isRight ? 'is-good' : 'is-info');
+      fb.textContent = choice === 'physik' ? data.physikMsg : data.andereMsg;
+    }
+
+    function toggleFlipcard(cardId) {
+      var btn = document.getElementById(cardId);
+      if (!btn) return;
+      var flipped = !appState.flippedCards[cardId];
+      appState.flippedCards[cardId] = flipped;
+      applyFlipcardState(btn, flipped);
+      markVisited(1);
+      saveState();
+    }
+
+    function applyFlipcardState(btn, flipped) {
+      var titleEl = btn.querySelector('.flipcard-title');
+      var badgeEl = btn.querySelector('.flipcard-badge');
+      var hintEl = btn.querySelector('.flipcard-hint');
+      if (!titleEl || !badgeEl) return;
+
+      if (flipped) {
+        btn.classList.add('is-flipped');
+        badgeEl.textContent = `Physikalische Auflösung`;
+        titleEl.textContent = titleEl.getAttribute('data-back') || '';
+        if (hintEl) hintEl.textContent = `Nochmal klicken für die Vorderseite`;
+      } else {
+        btn.classList.remove('is-flipped');
+        badgeEl.textContent = `Vermutung aufdecken`;
+        titleEl.textContent = titleEl.getAttribute('data-front') || '';
+        if (hintEl) hintEl.textContent = `Zum Umdrehen klicken`;
+      }
+    }
+
+    /* --- Station 2: Dice Lab, Vocab & Accordion --- */
+    function setDiceHypothesis(hyp) {
+      appState.diceHypothesis = hyp;
+      renderDiceHypothesis();
+      markVisited(2);
+      saveState();
+    }
+
+    function renderDiceHypothesis() {
+      var buttons = document.querySelectorAll('[data-hyp]');
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].getAttribute('data-hyp') === appState.diceHypothesis) {
+          buttons[i].classList.add('is-active');
+        } else {
+          buttons[i].classList.remove('is-active');
+        }
+      }
+      var status = document.getElementById('dice-hyp-status');
+      if (!status) return;
+      if (appState.diceHypothesis === '6') {
+        status.textContent = `Deine Hypothese: „Die 6 fällt am öftesten.“ Mal sehen, was die Messwerte zeigen!`;
+      } else if (appState.diceHypothesis === 'gleich') {
+        status.textContent = `Deine Hypothese: „Alle Zahlen fallen etwa gleich oft.“ Prüfe es mit mindestens 20 Würfen!`;
+      } else if (appState.diceHypothesis === 'ungerade') {
+        status.textContent = `Deine Hypothese: „Ungerade Zahlen gewinnen.“ Vergleiche im Diagramm die Säulen 1, 3, 5 mit 2, 4, 6.`;
+      } else {
+        status.textContent = `Noch keine Hypothese gewählt.`;
+      }
+    }
+
+    function rollDice(times) {
+      for (var i = 0; i < times; i++) {
+        var val = Math.floor(Math.random() * 6) + 1;
+        appState.diceCounts[val - 1] += 1;
+        appState.diceTotal += 1;
+        appState.diceSum += val;
+        appState.diceHistory.push(val);
+        if (appState.diceHistory.length > 8) {
+          appState.diceHistory.shift();
+        }
+      }
+      renderDiceAll();
+      markVisited(2);
+      saveState();
+    }
+
+    function resetDice() {
+      appState.diceCounts = [0, 0, 0, 0, 0, 0];
+      appState.diceHistory = [];
+      appState.diceTotal = 0;
+      appState.diceSum = 0;
+      renderDiceAll();
+      saveState();
+    }
+
+    function buildDieSvg(num) {
+      var pips = {
+        1: [[22, 22]],
+        2: [[13, 13], [31, 31]],
+        3: [[13, 13], [22, 22], [31, 31]],
+        4: [[13, 13], [31, 13], [13, 31], [31, 31]],
+        5: [[13, 13], [31, 13], [22, 22], [13, 31], [31, 31]],
+        6: [[13, 11], [31, 11], [13, 22], [31, 22], [13, 33], [31, 33]]
+      };
+      var coords = pips[num] || [];
+      var circles = '';
+      for (var i = 0; i < coords.length; i++) {
+        circles += '<circle cx="' + coords[i][0] + '" cy="' + coords[i][1] + '" r="3.4" fill="var(--on-surface)"></circle>';
+      }
+      return '<svg class="die-svg" viewBox="0 0 44 44" aria-label="Würfel zeigt ' + num + '"><rect x="2" y="2" width="40" height="40" rx="8" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>' + circles + '</svg>';
+    }
+
+    function renderDiceAll() {
+      var totalEl = document.getElementById('dice-total');
+      var sumEl = document.getElementById('dice-sum');
+      var meanEl = document.getElementById('dice-mean');
+      var mathEl = document.getElementById('dice-math-line');
+      var rowEl = document.getElementById('dice-visual-row');
+      var tbody = document.getElementById('dice-table-body');
+
+      if (totalEl) totalEl.textContent = String(appState.diceTotal);
+      if (sumEl) sumEl.textContent = String(appState.diceSum);
+
+      if (meanEl) {
+        if (appState.diceTotal > 0) {
+          var mean = (appState.diceSum / appState.diceTotal).toFixed(2).replace('.', ',');
+          meanEl.textContent = mean;
+          if (mathEl) {
+            mathEl.textContent = `Rechnung: ` + appState.diceSum + ` ÷ ` + appState.diceTotal + ` = ` + mean + ` (bei sehr vielen Würfen nähert sich der Mittelwert 3,5)`;
+          }
+        } else {
+          meanEl.textContent = `—`;
+          if (mathEl) {
+            mathEl.textContent = `Formel: Mittelwert = Augensumme ÷ Anzahl der Würfe (Zielwert bei vielen Würfen: 3,5)`;
+          }
+        }
+      }
+
+      if (rowEl) {
+        if (appState.diceHistory.length === 0) {
+          rowEl.innerHTML = `<span style="color: var(--on-surface-variant); font-size: 0.95rem;">Klicke auf „1× würfeln“, um Daten zu sammeln.</span>`;
+        } else {
+          var html = '';
+          for (var i = 0; i < appState.diceHistory.length; i++) {
+            html += buildDieSvg(appState.diceHistory[i]);
+          }
+          rowEl.innerHTML = html;
+        }
+      }
+
+      if (tbody) {
+        var rowsHtml = '';
+        for (var j = 0; j < 6; j++) {
+          var c = appState.diceCounts[j];
+          var pct = appState.diceTotal > 0 ? Math.round((c / appState.diceTotal) * 100) : 0;
+          rowsHtml += '<tr><td><strong>' + (j + 1) + '</strong></td><td>' + c + '</td><td>' + pct + ' %</td></tr>';
+        }
+        tbody.innerHTML = rowsHtml;
+      }
+
+      renderDiceChart();
+    }
+
+    function renderDiceChart() {
+      var svg = document.getElementById('dice-chart-svg');
+      if (!svg) return;
+      var maxCount = 1;
+      for (var i = 0; i < 6; i++) {
+        if (appState.diceCounts[i] > maxCount) maxCount = appState.diceCounts[i];
+      }
+      var chartTop = 20;
+      var chartBottom = 165;
+      var chartH = chartBottom - chartTop;
+      var barW = 42;
+      var gap = 20;
+      var startX = 42;
+
+      var out = '';
+      /* Baseline */
+      out += '<line x1="30" y1="' + chartBottom + '" x2="405" y2="' + chartBottom + '" stroke="var(--outline)" stroke-width="1.5"></line>';
+
+      /* Expected average line if total > 0 */
+      if (appState.diceTotal >= 6) {
+        var expected = appState.diceTotal / 6;
+        var expY = chartBottom - (expected / maxCount) * chartH;
+        out += '<line x1="30" y1="' + expY.toFixed(1) + '" x2="405" y2="' + expY.toFixed(1) + '" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="5 4"></line>';
+        out += '<text x="402" y="' + (expY - 5).toFixed(1) + '" text-anchor="end" font-family="Geist Mono, monospace" font-size="10" fill="var(--secondary)">Erwartung: ' + expected.toFixed(1).replace('.', ',') + '</text>';
+      }
+
+      for (var b = 0; b < 6; b++) {
+        var val = appState.diceCounts[b];
+        var h = appState.diceTotal > 0 ? (val / maxCount) * chartH : 0;
+        var x = startX + b * (barW + gap);
+        var y = chartBottom - h;
+        var fill = b % 2 === 0 ? 'var(--data-1)' : 'var(--tertiary)';
+        out += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + Math.max(h, 2).toFixed(1) + '" rx="6" fill="' + fill + '" stroke="var(--outline)" stroke-width="1"></rect>';
+        out += '<text x="' + (x + barW / 2) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">' + val + '</text>';
+        out += '<text x="' + (x + barW / 2) + '" y="' + (chartBottom + 18) + '" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">' + (b + 1) + '</text>';
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function checkVocabMatch(selectEl, expected) {
+      var fb = document.getElementById('vocab-feedback-text');
+      if (!selectEl || !fb) return;
+      if (selectEl.value === '') {
+        fb.textContent = `Wähle eine passende Bedeutung aus der Liste.`;
+        return;
+      }
+      if (selectEl.value === expected) {
+        selectEl.style.backgroundColor = 'var(--positive-container)';
+        fb.textContent = `Richtig! Genau das bedeutet dieser physikalische Fachbegriff.`;
+      } else {
+        selectEl.style.backgroundColor = 'var(--error-container)';
+        fb.textContent = `Noch nicht ganz — überlege nochmal: Eine Hypothese ist eine Vermutung, ein Experiment der Versuch und eine Theorie die gewonnene Erkenntnis.`;
+      }
+      markVisited(2);
+    }
+
+    function toggleAccordion(btn) {
+      var item = btn.closest('.accordion-item');
+      if (!item) return;
+      var isOpen = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    /* --- Station 3: Pendulum Simulation & Paper Plane --- */
+    var pendulumAnimId = null;
+    var pendulumStartTime = performance.now();
+
+    function getPendulumPeriod(lengthMeters) {
+      /* T = 2 * pi * sqrt(L / g), g = 9.81 m/s^2 */
+      return 2 * Math.PI * Math.sqrt(lengthMeters / 9.81);
+    }
+
+    function updatePendulumControls() {
+      var lSlider = document.getElementById('slider-length');
+      var mSlider = document.getElementById('slider-mass');
+      var aSlider = document.getElementById('slider-angle');
+      if (!lSlider || !mSlider || !aSlider) return;
+
+      var L = parseFloat(lSlider.value);
+      var M = parseInt(mSlider.value, 10);
+      var A = parseInt(aSlider.value, 10);
+
+      var rL = document.getElementById('readout-length');
+      var rM = document.getElementById('readout-mass');
+      var rA = document.getElementById('readout-angle');
+      var tChip = document.getElementById('pendulum-timer-chip');
+
+      if (rL) rL.textContent = L.toFixed(1).replace('.', ',') + ' m';
+      if (rM) rM.textContent = M + ' kg';
+      if (rA) rA.textContent = A + '°';
+
+      var T = getPendulumPeriod(L);
+      if (tChip) tChip.textContent = 'Zeit T: ' + T.toFixed(2).replace('.', ',') + ' s';
+    }
+
+    function animatePendulum(now) {
+      var lSlider = document.getElementById('slider-length');
+      var mSlider = document.getElementById('slider-mass');
+      var aSlider = document.getElementById('slider-angle');
+      var rope = document.getElementById('pendulum-rope');
+      var bob = document.getElementById('pendulum-bob');
+
+      if (lSlider && mSlider && aSlider && rope && bob) {
+        var L = parseFloat(lSlider.value);
+        var M = parseInt(mSlider.value, 10);
+        var A = parseInt(aSlider.value, 10);
+
+        var T = getPendulumPeriod(L);
+        var elapsed = (now - pendulumStartTime) / 1000;
+        var maxRad = (A * Math.PI) / 180;
+        var theta = maxRad * Math.cos((2 * Math.PI * elapsed) / T);
+
+        var pxLen = 50 + (L - 0.4) * 75;
+        var pivotX = 160;
+        var pivotY = 18;
+        var bobX = pivotX + pxLen * Math.sin(theta);
+        var bobY = pivotY + pxLen * Math.cos(theta);
+        var radius = 9 + M * 2.5;
+
+        rope.setAttribute('x2', bobX.toFixed(1));
+        rope.setAttribute('y2', bobY.toFixed(1));
+        bob.setAttribute('cx', bobX.toFixed(1));
+        bob.setAttribute('cy', bobY.toFixed(1));
+        bob.setAttribute('r', radius.toFixed(1));
+      }
+
+      pendulumAnimId = requestAnimationFrame(animatePendulum);
+    }
+
+    function runPendulumMeasurement() {
+      var lSlider = document.getElementById('slider-length');
+      var mSlider = document.getElementById('slider-mass');
+      var aSlider = document.getElementById('slider-angle');
+      if (!lSlider || !mSlider || !aSlider) return;
+
+      var L = parseFloat(lSlider.value);
+      var M = parseInt(mSlider.value, 10);
+      var A = parseInt(aSlider.value, 10);
+      var T = getPendulumPeriod(L);
+
+      var advisorText = document.getElementById('pendulum-advisor-text');
+      if (appState.lastPendulumConfig) {
+        var changed = [];
+        if (appState.lastPendulumConfig.L !== L) changed.push('Pendellänge');
+        if (appState.lastPendulumConfig.M !== M) changed.push('Masse');
+        if (appState.lastPendulumConfig.A !== A) changed.push('Auslenkung');
+
+        if (changed.length === 0) {
+          if (advisorText) advisorText.textContent = `Du hast genau die gleichen Einstellungen noch einmal gemessen — super zur Kontrolle der Wiederholbarkeit!`;
+        } else if (changed.length === 1) {
+          if (advisorText) {
+            if (changed[0] === 'Pendellänge') {
+              advisorText.textContent = `Sauberes Experiment! Du hast nur die Pendellänge verändert — und siehst direkt, dass sich die Zeit T ändert.`;
+            } else {
+              advisorText.textContent = `Sauberes Experiment! Du hast nur ${changed[0]} verändert. Bemerkst du es? Die Schwingungsdauer T bleibt genau gleich!`;
+            }
+          }
+        } else {
+          if (advisorText) advisorText.textContent = `Achtung, Kontroll-Regel! Du hast ${changed.join(' und ')} gleichzeitig geändert. Ändere beim nächsten Mal nur eine Variable!`;
+        }
+      } else {
+        if (advisorText) advisorText.textContent = `Erster Messwert notiert! Verändere jetzt genau EINEN Schieberegler und vergleiche die neue Zeit T.`;
+      }
+
+      appState.lastPendulumConfig = { L: L, M: M, A: A };
+      appState.pendulumRows.push({
+        L: L.toFixed(1).replace('.', ',') + ' m',
+        M: M + ' kg',
+        A: A + '°',
+        T: T.toFixed(2).replace('.', ',') + ' s'
+      });
+      if (appState.pendulumRows.length > 6) {
+        appState.pendulumRows.shift();
+      }
+      renderPendulumTable();
+      markVisited(3);
+      saveState();
+    }
+
+    function clearPendulumLog() {
+      appState.pendulumRows = [];
+      appState.lastPendulumConfig = null;
+      var advisorText = document.getElementById('pendulum-advisor-text');
+      if (advisorText) advisorText.textContent = `Protokoll geleert. Starte eine neue Messreihe!`;
+      renderPendulumTable();
+      saveState();
+    }
+
+    function renderPendulumTable() {
+      var tbody = document.getElementById('pendulum-table-body');
+      if (!tbody) return;
+      if (appState.pendulumRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--on-surface-variant);">Noch keine Messung eingetragen.</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < appState.pendulumRows.length; i++) {
+        var r = appState.pendulumRows[i];
+        html += '<tr><td>' + (i + 1) + '</td><td>' + r.L + '</td><td>' + r.M + '</td><td>' + r.A + '</td><td><strong>' + r.T + '</strong></td></tr>';
+      }
+      tbody.innerHTML = html;
+    }
+
+    function switchPlaneTab(tab, btnEl) {
+      var panel = document.getElementById('plane-tab-panel');
+      var container = btnEl ? btnEl.parentElement : null;
+      if (container) {
+        var tabs = container.querySelectorAll('.pill-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.remove('is-active');
+          tabs[i].setAttribute('aria-selected', 'false');
+        }
+      }
+      if (btnEl) {
+        btnEl.classList.add('is-active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      if (!panel) return;
+      if (tab === 'a') {
+        panel.innerHTML = `<span class="label-mono">Beobachtung zu Versuch A</span><p>Max baut einen Flieger aus dünnem Heftpapier mit breiten Flügeln und einen zweiten aus schwerem Karton mit schmalen Flügeln. Den ersten wirft er leicht, den zweiten sehr fest. <strong>Problem:</strong> Er hat Papierart, Flügelform UND Wurfkraft gleichzeitig verändert — man weiß am Ende nicht, woran der weitere Flug lag!</p>`;
+      } else {
+        panel.innerHTML = `<span class="label-mono">Beobachtung zu Versuch B</span><p>Sarah nimmt zweimal genau das gleiche A4-Papier, wirft beide Flieger von derselben Linie mit möglichst gleicher Kraft — und verändert nur die Flügelbreite (eine Variable!). <strong>Vorteil:</strong> Fliegt ein Modell weiter, liegt es eindeutig an der Flügelform.</p>`;
+      }
+      markVisited(3);
+    }
+
+    /* --- Station 4: Forscherkreis & Order Game --- */
+    function selectCircleStep(step) {
+      appState.circleStep = step;
+      renderCircleStep();
+      markVisited(4);
+      saveState();
+    }
+
+    function stepCircle(delta) {
+      var next = appState.circleStep + delta;
+      if (next > 5) next = 1;
+      if (next < 1) next = 5;
+      selectCircleStep(next);
+    }
+
+    function handleCircleKey(ev, step) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        selectCircleStep(step);
+      }
+    }
+
+    function renderCircleStep() {
+      var s = appState.circleStep;
+      var info = CIRCLE_STEPS[s];
+      if (!info) return;
+
+      for (var i = 1; i <= 5; i++) {
+        var node = document.getElementById('cnode-' + i);
+        if (node) {
+          var circ = node.querySelector('circle');
+          var texts = node.querySelectorAll('text');
+          if (i === s) {
+            if (circ) circ.setAttribute('fill', 'var(--primary)');
+            for (var t = 0; t < texts.length; t++) texts[t].setAttribute('fill', 'var(--on-primary)');
+          } else {
+            if (circ) circ.setAttribute('fill', 'var(--surface-container-low)');
+            for (var t2 = 0; t2 < texts.length; t2++) texts[t2].setAttribute('fill', 'var(--on-surface)');
+          }
+        }
+      }
+
+      var pills = document.querySelectorAll('[data-cstep]');
+      for (var p = 0; p < pills.length; p++) {
+        if (Number(pills[p].getAttribute('data-cstep')) === s) {
+          pills[p].classList.add('is-active');
+        } else {
+          pills[p].classList.remove('is-active');
+        }
+      }
+
+      var k = document.getElementById('circle-step-kicker');
+      var tEl = document.getElementById('circle-step-title');
+      var dEl = document.getElementById('circle-step-desc');
+      var eEl = document.getElementById('circle-step-example');
+      if (k) k.textContent = info.kicker;
+      if (tEl) tEl.textContent = info.title;
+      if (dEl) dEl.textContent = info.desc;
+      if (eEl) eEl.textContent = info.example;
+    }
+
+    function initOrderShuffle() {
+      currentOrderShuffle = [
+        ORDER_STEPS[2],
+        ORDER_STEPS[0],
+        ORDER_STEPS[4],
+        ORDER_STEPS[1],
+        ORDER_STEPS[3]
+      ];
+    }
+
+    function resetOrderGame() {
+      appState.orderSolvedCount = 0;
+      /* Deterministic Fisher-Yates shuffle */
+      var arr = ORDER_STEPS.slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      currentOrderShuffle = arr;
+      renderOrderGame();
+      saveState();
+    }
+
+    function clickOrderItem(stepId) {
+      var expected = appState.orderSolvedCount + 1;
+      var statusEl = document.getElementById('order-status-text');
+      if (stepId === expected) {
+        appState.orderSolvedCount += 1;
+        if (appState.orderSolvedCount === 5) {
+          if (statusEl) statusEl.textContent = `Klasse! Du hast alle 5 Schritte des Forscherkreises in die perfekte Reihenfolge gebracht.`;
+        } else {
+          if (statusEl) statusEl.textContent = `Richtig! Schritt ` + expected + ` sitzt. Welcher Baustein ist jetzt Schritt ` + (expected + 1) + `?`;
+        }
+        renderOrderGame();
+        markVisited(4);
+        saveState();
+      } else {
+        if (statusEl) statusEl.textContent = `Das passt noch nicht ganz — gesucht wird gerade Schritt ` + expected + ` des Forscherkreises!`;
+      }
+    }
+
+    function renderOrderGame() {
+      var listEl = document.getElementById('order-list');
+      if (!listEl) return;
+      if (currentOrderShuffle.length === 0) initOrderShuffle();
+      var html = '';
+      for (var i = 0; i < currentOrderShuffle.length; i++) {
+        var item = currentOrderShuffle[i];
+        var solved = item.id <= appState.orderSolvedCount;
+        var cls = solved ? 'order-item is-solved' : 'order-item';
+        var badge = solved ? 'Schritt ' + item.id + ' ✓' : 'Auswählen';
+        html += '<button type="button" class="' + cls + '" ' + (solved ? 'disabled' : 'onclick="clickOrderItem(' + item.id + ')"') + '><span>' + item.text + '</span><span class="label-mono">' + badge + '</span></button>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    /* --- Station 5: Measurements, SI Units & Converter --- */
+    function selectMeasurementExample(key, btnEl) {
+      var container = btnEl ? btnEl.parentElement : null;
+      if (container) {
+        var btns = container.querySelectorAll('.pill-tab');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+      }
+      if (btnEl) btnEl.classList.add('is-active');
+
+      var box = document.getElementById('formula-breakdown');
+      var note = document.getElementById('formula-note');
+      if (!box || !note) return;
+
+      if (key === 'masse') {
+        box.innerHTML = '<span class="formula-part part-symbol">Größensymbol: m (Masse)</span><span>=</span><span class="formula-part part-value">Zahlenwert: 25</span><span>×</span><span class="formula-part part-unit">Einheit: [kg] (Kilogramm)</span>';
+        note.innerHTML = `Tipp: Einheiten setzt man oft in eckige Klammern, damit man das Größensymbol <strong>m</strong> (für Masse) nicht mit der Einheit <strong>[m]</strong> (für Meter) verwechselt!`;
+      } else if (key === 'laenge') {
+        box.innerHTML = '<span class="formula-part part-symbol">Größensymbol: l (Länge)</span><span>=</span><span class="formula-part part-value">Zahlenwert: 3</span><span>×</span><span class="formula-part part-unit">Einheit: [m] (Meter)</span>';
+        note.innerHTML = `Ohne die Einheit weiß niemand, ob 3 Meter, 3 Zentimeter oder 3 Kilometer gemeint sind!`;
+      } else {
+        box.innerHTML = '<span class="formula-part part-symbol">Größensymbol: t (Zeit)</span><span>=</span><span class="formula-part part-value">Zahlenwert: 7</span><span>×</span><span class="formula-part part-unit">Einheit: [s] (Sekunde)</span>';
+        note.innerHTML = `Das kleine <strong>t</strong> steht international für die Zeit (vom englischen „time“ oder lateinischen „tempus“).`;
+      }
+      markVisited(5);
+    }
+
+    function selectSiUnit(unit, btnEl) {
+      appState.siUnit = unit;
+      var tiles = document.querySelectorAll('.si-tile');
+      for (var i = 0; i < tiles.length; i++) {
+        if (tiles[i].getAttribute('data-si') === unit) {
+          tiles[i].classList.add('is-active');
+        } else {
+          tiles[i].classList.remove('is-active');
+        }
+      }
+      var info = SI_UNITS[unit];
+      if (info) {
+        var k = document.getElementById('si-detail-kicker');
+        var t = document.getElementById('si-detail-title');
+        var d = document.getElementById('si-detail-desc');
+        var e = document.getElementById('si-detail-extra');
+        if (k) k.textContent = info.kicker;
+        if (t) t.textContent = info.title;
+        if (d) d.textContent = info.desc;
+        if (e) e.textContent = info.extra;
+      }
+      markVisited(5);
+      saveState();
+    }
+
+    function switchUnitMode(mode, btnEl) {
+      appState.unitMode = mode;
+      var container = btnEl ? btnEl.parentElement : null;
+      if (container) {
+        var btns = container.querySelectorAll('.pill-tab');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.remove('is-active');
+          btns[i].setAttribute('aria-selected', 'false');
+        }
+      }
+      if (btnEl) {
+        btnEl.classList.add('is-active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+
+      var slider = document.getElementById('unit-slider');
+      var lbl = document.getElementById('unit-slider-label');
+      if (slider && lbl) {
+        if (mode === 'dag') {
+          slider.min = 5; slider.max = 100; slider.step = 5; slider.value = 20;
+          lbl.textContent = `Menge an der Wursttheke in Dekagramm [dag]`;
+        } else if (mode === 'speed') {
+          slider.min = 18; slider.max = 144; slider.step = 18; slider.value = 54;
+          lbl.textContent = `Autotacho-Geschwindigkeit in [km/h]`;
+        } else {
+          slider.min = 1; slider.max = 50; slider.step = 1; slider.value = 2;
+          lbl.textContent = `Flüssigkeitsmenge in Liter [l]`;
+        }
+      }
+      updateUnitConverter();
+      markVisited(5);
+    }
+
+    function updateUnitConverter() {
+      var slider = document.getElementById('unit-slider');
+      var readout = document.getElementById('unit-slider-readout');
+      var l1 = document.getElementById('u-lbl-1');
+      var l2 = document.getElementById('u-lbl-2');
+      var l3 = document.getElementById('u-lbl-3');
+      var v1 = document.getElementById('u-val-1');
+      var v2 = document.getElementById('u-val-2');
+      var v3 = document.getElementById('u-val-3');
+      if (!slider) return;
+
+      var val = parseFloat(slider.value);
+      appState.unitVal = val;
+
+      if (appState.unitMode === 'dag') {
+        if (readout) readout.textContent = val + ' dag';
+        if (l1) l1.textContent = `Dekagramm [dag]`;
+        if (l2) l2.textContent = `Gramm [g]`;
+        if (l3) l3.textContent = `Kilogramm [kg]`;
+        if (v1) v1.textContent = val + ' dag';
+        if (v2) v2.textContent = (val * 10) + ' g';
+        if (v3) v3.textContent = (val / 100).toFixed(2).replace('.', ',') + ' kg';
+      } else if (appState.unitMode === 'speed') {
+        if (readout) readout.textContent = val + ' km/h';
+        if (l1) l1.textContent = `Alltag [km/h]`;
+        if (l2) l2.textContent = `SI-Einheit [m/s]`;
+        if (l3) l3.textContent = `Weg pro Minute`;
+        if (v1) v1.textContent = val + ' km/h';
+        if (v2) v2.textContent = (val / 3.6).toFixed(1).replace('.', ',') + ' m/s';
+        if (v3) v3.textContent = Math.round((val * 1000) / 60) + ' m/min';
+      } else {
+        if (readout) readout.textContent = val + ' l';
+        if (l1) l1.textContent = `Liter [l]`;
+        if (l2) l2.textContent = `Kubikdezimeter [dm³]`;
+        if (l3) l3.textContent = `SI-Einheit [m³]`;
+        if (v1) v1.textContent = val + ' l';
+        if (v2) v2.textContent = val + ' dm³';
+        if (v3) v3.textContent = (val * 0.001).toFixed(3).replace('.', ',') + ' m³';
+      }
+    }
+
+    /* --- Station 6: 5-Question Quiz --- */
+    function selectQuizOption(optIdx) {
+      var qIdx = appState.quizIndex;
+      if (typeof appState.quizAnswers[qIdx] !== 'undefined') return;
+      appState.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+      markVisited(6);
+      saveState();
+    }
+
+    function goToQuizQuestion(idx) {
+      if (idx < 0 || idx >= QUIZ_QUESTIONS.length) return;
+      appState.quizIndex = idx;
+      renderQuiz();
+      saveState();
+    }
+
+    function stepQuiz(delta) {
+      goToQuizQuestion(appState.quizIndex + delta);
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Nochmal klicken zum Zurücksetzen`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Quiz neu starten`;
+      }
+      appState.quizIndex = 0;
+      appState.quizAnswers = {};
+      renderQuiz();
+      saveState();
+    }
+
+    function computeQuizScore() {
+      var score = 0;
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        var ans = appState.quizAnswers[i];
+        if (typeof ans !== 'undefined' && QUIZ_QUESTIONS[i].options[ans] && QUIZ_QUESTIONS[i].options[ans].isCorrect) {
+          score += 1;
+        }
+      }
+      return score;
+    }
+
+    function renderQuiz() {
+      var qIdx = appState.quizIndex;
+      var q = QUIZ_QUESTIONS[qIdx];
+      var score = computeQuizScore();
+      var answeredCount = Object.keys(appState.quizAnswers).length;
+
+      var progLabel = document.getElementById('quiz-progress-label');
+      var scoreText = document.getElementById('quiz-score-text');
+      var globalScoreText = document.getElementById('global-score-text');
+      var qText = document.getElementById('quiz-question-text');
+      var optsBox = document.getElementById('quiz-options-container');
+      var fbBox = document.getElementById('quiz-feedback-box');
+      var fbTitle = document.getElementById('quiz-feedback-title');
+      var fbBody = document.getElementById('quiz-feedback-body');
+      var prevBtn = document.getElementById('quiz-prev-btn');
+      var nextBtn = document.getElementById('quiz-next-btn');
+      var summaryBox = document.getElementById('quiz-summary-box');
+      var summaryTitle = document.getElementById('quiz-summary-title');
+      var summaryDesc = document.getElementById('quiz-summary-desc');
+
+      if (progLabel) progLabel.textContent = `Frage ` + (qIdx + 1) + ` von ` + QUIZ_QUESTIONS.length;
+      if (scoreText) scoreText.textContent = `Punkte: ` + score + ` / 5`;
+      if (globalScoreText) globalScoreText.textContent = `Quiz: ` + score + ` / 5`;
+
+      /* Update top dots */
+      var dots = document.querySelectorAll('#quiz-dots .quiz-dot');
+      for (var d = 0; d < dots.length; d++) {
+        dots[d].className = 'quiz-dot';
+        if (d === qIdx) dots[d].classList.add('is-current');
+        var a = appState.quizAnswers[d];
+        if (typeof a !== 'undefined') {
+          if (QUIZ_QUESTIONS[d].options[a].isCorrect) {
+            dots[d].classList.add('is-correct');
+          } else {
+            dots[d].classList.add('is-wrong');
+          }
+        }
+      }
+
+      if (qText) qText.textContent = q.question;
+
+      var chosen = appState.quizAnswers[qIdx];
+      var isAnswered = typeof chosen !== 'undefined';
+      var letters = ['A', 'B', 'C'];
+
+      if (optsBox) {
+        var html = '';
+        for (var i = 0; i < q.options.length; i++) {
+          var opt = q.options[i];
+          var cls = 'quiz-option';
+          if (isAnswered && chosen === i) {
+            cls += opt.isCorrect ? ' is-chosen-correct' : ' is-chosen-wrong';
+          } else if (isAnswered && opt.isCorrect) {
+            cls += ' is-chosen-correct';
+          }
+          html += '<button type="button" class="' + cls + '" ' + (isAnswered ? 'disabled' : 'onclick="selectQuizOption(' + i + ')"') + '>'
+                + '<span class="quiz-letter">' + letters[i] + '</span>'
+                + '<span>' + opt.text + '</span>'
+                + '</button>';
+        }
+        optsBox.innerHTML = html;
+      }
+
+      if (fbBox && fbTitle && fbBody) {
+        if (isAnswered) {
+          var selectedOpt = q.options[chosen];
+          fbBox.className = 'quiz-feedback is-visible ' + (selectedOpt.isCorrect ? 'is-correct' : 'is-wrong');
+          fbTitle.textContent = selectedOpt.isCorrect ? `Richtig beantwortet!` : `Knapp daneben — schau dir das an:`;
+          fbBody.textContent = selectedOpt.feedback;
+        } else {
+          fbBox.className = 'quiz-feedback';
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = qIdx === 0;
+      if (nextBtn) {
+        if (qIdx === QUIZ_QUESTIONS.length - 1) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = `Letzte Frage`;
+        } else {
+          nextBtn.disabled = false;
+          nextBtn.textContent = `Nächste Frage →`;
+        }
+      }
+
+      if (summaryBox && summaryTitle && summaryDesc) {
+        if (answeredCount === QUIZ_QUESTIONS.length) {
+          summaryBox.classList.add('is-visible');
+          summaryTitle.textContent = score + ` von 5 Punkten erreicht!`;
+          if (score === 5) {
+            summaryDesc.textContent = `Fantastisch — du beherrschst alle Werkzeuge des physikalischen Forschens, vom genauen Beobachten über kontrollierte Experimente bis zu den SI-Einheiten.`;
+          } else if (score >= 3) {
+            summaryDesc.textContent = `Starke Leistung! Schau dir die Stationen zu den verpassten Fragen gern noch einmal an und probiere die Experimente erneut aus.`;
+          } else {
+            summaryDesc.textContent = `Ein guter Start! Klicke dich noch einmal durch den Forscherkreis und das Pendel-Labor, dann holst du dir beim zweiten Durchgang volle Punktzahl.`;
+          }
+        } else {
+          summaryBox.classList.remove('is-visible');
+        }
+      }
+    }
+
+    /* --- Initialization --- */
+    async function initApp() {
+      initOrderShuffle();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            for (var key in saved) {
+              if (Object.prototype.hasOwnProperty.call(saved, key)) {
+                appState[key] = saved[key];
+              }
+            }
+          }
+        } catch (e) {
+          /* Start fresh */
+        }
+      }
+
+      /* Hydrate UI from state */
+      updateNavPills();
+
+      for (var qid in appState.questionChoices) {
+        if (Object.prototype.hasOwnProperty.call(appState.questionChoices, qid)) {
+          renderQuestionChoice(qid, appState.questionChoices[qid]);
+        }
+      }
+
+      for (var cid in appState.flippedCards) {
+        if (Object.prototype.hasOwnProperty.call(appState.flippedCards, cid)) {
+          var btn = document.getElementById(cid);
+          if (btn) applyFlipcardState(btn, appState.flippedCards[cid]);
+        }
+      }
+
+      renderDiceHypothesis();
+      renderDiceAll();
+      updatePendulumControls();
+      renderPendulumTable();
+      renderCircleStep();
+      renderOrderGame();
+      selectSiUnit(appState.siUnit || 'kg', null);
+      updateUnitConverter();
+      renderQuiz();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducedMotion) {
+        cancelAnimationFrame(pendulumAnimId);
+        pendulumAnimId = requestAnimationFrame(animatePendulum);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

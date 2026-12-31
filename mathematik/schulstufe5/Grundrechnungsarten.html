@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Grundrechnungsarten — Interaktiver Lernbegleiter (5. Schulstufe)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette: Warm Cream Parchment, Golden Ochre, Muted Sage-Teal, Ivory, Deep Pine Teal, Charcoal */
+      --background: #FAF5EB;
+      --surface-container-low: #FBF8F1;
+      --surface-container: #EFE5D1;
+      --surface-container-high: #E5D6B8;
+
+      --on-surface: #222222;
+      --on-surface-variant: #524F48;
+
+      --outline: #222222;
+      --outline-variant: #D5CBB6;
+
+      --primary: #1A6B66;
+      --primary-hover: #145450;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;
+      --on-primary-container: #124441;
+
+      --secondary: #A63D19;
+      --secondary-soft: #F7E1D8;
+      --tertiary: #E9CD92;
+      --tertiary-soft: #F4E6C3;
+
+      --positive: #1A6B66;
+      --positive-bg: #D5EAE5;
+      --warning: #875300;
+      --warning-bg: #F6E4BE;
+      --error: #9A1F3A;
+      --error-bg: #F7DCE2;
+
+      --data-1: #1A6B66;
+      --data-2: #D9572B;
+      --data-3: #E9CD92;
+      --data-context: #ABA18C;
+
+      --focus: #1A6B66;
+
+      /* Typography */
+      --font-headline: 'Poppins', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Poppins', sans-serif;
+
+      --display-size: clamp(2.15rem, 1.4rem + 3vw, 3.5rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.15rem, 1rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1.025rem, 0.98rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Shape: diagonal rounded corners + sharp 90-degree corners */
+      --rounded-pill: 9999px;
+      --leaf-shape: 1.75rem 0 1.75rem 0;
+      --leaf-mirror: 0 1.75rem 0 1.75rem;
+      --hairline: 1px solid var(--outline);
+      --hairline-soft: 1px solid var(--outline-variant);
+
+      /* Overprinted orbs on title block */
+      --orb-r: 2.25rem;
+      --orb-r-small: 1.65rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4rem) 4rem, color-mix(in srgb, var(--data-2) 85%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6rem) 3.25rem, color-mix(in srgb, var(--primary) 82%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.5rem) 4rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header:not(.hero-block) { position: static !important; }
+
+    /* Focus Accessibility */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Container */
+    .page-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+    h1 { font-size: var(--display-size); font-weight: 700; }
+    h2 { font-size: var(--headline-size); font-weight: 700; }
+    h3 { font-size: var(--subhead-size); font-weight: 600; }
+    p { margin: 0; max-width: 65ch; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-primary-container);
+      background-color: var(--primary-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-pill);
+      padding: var(--space-xs) var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+    .kicker--ochre {
+      background-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .accent-word { color: var(--secondary); }
+    .teal-word { color: var(--primary); }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Hero / Title Block */
+    .hero-block {
+      position: relative;
+      background-color: var(--surface-container-low);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+    }
+    .hero-content {
+      padding-inline-end: var(--space-3xl);
+    }
+    .hero-subtitle {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-md);
+      max-width: 58ch;
+    }
+
+    /* Titelbild rechts unter den drei Kreisen (außerhalb des Textflusses) */
+    .title-image {
+      position: absolute;
+      right: var(--space-xl);
+      top: 6.5rem;
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Progress Bar & Jump Navigation */
+    .progress-strip {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-readout {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex: 1 1 260px;
+    }
+    .progress-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .progress-track {
+      flex: 1;
+      height: 0.65rem;
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-pill);
+      overflow: hidden;
+      min-width: 120px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .jump-pill:hover {
+      background-color: var(--tertiary);
+    }
+
+    /* Section Structure */
+    .lesson-section {
+      margin-top: var(--space-2xl);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline-soft);
+    }
+    .section-header {
+      margin-bottom: var(--space-lg);
+    }
+    /* Quiz-Kopf: Bild rechts, über die Zeilen von h2 und Fließtext hinweg */
+    .quiz-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-md);
+    }
+    .quiz-header > .kicker {
+      grid-column: 1 / -1;
+    }
+    .quiz-header > h2 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+    .quiz-header > p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+    }
+    .quiz-header > .quiz-title-img {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      justify-self: end;
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+    .section-lead {
+      margin-top: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    /* Modular Leaf Containers (Diagonal rounded + 90-degree sharp, crisp 1px border, NO shadow) */
+    .leaf-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      padding: var(--space-lg);
+    }
+    .leaf-card--mirror {
+      border-radius: var(--leaf-mirror);
+    }
+    .leaf-card--sage {
+      background-color: var(--primary-container);
+      color: var(--on-surface);
+    }
+    .leaf-card--ochre {
+      background-color: var(--tertiary-soft);
+      color: var(--on-surface);
+    }
+    .leaf-card--ivory {
+      background-color: var(--surface-container-low);
+    }
+
+    .callout-ivory {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .stack-md {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Capsule Pill Tabs & Buttons */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-pill:hover:not(:disabled) {
+      background-color: var(--tertiary);
+    }
+    .btn-pill[aria-pressed="true"],
+    .btn-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-pill--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-pill--primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-pill--ochre {
+      background-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .btn-pill--ochre:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-pill:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Section 1: Anatomy Equation & Flipcards */
+    .anatomy-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin: var(--space-lg) 0;
+    }
+    .term-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .term-token:hover {
+      background-color: var(--tertiary);
+    }
+    .term-token.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .term-token__num {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .term-token__name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .op-symbol {
+      font-family: var(--font-headline);
+      font-size: 1.65rem;
+      font-weight: 700;
+      padding: 0 var(--space-xs);
+      color: var(--secondary);
+    }
+
+    /* Flipcards */
+    .flipcard {
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 185px;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .flipcard.is-flipped {
+      background-color: var(--primary-container);
+    }
+    .flipcard.is-mastered {
+      background-color: var(--tertiary-soft);
+    }
+    .flipcard__badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+    .flipcard__title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .flipcard__body {
+      font-size: 0.94rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+    .flipcard__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .btn-mini {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background-color: var(--tertiary); }
+    .btn-mini.is-done {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Section 2: Range Slider & Special Zero/One Cards */
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-pill);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+
+    .law-equation {
+      font-family: var(--font-headline);
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+    }
+    .reveal-card {
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .reveal-card:hover { background-color: var(--tertiary-soft); }
+    .reveal-card.is-open { background-color: var(--primary-container); }
+
+    /* Section 3: Written Long Division Grid */
+    .division-grid-wrap {
+      overflow-x: auto;
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      padding: var(--space-lg);
+    }
+    .div-table {
+      border-collapse: collapse;
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .div-table td {
+      width: 2rem;
+      height: 2.2rem;
+      text-align: center;
+      padding: 0;
+      vertical-align: middle;
+    }
+    .div-table td.op-cell {
+      width: 1.5rem;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .div-table td.rule-bottom {
+      border-bottom: 2px solid var(--outline);
+    }
+    .div-table td.is-hl {
+      background-color: var(--tertiary);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .div-table td.is-hl-teal {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .div-table td.is-dim {
+      opacity: 0.22;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      height: 2rem;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-pill);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    /* Section 4 & 5: Feedback & Number Bar */
+    .status-banner {
+      padding: var(--space-md);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+    .status-banner--positive {
+      background-color: var(--positive-bg);
+      color: var(--on-surface);
+    }
+    .status-banner--warning {
+      background-color: var(--warning-bg);
+      color: var(--on-surface);
+    }
+    .status-banner--error {
+      background-color: var(--error-bg);
+      color: var(--on-surface);
+    }
+    .status-banner--neutral {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Section 6: Signal Word Sorter */
+    .signal-chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .signal-chip-btn.is-active {
+      background-color: var(--tertiary);
+    }
+    .signal-chip-btn.is-solved {
+      background-color: var(--positive-bg);
+    }
+
+    .highlight-mark {
+      background-color: var(--tertiary);
+      padding: 0 0.25rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .highlight-mark--teal {
+      background-color: var(--primary-container);
+      padding: 0 0.25rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Quiz Section */
+    .quiz-shell {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-shape);
+      padding: var(--space-xl);
+    }
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline-soft);
+      margin-bottom: var(--space-lg);
+    }
+    .quiz-step-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .quiz-dot {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quiz-dot.is-current {
+      background-color: var(--tertiary);
+    }
+    .quiz-dot.is-correct {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .quiz-dot.is-wrong {
+      background-color: var(--error);
+      color: var(--on-primary);
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: var(--space-lg) 0;
+    }
+    .quiz-option {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background-color: var(--tertiary-soft);
+    }
+    .quiz-option.is-picked-correct {
+      background-color: var(--positive-bg);
+    }
+    .quiz-option.is-picked-partial {
+      background-color: var(--warning-bg);
+    }
+    .quiz-option__letter {
+      flex-shrink: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--rounded-pill);
+      border: var(--hairline);
+      background-color: var(--surface-container-low);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline-soft);
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline-soft);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Container & Mobile Responsive */
+    .card-container { container-type: inline-size; }
+    @container (max-width: 500px) {
+      .hero-block { padding: var(--space-lg); }
+      .quiz-shell { padding: var(--space-lg); }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell { padding: var(--space-md) var(--space-md) var(--space-2xl); }
+      .hero-block {
+        background-image: none;
+        padding: var(--space-lg);
+      }
+      .hero-content { padding-inline-end: 0; }
+      /* Ohne Kreise kein reservierter Streifen: Bild in den Fluss, rechtsbündig */
+      .title-image {
+        position: static;
+        display: block;
+        margin-left: auto;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
+      .quiz-shell { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <!-- HERO / EINSTIEG -->
+    <header class="hero-block card-container">
+      <div class="hero-content">
+        <span class="kicker kicker--ochre">Mathematik · 5. Schulstufe</span>
+        <h1>Die vier <span class="accent-word">Grundrechnungsarten</span> sicher meistern</h1>
+        <p class="hero-subtitle">
+          Addition, Subtraktion, Multiplikation und Division verständlich erklärt: Mit klickbaren Fachbegriffen,
+          Rechentricks, der schriftlichen Division in der Langform, Proben und einem Abschluss-Quiz.
+        </p>
+      </div>
+      <img class="title-image"
+           src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795290579/o0pyv1okrutjagihgi1y.png"
+           alt="Person mit erhobenem Finger vor der Zahl 321"
+           width="398" height="398" loading="eager" decoding="async">
+
+      <div class="progress-strip">
+        <div class="progress-readout">
+          <span class="progress-label" id="overall-progress-text">Lernfortschritt: 0 von 6 Bereichen erkundet</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="overall-progress-bar"></div>
+          </div>
+        </div>
+        <button type="button" class="btn-mini" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+      </div>
+
+      <nav class="jump-nav" aria-label="Themenübersicht">
+        <a class="jump-pill" href="#sektion-1">1. Fachbegriffe</a>
+        <a class="jump-pill" href="#sektion-2">2. Rechengesetze</a>
+        <a class="jump-pill" href="#sektion-3">3. Schriftlich &amp; Langform</a>
+        <a class="jump-pill" href="#sektion-4">4. Umkehraufgaben</a>
+        <a class="jump-pill" href="#sektion-5">5. Überschlag</a>
+        <a class="jump-pill" href="#sektion-6">6. Textaufgaben</a>
+        <a class="jump-pill" href="#quiz">Abschluss-Quiz</a>
+      </nav>
+    </header>
+
+    <!-- SEKTION 1: BEGRIFFE -->
+    <section class="lesson-section" id="sektion-1" aria-labelledby="h-sektion-1">
+      <div class="section-header">
+        <span class="kicker">1. Fachbegriffe</span>
+        <h2 id="h-sektion-1">Jede Zahl hat beim Rechnen einen eigenen <span class="teal-word">Namen</span></h2>
+        <p class="section-lead">
+          In der 5. Schulstufe begegnen dir elf wichtige Fachbegriffe. Damit du genau weißt, was gemeint ist,
+          wenn eine Aufgabe nach dem „Minuenden“ oder dem „Quotienten“ fragt, kannst du hier jede Rechnung auseinandernehmen.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interaktives Element 1.1: Begriffs-Anatomie -->
+        <div class="leaf-card leaf-card--sage stack-md">
+          <div>
+            <h3>Interaktive Begriffs-Anatomie</h3>
+            <p>Wähle eine Rechenart und klicke danach auf die einzelnen Zahlen, um ihre Bedeutung zu sehen.</p>
+          </div>
+
+          <div class="pill-row" role="group" aria-label="Rechenart auswählen">
+            <button type="button" class="btn-pill is-active" id="anat-tab-add" onclick="selectAnatomyOp('add')">Addition (+)</button>
+            <button type="button" class="btn-pill" id="anat-tab-sub" onclick="selectAnatomyOp('sub')">Subtraktion (−)</button>
+            <button type="button" class="btn-pill" id="anat-tab-mul" onclick="selectAnatomyOp('mul')">Multiplikation (·)</button>
+            <button type="button" class="btn-pill" id="anat-tab-div" onclick="selectAnatomyOp('div')">Division (:)</button>
+          </div>
+
+          <div class="anatomy-stage" id="anatomy-equation"></div>
+
+          <div class="callout-ivory" id="anatomy-detail" aria-live="polite">
+            Klicke oben auf eine Zahl oder das Ergebnis, um die passende Eselsbrücke zu lesen.
+          </div>
+        </div>
+
+        <!-- Interaktives Element 1.2: Überblick + Flipcard-Zähler -->
+        <div class="leaf-card leaf-card--mirror leaf-card--ochre stack-md">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3>Merkkarten-Check: Alle 11 Begriffe</h3>
+            <span class="score-pill" id="mastered-terms-badge">0 / 11 gelernt</span>
+          </div>
+          <p>
+            Decke die Karten unten auf, lies das Beispiel und markiere alle Begriffe, die du schon sicher kennst.
+          </p>
+          <div class="callout-ivory">
+            <strong>Schnell-Merkhilfe:</strong> Bei <em>Addition</em> und <em>Multiplikation</em> heißen beide Eingangszahlen gleich
+            (<strong>Summand</strong> bzw. <strong>Faktor</strong>). Bei <em>Subtraktion</em> und <em>Division</em> haben alle Zahlen eigene Namen, weil die Reihenfolge wichtig ist!
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn-pill btn-pill--primary" onclick="flipAllCards(true)">Alle Karten aufdecken</button>
+            <button type="button" class="btn-pill" onclick="flipAllCards(false)">Alle zudecken</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-cards" id="flipcards-grid" style="margin-top: var(--space-lg);"></div>
+    </section>
+
+    <!-- SEKTION 2: EIGENSCHAFTEN & RECHENGESETZE -->
+    <section class="lesson-section" id="sektion-2" aria-labelledby="h-sektion-2">
+      <div class="section-header">
+        <span class="kicker">2. Eigenschaften &amp; Rechengesetze</span>
+        <h2 id="h-sektion-2">Wann darf man Zahlen <span class="accent-word">vertauschen</span>, verbinden oder verteilen?</h2>
+        <p class="section-lead">
+          Rechengesetze sind keine langweiligen Regeln, sondern Abkürzungen für deinen Kopf. Sie verraten dir genau,
+          welche Tricks erlaubt sind — und wo du aufpassen musst.
+        </p>
+      </div>
+
+      <div class="stack-lg">
+        <!-- Interaktives Element 2.1: Rechengesetz-Labor -->
+        <div class="leaf-card leaf-card--ivory stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <h3>Rechengesetz-Labor zum Ausprobieren</h3>
+            <div class="pill-row" role="group" aria-label="Rechengesetz auswählen">
+              <button type="button" class="btn-pill is-active" id="law-tab-kom" onclick="selectLaw('kom')">Vertauschungsgesetz</button>
+              <button type="button" class="btn-pill" id="law-tab-ass" onclick="selectLaw('ass')">Verbindungsgesetz</button>
+              <button type="button" class="btn-pill" id="law-tab-dis" onclick="selectLaw('dis')">Verteilungsgesetz</button>
+            </div>
+          </div>
+
+          <div id="law-panel" aria-live="polite"></div>
+        </div>
+
+        <!-- Interaktives Element 2.2: Sonderrollen von 0 und 1 -->
+        <div class="leaf-card leaf-card--mirror leaf-card--sage stack-md">
+          <div>
+            <h3>Die Sonderrollen von 0 und 1</h3>
+            <p>Die Zahlen <strong>0</strong> und <strong>1</strong> verhalten sich beim Rechnen ganz besonders. Klicke auf jede Karte, um das Geheimnis zu lüften.</p>
+          </div>
+          <div class="grid-cards" id="zero-one-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTION 3: SCHRIFTLICHE RECHENWEISE & VORTEILHAFTES RECHNEN -->
+    <section class="lesson-section" id="sektion-3" aria-labelledby="h-sektion-3">
+      <div class="section-header">
+        <span class="kicker">3. Schriftlich &amp; Vorteilhaft</span>
+        <h2 id="h-sektion-3">Schriftliche Division in der <span class="teal-word">Langform</span> und clevere Rechenwege</h2>
+        <p class="section-lead">
+          Manche Rechnungen löst du dank Partnerzahlen blitzschnell im Kopf. Für große Zahlen hilft das schriftliche Rechnen —
+          besonders die ausführliche Langform bei der Division.
+        </p>
+      </div>
+
+      <div class="stack-lg">
+        <!-- Interaktives Element 3.1: Division in der Langform Schritt-für-Schritt -->
+        <div class="leaf-card leaf-card--ochre stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <div>
+              <h3>Division in der Langform (Schritt-für-Schritt-Trainer)</h3>
+              <p>Bewege den Schieberegler oder klicke auf „Nächster Schritt“, um jeden Einzelschritt zu verfolgen.</p>
+            </div>
+            <div class="pill-row" role="group" aria-label="Divisionsbeispiel wählen">
+              <button type="button" class="btn-pill is-active" id="div-ex-1" onclick="selectDivisionExample(0)">748 : 4 (ohne Rest)</button>
+              <button type="button" class="btn-pill" id="div-ex-2" onclick="selectDivisionExample(1)">859 : 6 (mit Rest)</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items: start;">
+            <div class="division-grid-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-md); gap:var(--space-sm); flex-wrap:wrap;">
+                <span class="step-badge" id="div-step-badge">Schritt 0 / 6</span>
+                <span class="kicker" style="margin-bottom:0;" id="div-places-badge">Stellenwert: H Z E</span>
+              </div>
+              <table class="div-table" id="div-table" aria-label="Schriftliche Division in der Langform"></table>
+            </div>
+
+            <div class="callout-ivory stack-md">
+              <h4 id="div-step-title">Stellenwert bestimmen</h4>
+              <p id="div-step-desc"></p>
+
+              <div class="slider-field">
+                <label class="slider-label-row" for="div-step-slider">
+                  <span>Rechenschritt wählen</span>
+                  <span class="tabular" id="div-slider-val">0 / 6</span>
+                </label>
+                <input type="range" id="div-step-slider" min="0" max="6" value="0" oninput="setDivisionStepFromSlider(this.value)">
+              </div>
+
+              <div class="pill-row">
+                <button type="button" class="btn-pill" id="div-prev-btn" onclick="stepDivision(-1)">Zurück</button>
+                <button type="button" class="btn-pill btn-pill--primary" id="div-next-btn" onclick="stepDivision(1)">Nächster Schritt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interaktives Element 3.2: Vorteilhaftes Rechnen vs. Schriftliche Rechenarten -->
+        <div class="leaf-card leaf-card--mirror leaf-card--ivory stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <h3>Rechentisch: Vorteilhaft im Kopf vs. Schriftlich untereinander</h3>
+            <div class="pill-row" role="group" aria-label="Rechenmethode wählen">
+              <button type="button" class="btn-pill is-active" id="calc-mode-smart" onclick="selectCalcMode('smart')">Vorteilhaft rechnen</button>
+              <button type="button" class="btn-pill" id="calc-mode-addsub" onclick="selectCalcMode('addsub')">Schriftlich + und −</button>
+              <button type="button" class="btn-pill" id="calc-mode-mul" onclick="selectCalcMode('mul')">Schriftlich · (Einrücken)</button>
+            </div>
+          </div>
+
+          <div id="calc-mode-panel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTION 4: UMKEHRAUFGABEN -->
+    <section class="lesson-section" id="sektion-4" aria-labelledby="h-sektion-4">
+      <div class="section-header">
+        <span class="kicker">4. Umkehraufgaben</span>
+        <h2 id="h-sektion-4">Mit der <span class="accent-word">Probe</span> findest du jeden Rechenfehler selbst</h2>
+        <p class="section-lead">
+          Addition und Subtraktion gehören als Umkehraufgaben zusammen — genauso wie Multiplikation und Division.
+          Wer seine Rechnung rückwärts prüft, verlässt sich nicht aufs Raten!
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interaktives Element 4.1: Proben-Detektiv -->
+        <div class="leaf-card leaf-card--sage stack-md">
+          <div>
+            <h3>Proben-Detektiv: Stimmt die Rechnung?</h3>
+            <p>Drei Kinder haben eine Aufgabe gelöst. Berechne die Umkehraufgabe und entscheide, ob das Ergebnis stimmt!</p>
+          </div>
+          <div class="stack-md" id="detective-list"></div>
+        </div>
+
+        <!-- Interaktives Element 4.2: Umkehraufgaben-Baukasten -->
+        <div class="leaf-card leaf-card--mirror leaf-card--ivory stack-md">
+          <div>
+            <h3>Umkehraufgaben-Baukasten (inklusive Rest)</h3>
+            <p>Probiere eine Aufgabe aus und schau dir an, wie die Umkehraufgabe aufgebaut ist.</p>
+          </div>
+
+          <div class="pill-row" role="group" aria-label="Beispiel für Umkehraufgabe wählen">
+            <button type="button" class="btn-pill is-active" id="inv-btn-sub" onclick="selectInverseType('sub')">Subtraktion → Addition</button>
+            <button type="button" class="btn-pill" id="inv-btn-div" onclick="selectInverseType('div')">Division → Multiplikation</button>
+            <button type="button" class="btn-pill" id="inv-btn-rem" onclick="selectInverseType('rem')">Division mit Rest</button>
+          </div>
+
+          <div id="inverse-builder-panel" class="stack-md" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTION 5: ÜBERSCHLAG -->
+    <section class="lesson-section" id="sektion-5" aria-labelledby="h-sektion-5">
+      <div class="section-header">
+        <span class="kicker">5. Überschlag</span>
+        <h2 id="h-sektion-5">Erst <span class="teal-word">schätzen</span>, dann rechnen — so vermeidest du grobe Fehler</h2>
+        <p class="section-lead">
+          Ein Überschlag (Überschlagsrechnung) dauert nur fünf Sekunden. Du rundest die Zahlen grob, rechnest im Kopf
+          und merkst sofort, ob dein genaues Ergebnis in der richtigen Größenordnung liegt.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interaktives Element 5.1: Rundungs-Schieberegler -->
+        <div class="leaf-card leaf-card--ochre stack-md">
+          <div>
+            <h3>Rundungs-Genauigkeit testen</h3>
+            <p>Aufgabe: <strong class="tabular">1.894 + 3.128</strong> (genaues Ergebnis: <strong class="tabular">5.022</strong>). Verschiebe den Regler und vergleiche, wie nah der Überschlag liegt!</p>
+          </div>
+
+          <div class="slider-field">
+            <label class="slider-label-row" for="round-slider">
+              <span>Rundungsstufe</span>
+              <span id="round-label-text">Auf Hunderter (H)</span>
+            </label>
+            <input type="range" id="round-slider" min="1" max="3" value="2" oninput="updateRoundingDemo(this.value)">
+          </div>
+
+          <div class="callout-ivory stack-md" id="round-output" aria-live="polite"></div>
+        </div>
+
+        <!-- Interaktives Element 5.2: Überschlags-Check -->
+        <div class="leaf-card leaf-card--mirror leaf-card--ivory stack-md">
+          <div>
+            <h3>Blitz-Check: Passt das Ergebnis ungefähr?</h3>
+            <p>Rechne NICHT genau! Nutze den Überschlag und klicke an, ob das Ergebnis möglich ist oder völlig daneben liegt.</p>
+          </div>
+          <div class="stack-md" id="estimate-quiz-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTION 6: TEXTAUFGABEN & SIGNALWÖRTER -->
+    <section class="lesson-section" id="sektion-6" aria-labelledby="h-sektion-6">
+      <div class="section-header">
+        <span class="kicker">6. Textaufgaben &amp; Signalwörter</span>
+        <h2 id="h-sektion-6">Vom Text zur <span class="accent-word">Rechnung</span> in vier klaren Schritten</h2>
+        <p class="section-lead">
+          Bei Sachaufgaben verraten dir bestimmte Signalwörter, welche Rechenart gesucht ist. Ordne zuerst die Signalwörter zu
+          und arbeite danach eine Textaufgabe Schritt für Schritt durch.
+        </p>
+      </div>
+
+      <div class="stack-lg">
+        <!-- Interaktives Element 6.1: Signalwort-Sortierer -->
+        <div class="leaf-card leaf-card--sage stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <div>
+              <h3>Signalwort-Sortierer</h3>
+              <p>1. Klicke ein Signalwort an. 2. Ordne es der passenden Rechenart zu.</p>
+            </div>
+            <span class="score-pill" id="signal-score-pill">0 / 8 zugeordnet</span>
+          </div>
+
+          <div class="pill-row" id="signal-words-pool" role="group" aria-label="Signalwörter"></div>
+
+          <div class="pill-row" role="group" aria-label="Rechenart auswählen">
+            <button type="button" class="btn-pill btn-pill--primary" onclick="assignSignalWord('add')">Addition (+)</button>
+            <button type="button" class="btn-pill btn-pill--primary" onclick="assignSignalWord('sub')">Subtraktion (−)</button>
+            <button type="button" class="btn-pill btn-pill--primary" onclick="assignSignalWord('mul')">Multiplikation (·)</button>
+            <button type="button" class="btn-pill btn-pill--primary" onclick="assignSignalWord('div')">Division (:)</button>
+          </div>
+
+          <div class="status-banner status-banner--neutral" id="signal-feedback" aria-live="polite">
+            Wähle oben zuerst ein Signalwort aus.
+          </div>
+        </div>
+
+        <!-- Interaktives Element 6.2: 4-Schritte-Textaufgaben-Werkstatt -->
+        <div class="leaf-card leaf-card--mirror leaf-card--ivory stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+            <h3>Textaufgaben-Werkstatt: 4-Schritte-Plan</h3>
+            <div class="pill-row" role="group" aria-label="Textaufgabe wählen">
+              <button type="button" class="btn-pill is-active" id="wp-tab-0" onclick="selectWordProblem(0)">Aufgabe A: Museumsausflug</button>
+              <button type="button" class="btn-pill" id="wp-tab-1" onclick="selectWordProblem(1)">Aufgabe B: Sammelsticker</button>
+            </div>
+          </div>
+
+          <div class="callout-ivory" id="wp-story-box"></div>
+
+          <div class="pill-row" role="group" aria-label="Lösungsschritte">
+            <button type="button" class="btn-pill is-active" id="wp-step-0" onclick="selectWordStep(0)">1. Markieren</button>
+            <button type="button" class="btn-pill" id="wp-step-1" onclick="selectWordStep(1)">2. Plan &amp; Überschlag</button>
+            <button type="button" class="btn-pill" id="wp-step-2" onclick="selectWordStep(2)">3. Rechnen &amp; Probe</button>
+            <button type="button" class="btn-pill" id="wp-step-3" onclick="selectWordStep(3)">4. Antwortsatz</button>
+          </div>
+
+          <div class="status-banner status-banner--neutral" id="wp-step-detail" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABSCHLUSS-QUIZ (5 MULTIPLE-CHOICE-FRAGEN) -->
+    <section class="lesson-section" id="quiz" aria-labelledby="h-quiz">
+      <div class="section-header quiz-header">
+        <span class="kicker kicker--ochre">Abschluss-Quiz</span>
+        <h2 id="h-quiz">Teste dein Wissen in <span class="teal-word">5 Fragen</span></h2>
+        <p class="section-lead">
+          Bei jeder Frage gibt es drei Antworten: Eine stimmt ganz, und zwei klingen fast richtig, enthalten aber einen typischen Denkfehler.
+          Zu jeder gewählten Antwort bekommst du sofort eine genaue Rückmeldung.
+        </p>
+        <img class="quiz-title-img"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795285035/f5fq6ppirpggk0w1mxsw.png"
+             alt="Person mit fragendem Blick und Fragezeichen"
+             width="398" height="398" loading="eager" decoding="async">
+      </div>
+
+      <div class="quiz-shell" id="quiz-container">
+        <div class="quiz-header-bar">
+          <div class="quiz-step-dots" id="quiz-dots" aria-label="Fragenfortschritt"></div>
+          <span class="score-pill" id="quiz-score-badge">Punkte: 0 / 5</span>
+        </div>
+
+        <div id="quiz-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Lernbegleiter Mathematik · 5. Schulstufe (Grundrechnungsarten: Addition, Subtraktion, Multiplikation, Division)</span>
+      <span>Erstellt auf Basis der Kapitel „Addition und Subtraktion“ sowie „Multiplikation und Division“</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       DATA MODELS (backtick template literals for safety)
+       ============================================================ */
+
+    const ANATOMY_DATA = {
+      add: {
+        tokens: [
+          { num: `24`, label: `1. Summand`, info: `Der <strong>1. Summand</strong> (24) ist die erste Zahl, die dazugezählt wird. Eselsbrücke: Summanden werden zu-<em>sammen</em>-gezählt.` },
+          { op: `+` },
+          { num: `15`, label: `2. Summand`, info: `Der <strong>2. Summand</strong> (15) wird zum ersten dazugezählt. Weil du Summanden vertauschen darfst, heißen beide gleich!` },
+          { op: `=` },
+          { num: `39`, label: `Summe`, info: `Die <strong>Summe</strong> (39) ist das Ergebnis der Addition.` }
+        ]
+      },
+      sub: {
+        tokens: [
+          { num: `58`, label: `Minuend`, info: `Der <strong>Minuend</strong> (58) ist die Startzahl, die <em>vermindert</em> (kleiner gemacht) wird. Er steht immer vorne.` },
+          { op: `−` },
+          { num: `19`, label: `Subtrahend`, info: `Der <strong>Subtrahend</strong> (19) ist die Zahl, die abgezogen wird.` },
+          { op: `=` },
+          { num: `39`, label: `Differenz`, info: `Die <strong>Differenz</strong> (39) ist der Unterschied zwischen Minuend und Subtrahend — also das Ergebnis der Subtraktion.` }
+        ]
+      },
+      mul: {
+        tokens: [
+          { num: `7`, label: `1. Faktor`, info: `Der <strong>1. Faktor</strong> (7) gibt an, wie oft der zweite Faktor genommen wird. Faktoren darfst du vertauschen.` },
+          { op: `·` },
+          { num: `12`, label: `2. Faktor`, info: `Der <strong>2. Faktor</strong> (12) wird mit dem ersten Faktor malgenommen.` },
+          { op: `=` },
+          { num: `84`, label: `Produkt`, info: `Das <strong>Produkt</strong> (84) ist das Ergebnis einer Multiplikation.` }
+        ]
+      },
+      div: {
+        tokens: [
+          { num: `29`, label: `Dividend`, info: `Der <strong>Dividend</strong> (29) ist die Zahl, die aufgeteilt wird (steht immer vor dem Doppelpunkt).` },
+          { op: `:` },
+          { num: `4`, label: `Divisor`, info: `Der <strong>Divisor</strong> (4) ist die Zahl, durch die geteilt wird. Achtung: Der Divisor darf niemals 0 sein!` },
+          { op: `=` },
+          { num: `7`, label: `Quotient`, info: `Der <strong>Quotient</strong> (7) zeigt an, wie oft der Divisor vollständig in den Dividenden passt.` },
+          { op: `Rest` },
+          { num: `1`, label: `Rest`, info: `Der <strong>Rest</strong> (1) bleibt übrig, weil 7 · 4 = 28 ist und 1 auf 29 fehlt. Der Rest ist immer kleiner als der Divisor!` }
+        ]
+      }
+    };
+
+    const TERMS_FLASHCARDS = [
+      { id: `summand`, op: `Addition`, term: `Summand`, def: `Eine Zahl, die beim Plusrechnen dazugezählt wird.`, example: `In 14 + 25 = 39 sind 14 und 25 die Summanden.` },
+      { id: `summe`, op: `Addition`, term: `Summe`, def: `Das Ergebnis einer Addition.`, example: `Die Summe von 14 und 25 ist 39.` },
+      { id: `minuend`, op: `Subtraktion`, term: `Minuend`, def: `Die vordere Zahl beim Minusrechnen, von der etwas weggenommen wird.`, example: `In 50 − 18 = 32 ist 50 der Minuend (wird vermindert).` },
+      { id: `subtrahend`, op: `Subtraktion`, term: `Subtrahend`, def: `Die Zahl, die beim Minusrechnen abgezogen wird.`, example: `In 50 − 18 = 32 ist 18 der Subtrahend.` },
+      { id: `differenz`, op: `Subtraktion`, term: `Differenz`, def: `Das Ergebnis einer Subtraktion (der Unterschied zweier Zahlen).`, example: `Die Differenz aus 50 und 18 beträgt 32.` },
+      { id: `faktor`, op: `Multiplikation`, term: `Faktor`, def: `Eine Zahl, mit der malgenommen wird.`, example: `In 6 · 8 = 48 sind 6 und 8 die Faktoren.` },
+      { id: `produkt`, op: `Multiplikation`, term: `Produkt`, def: `Das Ergebnis einer Multiplikation.`, example: `Das Produkt aus 6 und 8 ist 48.` },
+      { id: `dividend`, op: `Division`, term: `Dividend`, def: `Die Zahl, die geteilt wird (steht vor dem Divisionszeichen).`, example: `In 38 : 5 = 7 (Rest 3) ist 38 der Dividend.` },
+      { id: `divisor`, op: `Division`, term: `Divisor`, def: `Die Zahl, durch die geteilt wird (darf niemals 0 sein!).`, example: `In 38 : 5 = 7 (Rest 3) ist 5 der Divisor.` },
+      { id: `quotient`, op: `Division`, term: `Quotient`, def: `Das Ergebnis einer Division.`, example: `In 42 : 6 = 7 ist 7 der Quotient.` },
+      { id: `rest`, op: `Division`, term: `Rest`, def: `Der Teil, der übrig bleibt, wenn eine Division nicht glatt aufgeht. Immer kleiner als der Divisor!`, example: `Bei 38 : 5 = 7 bleibt Rest 3, weil 7 · 5 = 35.` }
+    ];
+
+    const ZERO_ONE_CARDS = [
+      {
+        title: `Addieren mit 0: 38 + 0`,
+        rule: `Bleibt gleich (= 38)`,
+        detail: `Wenn du 0 dazuzählst, verändert sich nichts. Die 0 ist beim Addieren völlig „neutral“ (genauso bei 38 − 0 = 38).`
+      },
+      {
+        title: `Multiplizieren mit 1: 47 · 1`,
+        rule: `Bleibt gleich (= 47)`,
+        detail: `Einmal 47 ist 47. Auch beim Dividieren durch 1 (47 : 1 = 47) verändert sich die Zahl nicht.`
+      },
+      {
+        title: `Multiplizieren mit 0: 95 · 0`,
+        rule: `Wird immer 0!`,
+        detail: `Nullmal 95 bedeutet: Du bekommst gar nichts. Sobald ein Faktor 0 ist, ist das ganze Produkt 0. (Auch 0 : 95 = 0).`
+      },
+      {
+        title: `Dividieren durch 0: 25 : 0`,
+        rule: `STRENG VERBOTEN!`,
+        detail: `Durch 0 darfst du niemals teilen! Die Umkehrprobe würde fragen: „Welche Zahl mal 0 ergibt 25?“ — Keine Zahl schafft das.`
+      }
+    ];
+
+    const DIVISION_EXAMPLES = [
+      {
+        label: `748 : 4 = 187`,
+        places: `Stellenwert: H Z E (3-stellig)`,
+        cols: 10,
+        steps: [
+          {
+            title: `Schritt 0: Stellenwert bestimmen`,
+            desc: `Prüfe die erste Ziffer: Passt 4 in 7? Ja! Die 7 steht an der Hunderterstelle (H). Also wird unser Ergebnis dreistellig (H, Z, E). Wir setzen ein Häkchen über 7.`,
+            rows: [
+              [{t:`7`, c:`hl`},{t:`4`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`H`},{t:`Z`},{t:`E`},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 1: Hunderter teilen & zurückmultiplizieren`,
+            desc: `Wie oft geht 4 in 7? <strong>1</strong>-mal! Wir schreiben 1 ins Ergebnis. Rückprobe: 1 · 4 = <strong>4</strong>. Das schreiben wir mit Minus genau unter die 7.`,
+            rows: [
+              [{t:`7`, c:`hl`},{t:`4`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`1`, c:`hl-teal`},{t:``},{t:``},{t:``}],
+              [{t:`4`, c:`hl rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 2: Rest berechnen & nächste Stelle herab`,
+            desc: `7 − 4 = <strong>3</strong> (Rest bei den Hundertern). Nun holen wir die nächste Ziffer <strong>4</strong> von oben herunter. Zusammen steht dort jetzt <strong>34</strong>.`,
+            rows: [
+              [{t:`7`},{t:`4`, c:`hl`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`1`},{t:``},{t:``},{t:``}],
+              [{t:`4`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`, c:`hl-teal`},{t:`4`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 3: Zehner teilen & zurückmultiplizieren`,
+            desc: `Wie oft geht 4 in 34? <strong>8</strong>-mal (denn 8 · 4 = 32)! Wir schreiben 8 ins Ergebnis und <strong>32</strong> mit Minus unter 34.`,
+            rows: [
+              [{t:`7`},{t:`4`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`1`},{t:`8`, c:`hl-teal`},{t:``},{t:``}],
+              [{t:`4`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`},{t:`4`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`, c:`hl rb`, op:`−`},{t:`2`, c:`hl rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 4: Subtrahieren & Einerstelle herabholen`,
+            desc: `34 − 32 = <strong>2</strong> Rest. Jetzt holen wir die letzte Ziffer <strong>8</strong> herunter. Es entsteht die Zahl <strong>28</strong>.`,
+            rows: [
+              [{t:`7`},{t:`4`},{t:`8`, c:`hl`},{t:`:`},{t:`4`},{t:`=`},{t:`1`},{t:`8`},{t:``},{t:``}],
+              [{t:`4`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`},{t:`4`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`, c:`rb`, op:`−`},{t:`2`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`2`, c:`hl-teal`},{t:`8`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 5: Einer teilen & zurückmultiplizieren`,
+            desc: `Wie oft geht 4 in 28? Genau <strong>7</strong>-mal! Wir schreiben 7 ins Ergebnis und 7 · 4 = <strong>28</strong> unter 28.`,
+            rows: [
+              [{t:`7`},{t:`4`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`1`},{t:`8`},{t:`7`, c:`hl-teal`},{t:``}],
+              [{t:`4`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`},{t:`4`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`, c:`rb`, op:`−`},{t:`2`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`2`},{t:`8`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`2`, c:`hl rb`, op:`−`},{t:`8`, c:`hl rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 6: Fertig! Rest prüfen`,
+            desc: `28 − 28 = <strong>0 Rest</strong>. Die Rechnung geht glatt auf: <strong>748 : 4 = 187</strong>. Probe: 187 · 4 = 748.`,
+            rows: [
+              [{t:`7`},{t:`4`},{t:`8`},{t:`:`},{t:`4`},{t:`=`},{t:`1`},{t:`8`},{t:`7`, c:`hl-teal`},{t:``}],
+              [{t:`4`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`},{t:`4`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`3`, c:`rb`, op:`−`},{t:`2`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`2`},{t:`8`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`2`, c:`rb`, op:`−`},{t:`8`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:``},{t:`0`, c:`hl`},{t:`R`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          }
+        ]
+      },
+      {
+        label: `859 : 6 = 143 (Rest 1)`,
+        places: `Stellenwert: H Z E (mit Rest)`,
+        cols: 10,
+        steps: [
+          {
+            title: `Schritt 0: Stellenwert bestimmen`,
+            desc: `Passt 6 in die erste Ziffer 8? Ja! Also wird der Quotient dreistellig (H, Z, E).`,
+            rows: [
+              [{t:`8`, c:`hl`},{t:`5`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`H`},{t:`Z`},{t:`E`},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 1: Hunderter teilen`,
+            desc: `6 passt <strong>1</strong>-mal in 8. Wir schreiben 1 ins Ergebnis und rechnen zurück: 1 · 6 = <strong>6</strong> unter die 8.`,
+            rows: [
+              [{t:`8`, c:`hl`},{t:`5`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`1`, c:`hl-teal`},{t:``},{t:``},{t:``}],
+              [{t:`6`, c:`hl rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 2: Rest & nächste Ziffer 5 herab`,
+            desc: `8 − 6 = <strong>2</strong>. Wir holen die <strong>5</strong> herunter und erhalten <strong>25</strong>.`,
+            rows: [
+              [{t:`8`},{t:`5`, c:`hl`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`1`},{t:``},{t:``},{t:``}],
+              [{t:`6`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`, c:`hl-teal`},{t:`5`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 3: Zehner teilen`,
+            desc: `Wie oft geht 6 in 25? <strong>4</strong>-mal! Denn 4 · 6 = <strong>24</strong>. Wir schreiben 4 ins Ergebnis und −24 unter 25.`,
+            rows: [
+              [{t:`8`},{t:`5`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`1`},{t:`4`, c:`hl-teal`},{t:``},{t:``}],
+              [{t:`6`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`},{t:`5`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`, c:`hl rb`, op:`−`},{t:`4`, c:`hl rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 4: Rest & Einerstelle 9 herab`,
+            desc: `25 − 24 = <strong>1</strong>. Jetzt holen wir die <strong>9</strong> herunter. Zusammen steht dort <strong>19</strong>.`,
+            rows: [
+              [{t:`8`},{t:`5`},{t:`9`, c:`hl`},{t:`:`},{t:`6`},{t:`=`},{t:`1`},{t:`4`},{t:``},{t:``}],
+              [{t:`6`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`},{t:`5`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`, c:`rb`, op:`−`},{t:`4`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`1`, c:`hl-teal`},{t:`9`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 5: Einer teilen`,
+            desc: `Wie oft passt 6 in 19? <strong>3</strong>-mal! Denn 3 · 6 = <strong>18</strong>. Wir schreiben 3 ins Ergebnis und −18 darunter.`,
+            rows: [
+              [{t:`8`},{t:`5`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`1`},{t:`4`},{t:`3`, c:`hl-teal`},{t:``}],
+              [{t:`6`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`},{t:`5`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`, c:`rb`, op:`−`},{t:`4`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`1`},{t:`9`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`1`, c:`hl rb`, op:`−`},{t:`8`, c:`hl rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          },
+          {
+            title: `Schritt 6: Rest bleibt übrig!`,
+            desc: `19 − 18 = <strong>1 Rest</strong>. Kontrolle: Der Rest (1) ist kleiner als der Divisor (6). Probe: 143 · 6 + 1 = 858 + 1 = 859!`,
+            rows: [
+              [{t:`8`},{t:`5`},{t:`9`},{t:`:`},{t:`6`},{t:`=`},{t:`1`},{t:`4`},{t:`3`, c:`hl-teal`},{t:``}],
+              [{t:`6`, c:`rb`, op:`−`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`},{t:`5`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:`2`, c:`rb`, op:`−`},{t:`4`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`1`},{t:`9`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:`1`, c:`rb`, op:`−`},{t:`8`, c:`rb`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}],
+              [{t:``},{t:``},{t:`1`, c:`hl`},{t:`R`, c:`hl`},{t:``},{t:``},{t:``},{t:``},{t:``},{t:``}]
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DETECTIVE_CASES = [
+      {
+        claim: `Lukas rechnet: 432 − 158 = 284`,
+        isCorrect: false,
+        probe: `Umkehrprobe: 284 + 158 = 442 (nicht 432!)`,
+        explain: `Enttarnt! Die Summe bei der Probe ist 442 statt 432 — Lukas hat sich um einen Zehner geirrt. Richtig wäre 274.`
+      },
+      {
+        claim: `Maya rechnet: 27 · 14 = 378`,
+        isCorrect: true,
+        probe: `Umkehrprobe: 378 : 14 = 27`,
+        explain: `Stimmt genau! Die Gegenprobe mit der Division führt wieder exakt zur Ausgangszahl 27.`
+      },
+      {
+        claim: `Tim rechnet: 85 : 6 = 13 (Rest 7)`,
+        isCorrect: false,
+        probe: `Rest-Regel & Probe: 13 · 6 + 7 = 85 — ABER Rest 7 ist größer als Divisor 6!`,
+        explain: `Aufgepasst! Der Rest darf niemals größer oder gleich dem Divisor sein. 6 passt noch einmal in 7: richtig ist 14 (Rest 1).`
+      }
+    ];
+
+    const ESTIMATE_CASES = [
+      {
+        task: `398 · 5 = 199`,
+        isPlausible: false,
+        explain: `Überschlag: 400 · 5 = 2.000. Das Ergebnis 199 ist viel zu klein — hier wurde beim Rechnen eine Null vergessen (richtig: 1.990)!`
+      },
+      {
+        task: `4.890 − 1.920 = 2.970`,
+        isPlausible: true,
+        explain: `Überschlag: 4.900 − 1.900 = 3.000. Das Ergebnis 2.970 liegt ganz nah bei 3.000 — das passt!`
+      },
+      {
+        task: `3.612 : 6 = 62`,
+        isPlausible: false,
+        explain: `Überschlag: 3.600 : 6 = 600. Bei 62 fehlt die Zehnerstelle (0)! Richtig ist 602.`
+      }
+    ];
+
+    const SIGNAL_WORDS = [
+      { id: `sw1`, word: `insgesamt`, target: `add` },
+      { id: `sw2`, word: `Unterschied`, target: `sub` },
+      { id: `sw3`, word: `das Dreifache`, target: `mul` },
+      { id: `sw4`, word: `gleichmäßig aufteilen`, target: `div` },
+      { id: `sw5`, word: `dazukommen`, target: `add` },
+      { id: `sw6`, word: `übrig bleiben`, target: `sub` },
+      { id: `sw7`, word: `jeweils 12 Stück in 5 Boxen`, target: `mul` },
+      { id: `sw8`, word: `auf 4 Kinder verteilen`, target: `div` }
+    ];
+
+    const WORD_PROBLEMS = [
+      {
+        title: `Museumsausflug der 5. Klassen`,
+        textNormal: `Die 5a (24 Kinder) und die 5b (22 Kinder) fahren gemeinsam ins Naturkundemuseum. Der Eintritt kostet für jedes Kind 8 Euro. Wie viel Euro müssen alle Kinder zusammen bezahlen?`,
+        textHighlighted: `Die 5a (<span class="highlight-mark">24 Kinder</span>) und die 5b (<span class="highlight-mark">22 Kinder</span>) fahren <span class="highlight-mark--teal">gemeinsam</span> ins Naturkundemuseum. Der Eintritt kostet <span class="highlight-mark--teal">für jedes Kind</span> <span class="highlight-mark">8 Euro</span>. Wie viel Euro müssen alle Kinder <span class="highlight-mark--teal">zusammen</span> bezahlen?`,
+        steps: [
+          `<strong>Schritt 1 (Genau lesen &amp; markieren):</strong> Wichtige Zahlen sind 24 Kinder, 22 Kinder und 8 Euro. Signalwörter: „gemeinsam“ und „zusammen“ (Addition) sowie „für jedes Kind“ (Multiplikation).`,
+          `<strong>Schritt 2 (Plan &amp; Überschlag):</strong> Zuerst die Kinder zusammenzählen: 24 + 22. Danach mal 8 Euro rechnen: (24 + 22) · 8. Überschlag: rund 50 · 8 = 400 Euro.`,
+          `<strong>Schritt 3 (Rechnen &amp; Probe):</strong> 24 + 22 = 46 Kinder. Dann 46 · 8 = 368 Euro (nah am Überschlag 400!). Probe: 368 : 8 = 46.`,
+          `<strong>Schritt 4 (Antwortsatz):</strong> Alle Kinder müssen zusammen 368 Euro für den Eintritt bezahlen.`
+        ]
+      },
+      {
+        title: `Sammelsticker aufteilen`,
+        textNormal: `Leonie hat 149 Tiersticker gesammelt. Sie möchte sie gerecht auf ihre 6 Freundinnen aufteilen und den Rest für sich behalten. Wie viele Sticker bekommt jede Freundin und wie viele bleiben für Leonie?`,
+        textHighlighted: `Leonie hat <span class="highlight-mark">149 Tiersticker</span> gesammelt. Sie möchte sie <span class="highlight-mark--teal">gerecht auf ihre 6 Freundinnen aufteilen</span> und den <span class="highlight-mark--teal">Rest</span> für sich behalten. Wie viele Sticker bekommt jede Freundin und wie viele bleiben für Leonie?`,
+        steps: [
+          `<strong>Schritt 1 (Genau lesen &amp; markieren):</strong> Gegeben sind 149 Sticker und 6 Freundinnen. Die Signalwörter „gerecht aufteilen“ und „Rest“ zeigen eine Division mit Rest an.`,
+          `<strong>Schritt 2 (Plan &amp; Überschlag):</strong> Rechnung: 149 : 6. Überschlag mit freundlicher Zahl: 120 : 6 = 20 (oder 150 : 6 = 25). Jede bekommt also knapp 25 Sticker.`,
+          `<strong>Schritt 3 (Rechnen &amp; Probe):</strong> Schriftlich in der Langform: 149 : 6 = 24 (Rest 5), denn 14 : 6 = 2 (Rest 2), 9 herab → 29 : 6 = 4 (Rest 5). Probe: 24 · 6 + 5 = 144 + 5 = 149!`,
+          `<strong>Schritt 4 (Antwortsatz):</strong> Jede Freundin bekommt 24 Sticker, und für Leonie bleiben 5 Sticker übrig.`
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `Wie heißen die beiden Zahlen in der Rechnung 72 − 28 = 44 richtig?`,
+        options: [
+          {
+            text: `72 ist der Minuend, 28 der Subtrahend und 44 die Differenz.`,
+            correct: true,
+            feedback: `Volltreffer! Der Minuend wird vermindert (steht vorne), der Subtrahend wird abgezogen, und die Differenz ist das Ergebnis.`
+          },
+          {
+            text: `72 ist der Subtrahend, 28 der Minuend und 44 die Differenz.`,
+            correct: false,
+            feedback: `Fast! „Differenz“ für 44 stimmt, aber Minuend und Subtrahend sind vertauscht: Die vordere Zahl (72) wird vermindert und heißt Minuend.`
+          },
+          {
+            text: `72 ist der Minuend, 28 der Subtrahend und 44 ist die Summe.`,
+            correct: false,
+            feedback: `Teilweise richtig! 72 (Minuend) und 28 (Subtrahend) stimmen genau, aber „Summe“ gehört zur Addition — bei der Subtraktion heißt das Ergebnis Differenz.`
+          }
+        ]
+      },
+      {
+        q: `Bei welchen Rechenarten gilt das Vertauschungsgesetz (Kommutativgesetz) immer?`,
+        options: [
+          {
+            text: `Bei Addition und Multiplikation, weil die Reihenfolge das Ergebnis nicht verändert.`,
+            correct: true,
+            feedback: `Genau richtig! Sowohl 4 + 9 = 9 + 4 als auch 4 · 9 = 9 · 4 liefern immer das gleiche Ergebnis.`
+          },
+          {
+            text: `Bei Addition und Subtraktion, solange die erste Zahl größer bleibt.`,
+            correct: false,
+            feedback: `Teilweise richtig! Für die Addition gilt es tatsächlich, aber bei der Subtraktion verändert das Vertauschen den Wert (10 − 3 = 7, aber 3 − 10 geht nicht).`
+          },
+          {
+            text: `Bei Multiplikation und Division, weil beides zur Punktrechnung gehört.`,
+            correct: false,
+            feedback: `Fast! Bei der Multiplikation stimmt es, aber bei der Division darfst du nicht vertauschen: 12 : 3 = 4 ist etwas ganz anderes als 3 : 12.`
+          }
+        ]
+      },
+      {
+        q: `Was gilt beim Dividieren mit der Zahl 0 und mit dem Rest?`,
+        options: [
+          {
+            text: `Durch 0 darf man nie dividieren, und ein Rest muss immer kleiner als der Divisor sein.`,
+            correct: true,
+            feedback: `Perfekt! Durch 0 ist die Division verboten, und jeder Rest muss kleiner als der Divisor bleiben.`
+          },
+          {
+            text: `Durch 0 darf man nie dividieren, und der Rest muss kleiner als der Dividend sein.`,
+            correct: false,
+            feedback: `Der erste Teil stimmt! Aber der Rest wird mit dem Divisor verglichen, nicht mit dem Dividenden — sonst könnte man ja noch weiter teilen.`
+          },
+          {
+            text: `0 : 5 ist verboten, aber 5 : 0 ergibt einfach 0.`,
+            correct: false,
+            feedback: `Aufgepasst, hier sind die beiden Fälle verwechselt! 0 : 5 = 0 ist erlaubt (0 Kekse für 5 Kinder = 0), aber 5 : 0 (durch 0 teilen) ist streng verboten!`
+          }
+        ]
+      },
+      {
+        q: `Wie lautet die vollständige Umkehrprobe für die Rechnung 149 : 6 = 24 (Rest 5)?`,
+        options: [
+          {
+            text: `24 · 6 + 5 = 149`,
+            correct: true,
+            feedback: `Super! Quotient mal Divisor plus Rest muss wieder den Dividenden ergeben: 144 + 5 = 149.`
+          },
+          {
+            text: `24 · 6 = 144 (den Rest 5 darf man bei der Probe weglassen).`,
+            correct: false,
+            feedback: `Der Anfang 24 · 6 = 144 stimmt, aber ohne den Rest + 5 kommst du nicht zurück auf 149 und kannst deine Rechnung nicht sicher prüfen!`
+          },
+          {
+            text: `(24 + 5) · 6 = 174`,
+            correct: false,
+            feedback: `Hier stecken die richtigen Zahlen drin, aber der Rest wird nicht zuerst mit dem Divisor malgenommen, sondern erst ganz am Schluss dazugezählt.`
+          }
+        ]
+      },
+      {
+        q: `Welche Überschlagsrechnung passt am besten, um 4.185 : 7 schnell im Kopf zu prüfen?`,
+        options: [
+          {
+            text: `4.200 : 7 = 600, weil 42 eine durch 7 teilbare freundliche Zahl ist.`,
+            correct: true,
+            feedback: `Genau so schätzt man clever! 4.200 liegt ganz nah bei 4.185 und lässt sich mit 42 : 7 = 6 sofort im Kopf teilen.`
+          },
+          {
+            text: `4.000 : 7, weil man Tausenderzahlen immer genau auf glatte Tausender rundet.`,
+            correct: false,
+            feedback: `Runden auf Tausender ist zwar eine Rundungsregel, aber 4.000 lässt sich im Kopf schlecht durch 7 teilen — beim Divisions-Überschlag sucht man eine freundliche Vielfache des Divisors!`
+          },
+          {
+            text: `4.200 : 7 = 60, weil 42 : 7 = 6 ergibt und man eine Null anhängt.`,
+            correct: false,
+            feedback: `Die Idee mit 4.200 : 7 stimmt, aber auf den Stellenwert aufpassen: Tausender geteilt durch Einer geben Hunderter — also 600, nicht 60!`
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       APP STATE
+       ============================================================ */
+    let appState = {
+      visitedSections: ['sektion-1'],
+      anatomyOp: 'add',
+      anatomyIndex: 0,
+      flippedCards: {},
+      masteredCards: {},
+      selectedLaw: 'kom',
+      komSwapped: false,
+      komOp: 'add',
+      assGroupedRight: false,
+      disSplit: 20,
+      openZeroCards: {},
+      divExampleIdx: 0,
+      divStepIdx: 0,
+      calcMode: 'smart',
+      detectiveRevealed: {},
+      inverseType: 'sub',
+      roundLevel: 2,
+      estimateAnswered: {},
+      selectedSignalWord: null,
+      solvedSignalWords: {},
+      wordProblemIdx: 0,
+      wordStepIdx: 0,
+      quizCurrent: 0,
+      quizAnswers: {},
+      quizFinished: false
+    };
+
+    function markSectionVisited(secId) {
+      if (!appState.visitedSections.includes(secId)) {
+        appState.visitedSections.push(secId);
+        updateOverallProgress();
+        saveState();
+      }
+    }
+
+    function updateOverallProgress() {
+      const count = appState.visitedSections.length;
+      const pct = Math.min(100, Math.round((count / 6) * 100));
+      const textEl = document.getElementById('overall-progress-text');
+      const barEl = document.getElementById('overall-progress-bar');
+      if (textEl) textEl.textContent = `Lernfortschritt: ${count} von 6 Bereichen erkundet`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore transient save errors in preview
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Wirklich alles zurücksetzen?`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Fortschritt zurücksetzen`;
+      appState = {
+        visitedSections: ['sektion-1'],
+        anatomyOp: 'add',
+        anatomyIndex: 0,
+        flippedCards: {},
+        masteredCards: {},
+        selectedLaw: 'kom',
+        komSwapped: false,
+        komOp: 'add',
+        assGroupedRight: false,
+        disSplit: 20,
+        openZeroCards: {},
+        divExampleIdx: 0,
+        divStepIdx: 0,
+        calcMode: 'smart',
+        detectiveRevealed: {},
+        inverseType: 'sub',
+        roundLevel: 2,
+        estimateAnswered: {},
+        selectedSignalWord: null,
+        solvedSignalWords: {},
+        wordProblemIdx: 0,
+        wordStepIdx: 0,
+        quizCurrent: 0,
+        quizAnswers: {},
+        quizFinished: false
+      };
+      renderAll();
+      saveState();
+    }
+
+    /* ============================================================
+       SECTION 1: ANATOMY & FLASHCARDS
+       ============================================================ */
+    function selectAnatomyOp(op) {
+      appState.anatomyOp = op;
+      appState.anatomyIndex = 0;
+      markSectionVisited('sektion-1');
+      renderAnatomy();
+      saveState();
+    }
+
+    function selectAnatomyToken(idx) {
+      appState.anatomyIndex = idx;
+      markSectionVisited('sektion-1');
+      renderAnatomy();
+      saveState();
+    }
+
+    function renderAnatomy() {
+      const ops = ['add', 'sub', 'mul', 'div'];
+      ops.forEach(function (op) {
+        const btn = document.getElementById(`anat-tab-${op}`);
+        if (btn) btn.classList.toggle('is-active', appState.anatomyOp === op);
+      });
+
+      const stage = document.getElementById('anatomy-equation');
+      const detail = document.getElementById('anatomy-detail');
+      if (!stage || !detail) return;
+
+      const data = ANATOMY_DATA[appState.anatomyOp];
+      if (!data) return;
+
+      let html = ``;
+      data.tokens.forEach(function (tok, idx) {
+        if (tok.op) {
+          html += `<span class="op-symbol">${tok.op}</span>`;
+        } else {
+          const isSel = appState.anatomyIndex === idx;
+          html += `<button type="button" class="term-token ${isSel ? 'is-selected' : ''}" onclick="selectAnatomyToken(${idx})">
+            <span class="term-token__num">${tok.num}</span>
+            <span class="term-token__name">${tok.label}</span>
+          </button>`;
+        }
+      });
+      stage.innerHTML = html;
+
+      const activeTok = data.tokens[appState.anatomyIndex];
+      if (activeTok && activeTok.info) {
+        detail.innerHTML = activeTok.info;
+      } else {
+        detail.innerHTML = data.tokens[0].info;
+      }
+    }
+
+    function toggleFlipCard(id) {
+      appState.flippedCards[id] = !appState.flippedCards[id];
+      markSectionVisited('sektion-1');
+      renderFlipcards();
+      saveState();
+    }
+
+    function toggleMasterCard(id) {
+      appState.masteredCards[id] = !appState.masteredCards[id];
+      if (appState.masteredCards[id]) appState.flippedCards[id] = true;
+      markSectionVisited('sektion-1');
+      renderFlipcards();
+      saveState();
+    }
+
+    function flipAllCards(openState) {
+      TERMS_FLASHCARDS.forEach(function (c) {
+        appState.flippedCards[c.id] = openState;
+      });
+      markSectionVisited('sektion-1');
+      renderFlipcards();
+      saveState();
+    }
+
+    function renderFlipcards() {
+      const grid = document.getElementById('flipcards-grid');
+      const badge = document.getElementById('mastered-terms-badge');
+      if (!grid) return;
+
+      let masteredCount = 0;
+      let html = ``;
+      TERMS_FLASHCARDS.forEach(function (card) {
+        const isFlipped = !!appState.flippedCards[card.id];
+        const isMastered = !!appState.masteredCards[card.id];
+        if (isMastered) masteredCount++;
+
+        html += `<div class="flipcard ${isFlipped ? 'is-flipped' : ''} ${isMastered ? 'is-mastered' : ''}">
+          <div>
+            <div class="flipcard__badge">${card.op}</div>
+            <div class="flipcard__title">${card.term}</div>
+            ${isFlipped
+              ? `<p class="flipcard__body" style="margin-top:var(--space-sm);">${card.def}<br><span style="color:var(--on-surface-variant);">${card.example}</span></p>`
+              : `<p class="flipcard__body" style="margin-top:var(--space-sm); color:var(--on-surface-variant);">Was bedeutet dieser Begriff? Klicke auf „Erklärung zeigen“.</p>`
+            }
+          </div>
+          <div class="flipcard__actions">
+            <button type="button" class="btn-mini" onclick="toggleFlipCard('${card.id}')">${isFlipped ? 'Zudecken' : 'Erklärung zeigen'}</button>
+            <button type="button" class="btn-mini ${isMastered ? 'is-done' : ''}" onclick="toggleMasterCard('${card.id}')">${isMastered ? 'Gelernt' : 'Merken'}</button>
+          </div>
+        </div>`;
+      });
+
+      grid.innerHTML = html;
+      if (badge) badge.textContent = `${masteredCount} / ${TERMS_FLASHCARDS.length} gelernt`;
+    }
+
+    /* ============================================================
+       SECTION 2: RECHENGESETZE & 0/1
+       ============================================================ */
+    function selectLaw(law) {
+      appState.selectedLaw = law;
+      markSectionVisited('sektion-2');
+      renderLawPanel();
+      saveState();
+    }
+
+    function setKomOp(op) {
+      appState.komOp = op;
+      appState.komSwapped = false;
+      markSectionVisited('sektion-2');
+      renderLawPanel();
+      saveState();
+    }
+
+    function toggleKomSwap() {
+      appState.komSwapped = !appState.komSwapped;
+      markSectionVisited('sektion-2');
+      renderLawPanel();
+      saveState();
+    }
+
+    function toggleAssGroup() {
+      appState.assGroupedRight = !appState.assGroupedRight;
+      markSectionVisited('sektion-2');
+      renderLawPanel();
+      saveState();
+    }
+
+    function updateDisSlider(val) {
+      appState.disSplit = parseInt(val, 10);
+      markSectionVisited('sektion-2');
+      renderLawPanel();
+      saveState();
+    }
+
+    function renderLawPanel() {
+      ['kom', 'ass', 'dis'].forEach(function (k) {
+        const btn = document.getElementById(`law-tab-${k}`);
+        if (btn) btn.classList.toggle('is-active', appState.selectedLaw === k);
+      });
+
+      const panel = document.getElementById('law-panel');
+      if (!panel) return;
+
+      if (appState.selectedLaw === 'kom') {
+        const cases = {
+          add: { normal: `12 + 5 = 17`, swapped: `5 + 12 = 17`, valid: true, msg: `Erlaubt! Beim Addieren darfst du die Summanden vertauschen — die Summe bleibt 17.` },
+          sub: { normal: `12 − 5 = 7`, swapped: `5 − 12 = geht nicht!`, valid: false, msg: `Vorsicht! Bei der Subtraktion gilt das Vertauschungsgesetz NICHT. 5 − 12 ist in den natürlichen Zahlen nicht lösbar.` },
+          mul: { normal: `4 · 9 = 36`, swapped: `9 · 4 = 36`, valid: true, msg: `Erlaubt! Beim Multiplizieren darfst du Faktoren vertauschen — das Produkt bleibt 36.` },
+          div: { normal: `12 : 4 = 3`, swapped: `4 : 12 = keine ganze Zahl!`, valid: false, msg: `Vorsicht! Bei der Division gilt das Vertauschungsgesetz NICHT. Dividend und Divisor darf man nie vertauschen.` }
+        };
+        const cur = cases[appState.komOp] || cases.add;
+        const eqText = appState.komSwapped ? cur.swapped : cur.normal;
+        const bannerClass = !appState.komSwapped ? 'status-banner--neutral' : (cur.valid ? 'status-banner--positive' : 'status-banner--error');
+
+        panel.innerHTML = `<div class="stack-md">
+          <p><strong>Kommutativgesetz (Vertauschungsgesetz):</strong> Teste selbst, bei welcher Rechenart das Vertauschen funktioniert.</p>
+          <div class="pill-row">
+            <button type="button" class="btn-mini ${appState.komOp === 'add' ? 'is-done' : ''}" onclick="setKomOp('add')">Addition (+)</button>
+            <button type="button" class="btn-mini ${appState.komOp === 'sub' ? 'is-done' : ''}" onclick="setKomOp('sub')">Subtraktion (−)</button>
+            <button type="button" class="btn-mini ${appState.komOp === 'mul' ? 'is-done' : ''}" onclick="setKomOp('mul')">Multiplikation (·)</button>
+            <button type="button" class="btn-mini ${appState.komOp === 'div' ? 'is-done' : ''}" onclick="setKomOp('div')">Division (:)</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-md);">
+            <div class="law-equation">${eqText}</div>
+            <button type="button" class="btn-pill btn-pill--primary" onclick="toggleKomSwap()">${appState.komSwapped ? 'Zurücktauschen' : 'Zahlen vertauschen!'}</button>
+          </div>
+          <div class="status-banner ${bannerClass}">
+            ${appState.komSwapped ? cur.msg : `Klicke auf „Zahlen vertauschen!“, um zu testen, ob das Gesetz hier gilt.`}
+          </div>
+        </div>`;
+      } else if (appState.selectedLaw === 'ass') {
+        const right = appState.assGroupedRight;
+        panel.innerHTML = `<div class="stack-md">
+          <p><strong>Assoziativgesetz (Verbindungsgesetz):</strong> Bei reinen Plus- oder Mal-Aufgaben darfst du Klammern beliebig setzen (zuerst berechnen, was zusammenpasst!).</p>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-md);">
+            <div class="law-equation">
+              ${right
+                ? `37 + <span class="highlight-mark--teal">(28 + 72)</span> = 37 + 100 = <strong>137</strong>`
+                : `<span class="highlight-mark">(37 + 28)</span> + 72 = 65 + 72 = <strong>137</strong>`
+              }
+            </div>
+            <button type="button" class="btn-pill btn-pill--primary" onclick="toggleAssGroup()">Klammern umsetzen</button>
+          </div>
+          <div class="status-banner ${right ? 'status-banner--positive' : 'status-banner--neutral'}">
+            ${right
+              ? `Viel leichter! 28 + 72 ergibt sofort einen glatten Hunderter (100), und 37 + 100 rechnest du in einer Sekunde. (Bei Multiplikation genauso: 9 · (4 · 25) = 9 · 100 = 900.)`
+              : `Von links nach rechts (37 + 28 = 65) geht zwar, ist aber mühsamer. Setze die Klammer um, um Partnerzahlen zu verbinden!`
+            }
+          </div>
+        </div>`;
+      } else {
+        const a = appState.disSplit;
+        const b = 24 - a;
+        const p1 = 7 * a;
+        const p2 = 7 * b;
+        panel.innerHTML = `<div class="stack-md">
+          <p><strong>Distributivgesetz (Verteilungsgesetz):</strong> Eine schwere Mal-Rechnung wie <strong class="tabular">7 · 24</strong> wird ganz leicht, wenn du 24 in zwei Teile zerlegst und die 7 auf beide verteilst.</p>
+          <div class="slider-field">
+            <label class="slider-label-row" for="dis-slider">
+              <span>24 zerlegen in: ${a} + ${b}</span>
+              <span class="tabular">${a === 20 ? 'Ideal: Zehner + Einer (20 + 4)' : `Aufteilung: ${a} + ${b}`}</span>
+            </label>
+            <input type="range" id="dis-slider" min="10" max="22" value="${a}" oninput="updateDisSlider(this.value)">
+          </div>
+          <div class="law-equation">
+            7 · 24 = 7 · (${a} + ${b}) = (7 · ${a}) + (7 · ${b}) = ${p1} + ${p2} = <strong>${p1 + p2}</strong>
+          </div>
+          <div class="status-banner status-banner--positive">
+            Das Ergebnis bleibt immer <strong>168</strong>! Am einfachsten ist die Zerlegung in <strong>20 + 4</strong>, weil 7 · 20 = 140 und 7 · 4 = 28 im Kopf sofort klappen.
+          </div>
+        </div>`;
+      }
+    }
+
+    function toggleZeroOneCard(idx) {
+      appState.openZeroCards[idx] = !appState.openZeroCards[idx];
+      markSectionVisited('sektion-2');
+      renderZeroOneCards();
+      saveState();
+    }
+
+    function renderZeroOneCards() {
+      const container = document.getElementById('zero-one-cards');
+      if (!container) return;
+
+      let html = ``;
+      ZERO_ONE_CARDS.forEach(function (card, idx) {
+        const isOpen = !!appState.openZeroCards[idx];
+        html += `<button type="button" class="reveal-card ${isOpen ? 'is-open' : ''}" onclick="toggleZeroOneCard(${idx})" aria-expanded="${isOpen}">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:var(--space-sm);">
+            <strong>${card.title}</strong>
+            <span class="kicker" style="margin:0;">${isOpen ? 'Offen' : 'Klicken'}</span>
+          </div>
+          ${isOpen
+            ? `<div><strong style="color:var(--primary);">${card.rule}</strong><p style="margin-top:var(--space-xs); font-size:0.92rem;">${card.detail}</p></div>`
+            : `<span style="font-size:0.9rem; color:var(--on-surface-variant);">Was passiert hier? Tippe zum Aufdecken.</span>`
+          }
+        </button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    /* ============================================================
+       SECTION 3: LONG DIVISION & CALCULATION METHODS
+       ============================================================ */
+    function selectDivisionExample(idx) {
+      appState.divExampleIdx = idx;
+      appState.divStepIdx = 0;
+      markSectionVisited('sektion-3');
+      renderDivisionTrainer();
+      saveState();
+    }
+
+    function setDivisionStepFromSlider(val) {
+      appState.divStepIdx = parseInt(val, 10);
+      markSectionVisited('sektion-3');
+      renderDivisionTrainer();
+      saveState();
+    }
+
+    function stepDivision(delta) {
+      const ex = DIVISION_EXAMPLES[appState.divExampleIdx];
+      if (!ex) return;
+      const next = Math.max(0, Math.min(ex.steps.length - 1, appState.divStepIdx + delta));
+      appState.divStepIdx = next;
+      markSectionVisited('sektion-3');
+      renderDivisionTrainer();
+      saveState();
+    }
+
+    function renderDivisionTrainer() {
+      const ex1 = document.getElementById('div-ex-1');
+      const ex2 = document.getElementById('div-ex-2');
+      if (ex1) ex1.classList.toggle('is-active', appState.divExampleIdx === 0);
+      if (ex2) ex2.classList.toggle('is-active', appState.divExampleIdx === 1);
+
+      const ex = DIVISION_EXAMPLES[appState.divExampleIdx];
+      if (!ex) return;
+      const step = ex.steps[appState.divStepIdx] || ex.steps[0];
+
+      const badge = document.getElementById('div-step-badge');
+      const places = document.getElementById('div-places-badge');
+      const title = document.getElementById('div-step-title');
+      const desc = document.getElementById('div-step-desc');
+      const slider = document.getElementById('div-step-slider');
+      const sliderVal = document.getElementById('div-slider-val');
+      const prevBtn = document.getElementById('div-prev-btn');
+      const nextBtn = document.getElementById('div-next-btn');
+      const table = document.getElementById('div-table');
+
+      if (badge) badge.textContent = `Schritt ${appState.divStepIdx} / ${ex.steps.length - 1}`;
+      if (places) places.textContent = ex.places;
+      if (title) title.textContent = step.title;
+      if (desc) desc.innerHTML = step.desc;
+      if (slider) {
+        slider.max = String(ex.steps.length - 1);
+        slider.value = String(appState.divStepIdx);
+      }
+      if (sliderVal) sliderVal.textContent = `${appState.divStepIdx} / ${ex.steps.length - 1}`;
+      if (prevBtn) prevBtn.disabled = appState.divStepIdx <= 0;
+      if (nextBtn) nextBtn.disabled = appState.divStepIdx >= ex.steps.length - 1;
+
+      if (table) {
+        let tblHtml = ``;
+        step.rows.forEach(function (row) {
+          tblHtml += `<tr>`;
+          const opIndex = row.findIndex(function (cell) { return !!cell.op; });
+          row.forEach(function (cell, colIdx) {
+            let classes = [];
+            if (cell.c) {
+              if (cell.c.includes('hl-teal')) classes.push('is-hl-teal');
+              else if (cell.c.includes('hl')) classes.push('is-hl');
+              if (cell.c.includes('rb')) classes.push('rule-bottom');
+            }
+            const prefix = cell.op ? `<span style="color:var(--secondary); margin-right:2px;">${cell.op}</span>` : ``;
+            tblHtml += `<td class="${classes.join(' ')}">${prefix}${cell.t || ''}</td>`;
+          });
+          tblHtml += `</tr>`;
+        });
+        table.innerHTML = tblHtml;
+      }
+    }
+
+    function selectCalcMode(mode) {
+      appState.calcMode = mode;
+      markSectionVisited('sektion-3');
+      renderCalcMode();
+      saveState();
+    }
+
+    function renderCalcMode() {
+      ['smart', 'addsub', 'mul'].forEach(function (m) {
+        const btn = document.getElementById(`calc-mode-${m}`);
+        if (btn) btn.classList.toggle('is-active', appState.calcMode === m);
+      });
+
+      const panel = document.getElementById('calc-mode-panel');
+      if (!panel) return;
+
+      if (appState.calcMode === 'smart') {
+        panel.innerHTML = `<div class="grid-2">
+          <div class="callout-ivory stack-md">
+            <h4>Trick 1: Partnerzahlen (auf 100 / 1.000)</h4>
+            <p class="tabular"><strong>4 · 37 · 25</strong> = (4 · 25) · 37 = <strong>100 · 37 = 3.700</strong></p>
+            <p class="tabular"><strong>125 · 19 · 8</strong> = (125 · 8) · 19 = <strong>1.000 · 19 = 19.000</strong></p>
+            <p style="font-size:0.92rem; color:var(--on-surface-variant);">Merke dir unbedingt: <strong>4 · 25 = 100</strong> und <strong>8 · 125 = 1.000</strong>!</p>
+          </div>
+          <div class="callout-ivory stack-md">
+            <h4>Trick 2: Nahe am runden Zehner/Hunderter</h4>
+            <p class="tabular"><strong>345 + 199</strong> = 345 + 200 − 1 = <strong>544</strong></p>
+            <p class="tabular"><strong>632 − 298</strong> = 632 − 300 + 2 = <strong>334</strong></p>
+            <p style="font-size:0.92rem; color:var(--on-surface-variant);">Zuerst die volle Hunderterzahl rechnen und danach den kleinen Unterschied korrigieren!</p>
+          </div>
+        </div>`;
+      } else if (appState.calcMode === 'addsub') {
+        panel.innerHTML = `<div class="grid-2">
+          <div class="callout-ivory stack-md">
+            <h4>Schriftliche Addition (Stellenwert-Regel)</h4>
+            <p style="font-family:var(--font-headline); font-size:1.15rem; line-height:1.5;" class="tabular">
+              &nbsp;&nbsp;4 5 8<br>
+              + 2 7 6<br>
+              <span style="border-top:2px solid var(--outline); display:inline-block; padding-top:2px;">&nbsp;&nbsp;7 3 4</span>
+            </p>
+            <p style="font-size:0.92rem;">Rechts bei den <strong>Einern</strong> starten: 8 + 6 = 14 (4 an, 1 weiter). Zehner: 1 + 5 + 7 = 13 (3 an, 1 weiter). Hunderter: 1 + 4 + 2 = 7.</p>
+          </div>
+          <div class="callout-ivory stack-md">
+            <h4>Schriftliche Subtraktion (Ergänzen / Ausborgen)</h4>
+            <p style="font-family:var(--font-headline); font-size:1.15rem; line-height:1.5;" class="tabular">
+              &nbsp;&nbsp;8 4 3<br>
+              − 2 6 7<br>
+              <span style="border-top:2px solid var(--outline); display:inline-block; padding-top:2px;">&nbsp;&nbsp;5 7 6</span>
+            </p>
+            <p style="font-size:0.92rem;">Von unten nach oben ergänzen: 7 + <strong>6</strong> = 13 (1 weiter). 1 + 6 = 7, von 7 + <strong>7</strong> = 14 (1 weiter). 1 + 2 = 3, von 3 + <strong>5</strong> = 8.</p>
+          </div>
+        </div>`;
+      } else {
+        panel.innerHTML = `<div class="callout-ivory stack-md">
+          <h4>Schriftliche Multiplikation (Einrücken nach rechts nicht vergessen!)</h4>
+          <p style="font-family:var(--font-headline); font-size:1.15rem; line-height:1.5;" class="tabular">
+            &nbsp;&nbsp;2 3 4 · <strong>2 6</strong><br>
+            <span style="border-top:2px solid var(--outline); display:inline-block; padding-top:2px;">
+            &nbsp;&nbsp;4 6 8 &nbsp;&nbsp;&nbsp;(das ist 234 · 2 Zehner → um 1 Stelle weiter links)<br>
+            + 1 4 0 4 &nbsp;(das ist 234 · 6 Einer → eine Stelle nach rechts rücken!)</span><br>
+            <span style="border-top:2px solid var(--outline); display:inline-block; padding-top:2px;">
+            = <strong>6 0 8 4</strong></span>
+          </p>
+          <p style="font-size:0.94rem;">Wichtigste Regel beim Malrechnen mit zweistelligen Faktoren: Bei jeder weiteren Ziffer des zweiten Faktors rückst du in der neuen Zeile <strong>eine Stelle nach rechts</strong>!</p>
+        </div>`;
+      }
+    }
+
+    /* ============================================================
+       SECTION 4: UMKEHRAUFGABEN
+       ============================================================ */
+    function checkDetectiveCase(idx, userSaysCorrect) {
+      appState.detectiveRevealed[idx] = userSaysCorrect;
+      markSectionVisited('sektion-4');
+      renderDetectiveCases();
+      saveState();
+    }
+
+    function renderDetectiveCases() {
+      const list = document.getElementById('detective-list');
+      if (!list) return;
+
+      let html = ``;
+      DETECTIVE_CASES.forEach(function (item, idx) {
+        const picked = appState.detectiveRevealed[idx];
+        const hasPicked = typeof picked === 'boolean';
+        const userRight = hasPicked && picked === item.isCorrect;
+
+        html += `<div class="callout-ivory stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <strong class="tabular">${item.claim}</strong>
+            <div class="pill-row">
+              <button type="button" class="btn-mini ${picked === true ? 'is-done' : ''}" onclick="checkDetectiveCase(${idx}, true)">Stimmt</button>
+              <button type="button" class="btn-mini ${picked === false ? 'is-done' : ''}" onclick="checkDetectiveCase(${idx}, false)">Fehler!</button>
+            </div>
+          </div>
+          ${hasPicked
+            ? `<div class="status-banner ${userRight ? 'status-banner--positive' : 'status-banner--warning'}">
+                <strong>${userRight ? 'Gut erkannt!' : 'Schau nochmal genau:'}</strong> ${item.probe}. ${item.explain}
+              </div>`
+            : ``
+          }
+        </div>`;
+      });
+      list.innerHTML = html;
+    }
+
+    function selectInverseType(type) {
+      appState.inverseType = type;
+      markSectionVisited('sektion-4');
+      renderInverseBuilder();
+      saveState();
+    }
+
+    function renderInverseBuilder() {
+      ['sub', 'div', 'rem'].forEach(function (t) {
+        const btn = document.getElementById(`inv-btn-${t}`);
+        if (btn) btn.classList.toggle('is-active', appState.inverseType === t);
+      });
+
+      const panel = document.getElementById('inverse-builder-panel');
+      if (!panel) return;
+
+      if (appState.inverseType === 'sub') {
+        panel.innerHTML = `<div class="law-equation">Rechnung: 640 − 185 = <span class="teal-word">455</span></div>
+          <div class="callout-ivory stack-md">
+            <strong>So geht die Umkehraufgabe (Probe):</strong>
+            <p class="tabular">Differenz + Subtrahend = Minuend → <strong>455 + 185 = 640</strong></p>
+            <p style="font-size:0.92rem; color:var(--on-surface-variant);">Bei einer Addition prüfst du umgekehrt mit Minus: Aus 455 + 185 = 640 wird 640 − 185 = 455.</p>
+          </div>`;
+      } else if (appState.inverseType === 'div') {
+        panel.innerHTML = `<div class="law-equation">Rechnung: 288 : 12 = <span class="teal-word">24</span></div>
+          <div class="callout-ivory stack-md">
+            <strong>So geht die Umkehraufgabe (Probe):</strong>
+            <p class="tabular">Quotient · Divisor = Dividend → <strong>24 · 12 = 288</strong></p>
+            <p style="font-size:0.92rem; color:var(--on-surface-variant);">Bei einer Multiplikation prüfst du umgekehrt durch Teilen: 288 : 24 = 12.</p>
+          </div>`;
+      } else {
+        panel.innerHTML = `<div class="law-equation">Rechnung: 95 : 8 = <span class="teal-word">11 (Rest 7)</span></div>
+          <div class="callout-ivory stack-md">
+            <strong>Die Spezial-Regel bei Rest:</strong>
+            <p class="tabular">Quotient · Divisor + <strong>Rest</strong> = Dividend → <strong>11 · 8 + 7 = 88 + 7 = 95</strong></p>
+            <p style="font-size:0.92rem; color:var(--on-surface-variant);">Erst multiplizieren (Punktrechnung vor Strichrechnung!), danach den Rest dazuzählen!</p>
+          </div>`;
+      }
+    }
+
+    /* ============================================================
+       SECTION 5: ÜBERSCHLAG
+       ============================================================ */
+    function updateRoundingDemo(val) {
+      appState.roundLevel = parseInt(val, 10);
+      markSectionVisited('sektion-5');
+      renderRoundingDemo();
+      saveState();
+    }
+
+    function renderRoundingDemo() {
+      const slider = document.getElementById('round-slider');
+      const label = document.getElementById('round-label-text');
+      const out = document.getElementById('round-output');
+      if (!out) return;
+      if (slider) slider.value = String(appState.roundLevel);
+
+      const exact = 5022;
+      const configs = {
+        1: { name: `Auf Zehner (Z)`, a: 1890, b: 3130, note: `Sehr genau (Abweichung nur 2!), aber im Kopf etwas langsamer.` },
+        2: { name: `Auf Hunderter (H)`, a: 1900, b: 3100, note: `Ideal für den Alltag: 1.900 + 3.100 rechnest du sofort im Kopf, Abweichung nur 22!` },
+        3: { name: `Auf Tausender (T)`, a: 2000, b: 3000, note: `Blitzschnell im Kopf (2.000 + 3.000 = 5.000), perfekt für einen schnellen Überblick.` }
+      };
+      const cfg = configs[appState.roundLevel] || configs[2];
+      const est = cfg.a + cfg.b;
+      const diff = Math.abs(exact - est);
+
+      if (label) label.textContent = cfg.name;
+      out.innerHTML = `<div style="font-family:var(--font-headline); font-size:1.25rem;" class="tabular">
+          Überschlag: <strong>${cfg.a.toLocaleString('de-DE')} + ${cfg.b.toLocaleString('de-DE')} = ${est.toLocaleString('de-DE')}</strong>
+        </div>
+        <p class="tabular">Unterschied zum genauen Ergebnis (5.022): <strong>${diff}</strong></p>
+        <p style="font-size:0.92rem; color:var(--on-surface-variant);">${cfg.note}</p>`;
+    }
+
+    function answerEstimateCheck(idx, choice) {
+      appState.estimateAnswered[idx] = choice;
+      markSectionVisited('sektion-5');
+      renderEstimateQuiz();
+      saveState();
+    }
+
+    function renderEstimateQuiz() {
+      const list = document.getElementById('estimate-quiz-list');
+      if (!list) return;
+
+      let html = ``;
+      ESTIMATE_CASES.forEach(function (item, idx) {
+        const picked = appState.estimateAnswered[idx];
+        const hasPicked = typeof picked === 'boolean';
+        const isCorrect = hasPicked && picked === item.isPlausible;
+
+        html += `<div class="callout-ivory stack-md">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <strong class="tabular">${item.task}</strong>
+            <div class="pill-row">
+              <button type="button" class="btn-mini ${picked === true ? 'is-done' : ''}" onclick="answerEstimateCheck(${idx}, true)">Passt ungefähr</button>
+              <button type="button" class="btn-mini ${picked === false ? 'is-done' : ''}" onclick="answerEstimateCheck(${idx}, false)">Unmöglich!</button>
+            </div>
+          </div>
+          ${hasPicked
+            ? `<div class="status-banner ${isCorrect ? 'status-banner--positive' : 'status-banner--warning'}">
+                <strong>${isCorrect ? 'Richtig geschätzt!' : 'Achtung:'}</strong> ${item.explain}
+              </div>`
+            : ``
+          }
+        </div>`;
+      });
+      list.innerHTML = html;
+    }
+
+    /* ============================================================
+       SECTION 6: TEXTAUFGABEN & SIGNALWÖRTER
+       ============================================================ */
+    function pickSignalWord(id) {
+      appState.selectedSignalWord = id;
+      markSectionVisited('sektion-6');
+      renderSignalSorter();
+      saveState();
+    }
+
+    function assignSignalWord(op) {
+      const fb = document.getElementById('signal-feedback');
+      if (!appState.selectedSignalWord) {
+        if (fb) {
+          fb.className = `status-banner status-banner--warning`;
+          fb.textContent = `Bitte klicke zuerst eines der Signalwörter oben an!`;
+        }
+        return;
+      }
+      const wordObj = SIGNAL_WORDS.find(function (w) { return w.id === appState.selectedSignalWord; });
+      if (!wordObj) return;
+
+      markSectionVisited('sektion-6');
+      if (wordObj.target === op) {
+        appState.solvedSignalWords[wordObj.id] = true;
+        appState.selectedSignalWord = null;
+        if (fb) {
+          fb.className = `status-banner status-banner--positive`;
+          fb.innerHTML = `Genau richtig! <strong>„${wordObj.word}“</strong> gehört zu dieser Rechenart.`;
+        }
+      } else {
+        const names = { add: `Addition (+)`, sub: `Subtraktion (−)`, mul: `Multiplikation (·)`, div: `Division (:)` };
+        if (fb) {
+          fb.className = `status-banner status-banner--error`;
+          fb.innerHTML = `Noch nicht ganz: <strong>„${wordObj.word}“</strong> passt nicht zu ${names[op]}. Überlege, ob etwas mehr wird, weniger wird, vervielfacht oder aufgeteilt wird!`;
+        }
+      }
+      renderSignalSorter();
+      saveState();
+    }
+
+    function renderSignalSorter() {
+      const pool = document.getElementById('signal-words-pool');
+      const pill = document.getElementById('signal-score-pill');
+      if (!pool) return;
+
+      let solvedCount = 0;
+      let html = ``;
+      SIGNAL_WORDS.forEach(function (w) {
+        const solved = !!appState.solvedSignalWords[w.id];
+        if (solved) solvedCount++;
+        const active = appState.selectedSignalWord === w.id;
+        html += `<button type="button" class="signal-chip-btn ${active ? 'is-active' : ''} ${solved ? 'is-solved' : ''}" onclick="pickSignalWord('${w.id}')" ${solved ? 'disabled' : ''}>
+          ${w.word} ${solved ? '✓' : ''}
+        </button>`;
+      });
+      pool.innerHTML = html;
+      if (pill) pill.textContent = `${solvedCount} / ${SIGNAL_WORDS.length} zugeordnet`;
+    }
+
+    function selectWordProblem(idx) {
+      appState.wordProblemIdx = idx;
+      appState.wordStepIdx = 0;
+      markSectionVisited('sektion-6');
+      renderWordProblem();
+      saveState();
+    }
+
+    function selectWordStep(stepIdx) {
+      appState.wordStepIdx = stepIdx;
+      markSectionVisited('sektion-6');
+      renderWordProblem();
+      saveState();
+    }
+
+    function renderWordProblem() {
+      [0, 1].forEach(function (i) {
+        const btn = document.getElementById(`wp-tab-${i}`);
+        if (btn) btn.classList.toggle('is-active', appState.wordProblemIdx === i);
+      });
+      [0, 1, 2, 3].forEach(function (s) {
+        const btn = document.getElementById(`wp-step-${s}`);
+        if (btn) btn.classList.toggle('is-active', appState.wordStepIdx === s);
+      });
+
+      const wp = WORD_PROBLEMS[appState.wordProblemIdx] || WORD_PROBLEMS[0];
+      const storyBox = document.getElementById('wp-story-box');
+      const detail = document.getElementById('wp-step-detail');
+      if (storyBox) {
+        const textHtml = appState.wordStepIdx >= 0 ? wp.textHighlighted : wp.textNormal;
+        storyBox.innerHTML = `<strong>${wp.title}</strong><p style="margin-top:var(--space-xs);">${textHtml}</p>`;
+      }
+      if (detail) {
+        detail.innerHTML = wp.steps[appState.wordStepIdx] || wp.steps[0];
+      }
+    }
+
+    /* ============================================================
+       QUIZ: 5 MC QUESTIONS, 3 OPTIONS EACH, INDIVIDUAL FEEDBACK
+       ============================================================ */
+    function pickQuizOption(qIdx, optIdx) {
+      appState.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+      saveState();
+    }
+
+    function nextQuizStep() {
+      if (appState.quizCurrent < QUIZ_QUESTIONS.length - 1) {
+        appState.quizCurrent++;
+      } else {
+        appState.quizFinished = true;
+      }
+      renderQuiz();
+      saveState();
+    }
+
+    function jumpQuizStep(idx) {
+      appState.quizFinished = false;
+      appState.quizCurrent = idx;
+      renderQuiz();
+      saveState();
+    }
+
+    function restartQuiz() {
+      appState.quizCurrent = 0;
+      appState.quizAnswers = {};
+      appState.quizFinished = false;
+      renderQuiz();
+      saveState();
+    }
+
+    function getQuizScore() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach(function (q, idx) {
+        const ans = appState.quizAnswers[idx];
+        if (typeof ans === 'number' && q.options[ans] && q.options[ans].correct) {
+          score++;
+        }
+      });
+      return score;
+    }
+
+    function renderQuiz() {
+      const dotsEl = document.getElementById('quiz-dots');
+      const scoreEl = document.getElementById('quiz-score-badge');
+      const stageEl = document.getElementById('quiz-stage');
+      if (!stageEl) return;
+
+      const score = getQuizScore();
+      if (scoreEl) scoreEl.textContent = `Punkte: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+      if (dotsEl) {
+        let dHtml = ``;
+        QUIZ_QUESTIONS.forEach(function (q, idx) {
+          const ans = appState.quizAnswers[idx];
+          let cls = '';
+          if (!appState.quizFinished && idx === appState.quizCurrent) cls = 'is-current';
+          else if (typeof ans === 'number') cls = q.options[ans].correct ? 'is-correct' : 'is-wrong';
+          dHtml += `<button type="button" class="quiz-dot ${cls}" onclick="jumpQuizStep(${idx})" aria-label="Frage ${idx + 1}">${idx + 1}</button>`;
+        });
+        dotsEl.innerHTML = dHtml;
+      }
+
+      if (appState.quizFinished) {
+        const summaryMsg = score === 5
+          ? `Hervorragend! Du beherrschst alle vier Grundrechnungsarten der 5. Schulstufe sicher.`
+          : score >= 3
+            ? `Sehr gut gemacht! Schau dir bei den übrigen Themen noch einmal die Merkkarten oder die Langform an.`
+            : `Guter Start! Gehe die Beispiele oben noch einmal in Ruhe durch und probiere das Quiz gleich nochmal.`;
+
+        stageEl.innerHTML = `<div class="stack-md">
+          <h3>Ergebnis: ${score} von ${QUIZ_QUESTIONS.length} Fragen richtig!</h3>
+          <div class="status-banner ${score >= 4 ? 'status-banner--positive' : 'status-banner--warning'}">
+            ${summaryMsg}
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn-pill btn-pill--primary" onclick="restartQuiz()">Quiz neu starten</button>
+            <button type="button" class="btn-pill" onclick="jumpQuizStep(0)">Antworten ansehen</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const qIdx = appState.quizCurrent;
+      const q = QUIZ_QUESTIONS[qIdx];
+      const pickedIdx = appState.quizAnswers[qIdx];
+      const hasPicked = typeof pickedIdx === 'number';
+      const letters = ['A', 'B', 'C'];
+
+      let optHtml = ``;
+      q.options.forEach(function (opt, oIdx) {
+        let stateClass = '';
+        if (pickedIdx === oIdx) {
+          stateClass = opt.correct ? 'is-picked-correct' : 'is-picked-partial';
+        }
+        optHtml += `<button type="button" class="quiz-option ${stateClass}" onclick="pickQuizOption(${qIdx}, ${oIdx})">
+          <span class="quiz-option__letter">${letters[oIdx]}</span>
+          <span>${opt.text}</span>
+        </button>`;
+      });
+
+      let feedbackHtml = ``;
+      if (hasPicked) {
+        const chosen = q.options[pickedIdx];
+        feedbackHtml = `<div class="status-banner ${chosen.correct ? 'status-banner--positive' : 'status-banner--warning'}">
+          <strong>${chosen.correct ? 'Richtig!' : 'Fast richtig — kleiner Denkfehler:'}</strong> ${chosen.feedback}
+        </div>`;
+      }
+
+      const isLast = qIdx === QUIZ_QUESTIONS.length - 1;
+      stageEl.innerHTML = `<div>
+        <div class="kicker" style="margin-bottom:var(--space-sm);">Frage ${qIdx + 1} von ${QUIZ_QUESTIONS.length}</div>
+        <h3>${q.q}</h3>
+        <div class="quiz-options">${optHtml}</div>
+        ${feedbackHtml}
+        <div class="quiz-footer">
+          <span style="font-size:0.9rem; color:var(--on-surface-variant);">
+            ${hasPicked ? `Du kannst auch die anderen Antworten anklicken, um deren Rückmeldung zu lesen.` : `Wähle eine der drei Antwortmöglichkeiten aus.`}
+          </span>
+          <button type="button" class="btn-pill btn-pill--primary" onclick="nextQuizStep()" ${hasPicked ? '' : 'disabled'}>
+            ${isLast ? 'Ergebnis anzeigen' : 'Nächste Frage'}
+          </button>
+        </div>
+      </div>`;
+    }
+
+    /* ============================================================
+       INITIALIZATION & STATE PERSISTENCE
+       ============================================================ */
+    function renderAll() {
+      updateOverallProgress();
+      renderAnatomy();
+      renderFlipcards();
+      renderLawPanel();
+      renderZeroOneCards();
+      renderDivisionTrainer();
+      renderCalcMode();
+      renderDetectiveCases();
+      renderInverseBuilder();
+      renderRoundingDemo();
+      renderEstimateQuiz();
+      renderSignalSorter();
+      renderWordProblem();
+      renderQuiz();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, appState, saved);
+          }
+        }
+      } catch (e) {
+        // Fallback cleanly to default initial state
+      }
+
+      renderAll();
+
+      // Track section visibility for exploration progress
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && entry.target && entry.target.id) {
+              markSectionVisited(entry.target.id);
+            }
+          });
+        }, { threshold: 0.25 });
+
+        ['sektion-1', 'sektion-2', 'sektion-3', 'sektion-4', 'sektion-5', 'sektion-6'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) observer.observe(el);
+        });
+      }
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Ignore in standalone preview
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Grundlagen der Geometrie — Punkt, Linie, Maß &amp; Winkel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (User theme + Moderne warmth) */
+      --background: #FAF5EB;
+      --surface-container-low: #FBF8F1;
+      --surface-container: #E9CD92;
+      --surface-container-high: #DFBE78;
+      --surface-sand: #EFE5CE;
+
+      /* Ink */
+      --on-surface: #2B2A26;
+      --on-surface-variant: #4D4A43;
+
+      /* Rules & Hairlines */
+      --outline: #2B2A26;
+      --outline-hairline: #B8AE99;
+      --outline-variant: #D8CEB8;
+
+      /* Accents */
+      --primary: #1A6B66;
+      --primary-hover: #145450;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;
+      --on-primary-container: #153D3A;
+      --secondary: #AD431B;
+      --secondary-hover: #8C3514;
+      --tertiary: #E0A526;
+      --error: #9A1F3A;
+      --on-error: #FFFFFF;
+
+      /* Semantic */
+      --positive: #1A6B66;
+      --positive-bg: #DCECE8;
+      --warning: #9C5A10;
+      --warning-bg: #F6E6C4;
+      --error-bg: #F6DCE1;
+
+      /* Focus */
+      --focus: #1A6B66;
+
+      /* Data & Diagram Series */
+      --data-1: #1A6B66;
+      --data-2: #AD431B;
+      --data-3: #9C6E0E;
+      --data-4: #4A4842;
+      --data-context: #9E9583;
+
+      /* Fonts */
+      --font-headline: 'DM Serif Display', serif;
+      --font-body: 'Lexend', sans-serif;
+      --font-label: 'Lexend', sans-serif;
+
+      /* Type Scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 3.75rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --label-size: 0.78rem;
+
+      /* Shape: Diagonally opposite rounded & sharp corners + pills */
+      --rounded: 9999px;
+      --rounded-lg: 2rem 0 2rem 0;
+      --leaf-mirror: 0 2rem 0 2rem;
+      --rounded-sm: 0.75rem 0 0.75rem 0;
+      --rounded-full: 9999px;
+
+      /* Borders & Orbs */
+      --hairline-border: 1px solid var(--outline-hairline);
+      --ink-hairline: 1px solid var(--outline);
+      --orb-r: 2.35rem;
+      --orb-r-small: 1.85rem;
+      --orb-clearance: 10.5rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.2rem) 4.4rem, color-mix(in srgb, var(--secondary) 88%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.3rem) 3.4rem, color-mix(in srgb, var(--primary) 85%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.7rem) 4.4rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header:not(.title-block) { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    h1 { font-size: var(--display-size); max-width: 18ch; }
+    h2 { font-size: var(--headline-size); }
+    h3 { font-size: var(--subhead-size); font-family: var(--font-body); font-weight: 600; line-height: 1.28; }
+
+    p { margin: 0; max-width: 65ch; }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+    .kicker-accent {
+      background: var(--secondary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-sm);
+    }
+
+    .accent-word { color: var(--secondary); }
+
+    /* Title block with Moderne orbs */
+    .title-block {
+      position: relative;
+      background-color: var(--background);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      border: var(--ink-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title-block > .hero-text {
+      padding-inline-end: var(--orb-clearance);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .lead {
+      font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+
+    /* Titelbild rechts unter den drei Kreisen (außerhalb des Textflusses) */
+    .title-image {
+      position: absolute;
+      right: var(--space-xl);
+      bottom: var(--space-xl);
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Master Progress & Chapter Strip */
+    .journey-bar {
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .journey-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .journey-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-sand);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      width: 0%;
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-border);
+      background: var(--background);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .chapter-link.is-done {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Section Structure */
+    .chapter {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline-border);
+    }
+    .chapter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .chapter-head-text {
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 65ch;
+    }
+    /* Quiz-Kopf: Bild rechts, über die Zeilen von h2 und Fließtext hinweg */
+    .quiz-head .chapter-head-text {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-md);
+      max-width: none;
+    }
+    .quiz-head .chapter-head-text > .kicker {
+      grid-column: 1 / -1;
+    }
+    .quiz-head .chapter-head-text > h2 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+    .quiz-head .chapter-head-text > p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+    }
+    .quiz-head .quiz-title-img {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      justify-self: end;
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+    .chapter-meter {
+      min-width: 210px;
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 0.35rem;
+    }
+    .chapter-meter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Leaf Containers (2 diagonally rounded, 2 sharp corners + 1px hairline border) */
+    .leaf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .leaf-grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .leaf {
+      border: var(--ink-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .leaf-sage {
+      border-radius: var(--leaf-mirror);
+      background: var(--primary-container);
+      color: var(--on-surface);
+    }
+    .leaf-ivory {
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Nested Callout Boxes (Off-white Ivory #FBF8F1) */
+    .callout {
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-warm {
+      border-left-color: var(--secondary);
+    }
+    .callout-title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    .callout-warm .callout-title { color: var(--secondary); }
+
+    /* Capsule Pill Tabs & Buttons */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-tab {
+      min-height: 44px;
+      padding: 0.45rem 1rem;
+      border-radius: var(--rounded-full);
+      border: var(--ink-hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .pill-tab:hover {
+      background: var(--surface-sand);
+    }
+    .pill-tab.is-active,
+    .pill-tab[aria-selected="true"] {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--rounded-full);
+      border: var(--ink-hairline);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), opacity var(--dur-micro) var(--ease-in-out);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-sand); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border-radius: var(--rounded-full);
+      background: var(--on-surface);
+      color: var(--background);
+      padding: 0.2rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive SVG Stage */
+    .svg-stage {
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm);
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 270px;
+      display: block;
+    }
+
+    /* Progress / Control Sliders */
+    .slider-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Inputs & Labels */
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .field-col {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 160px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .pill-input {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded-full);
+      border: var(--ink-hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .compact-input {
+      min-height: 44px;
+      width: 110px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--rounded-full);
+      border: var(--ink-hairline);
+      background: var(--surface-container-low);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    /* Flipcards */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .flip-card {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      perspective: 900px;
+      min-height: 155px;
+      width: 100%;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 155px;
+      transform-style: preserve-3d;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: var(--ink-hairline);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .flip-front {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .flip-back {
+      background: var(--primary-container);
+      color: var(--on-surface);
+      transform: rotateY(180deg);
+      border-radius: 0 0.75rem 0 0.75rem;
+    }
+    .flip-hint {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Interactive Tables */
+    .geo-table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-sm);
+    }
+    table.geo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    table.geo-table th {
+      text-align: left;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: 0.75rem 1rem;
+      border-bottom: 2px solid var(--outline);
+      background: var(--surface-sand);
+    }
+    table.geo-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: var(--hairline-border);
+      vertical-align: middle;
+    }
+    table.geo-table tr:last-child td { border-bottom: 0; }
+    table.geo-table tr.is-highlighted td {
+      background: var(--surface-container);
+      font-weight: 600;
+    }
+
+    /* Feedback Badges */
+    .feedback-inline {
+      font-size: 0.88rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--rounded-sm);
+      border: var(--hairline-border);
+      background: var(--surface-container-low);
+      margin-top: var(--space-xs);
+    }
+    .feedback-inline.is-ok {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--on-primary-container);
+    }
+    .feedback-inline.is-partial {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--on-surface);
+    }
+    .feedback-inline.is-err {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .mini-btn {
+      min-height: 44px;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--rounded-full);
+      border: var(--ink-hairline);
+      background: var(--background);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--surface-container); }
+    .mini-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Unit Ladder Visual */
+    .unit-ladder {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      text-align: center;
+    }
+    .unit-step {
+      background: var(--surface-container-low);
+      border: var(--hairline-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-xs);
+      display: grid;
+      gap: 0.2rem;
+    }
+    .unit-step.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .unit-val {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .unit-name {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    /* Horizontal Quiz */
+    .quiz-shell {
+      border: var(--ink-hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline-border);
+    }
+    .quiz-steps-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .quiz-step-pill {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 0.7rem;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-border);
+      background: var(--background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .quiz-step-pill.is-current {
+      background: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+    .quiz-step-pill.is-correct {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .quiz-step-pill.is-wrong {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--secondary);
+    }
+    .quiz-options-horizontal {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .quiz-option-card {
+      text-align: left;
+      min-height: 92px;
+      padding: var(--space-md);
+      border-radius: var(--rounded-sm);
+      border: var(--ink-hairline);
+      background: var(--background);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .quiz-option-card:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .quiz-option-card:disabled { cursor: default; }
+    .quiz-option-card.is-picked-right {
+      background: var(--positive-bg);
+      border-color: var(--primary);
+    }
+    .quiz-option-card.is-picked-partial {
+      background: var(--warning-bg);
+      border-color: var(--secondary);
+    }
+    .quiz-option-letter {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+    .quiz-feedback-box {
+      border: var(--hairline-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+      background: var(--background);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-feedback-box.is-partial {
+      border-left-color: var(--secondary);
+      background: var(--warning-bg);
+    }
+    .quiz-feedback-box.is-right {
+      border-left-color: var(--primary);
+      background: var(--positive-bg);
+    }
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Footer source note */
+    .source-footer {
+      border-top: var(--hairline-border);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .leaf-grid-asymmetric {
+        grid-template-columns: 1fr;
+      }
+      .quiz-options-horizontal {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .title-block {
+        padding: var(--space-lg);
+        background-image: none;
+      }
+      .title-block > .hero-text {
+        padding-inline-end: 0;
+      }
+      /* Ohne Kreise kein reservierter Streifen: Bild in den Fluss, rechtsbündig */
+      .title-image {
+        position: static;
+        justify-self: end;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
+      .unit-ladder {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .quiz-shell {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / TITLE BLOCK -->
+    <header class="title-block">
+      <div class="hero-text">
+        <span class="kicker kicker-accent">Geometrie-Werkstatt für Entdecker</span>
+        <h1>Grundlagen der <span class="accent-word">Geometrie</span></h1>
+        <p class="lead">
+          Punkt, Strecke, Strahl und Gerade, rechte Winkel, parallele Linien, Abstände,
+          Längenmaße und dein Geodreieck — Schritt für Schritt erklärt und direkt zum Ausprobieren.
+        </p>
+      </div>
+      <img class="title-image"
+           src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795382251/ro0xbdcmiq3ywpxbbqzj.png"
+           alt="Person mit einem großen Bleistift"
+           width="398" height="398" loading="eager" decoding="async">
+    </header>
+
+    <!-- OVERALL JOURNEY PROGRESS -->
+    <section class="journey-bar" aria-label="Dein Lernfortschritt">
+      <div class="journey-top">
+        <div>
+          <span class="kicker">Dein Lernfortschritt</span>
+          <div id="overall-progress-label" style="font-weight: 600;">0 von 7 Etappen entdeckt — starte einfach bei Punkt &amp; Linie!</div>
+        </div>
+        <div class="journey-stats">
+          <span class="chip" id="overall-pct-chip">0 %</span>
+          <button type="button" class="mini-btn" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progressbar">
+        <div class="progress-fill" id="overall-progress-fill"></div>
+      </div>
+      <nav class="chapter-nav" aria-label="Themen-Navigation">
+        <a class="chapter-link" id="nav-sec-1" href="#sec-1">1. Punkt &amp; Linien</a>
+        <a class="chapter-link" id="nav-sec-2" href="#sec-2">2. Normale &amp; Parallele</a>
+        <a class="chapter-link" id="nav-sec-3" href="#sec-3">3. Abstände</a>
+        <a class="chapter-link" id="nav-sec-4" href="#sec-4">4. Längenmaße</a>
+        <a class="chapter-link" id="nav-sec-5" href="#sec-5">5. Winkelarten</a>
+        <a class="chapter-link" id="nav-sec-6" href="#sec-6">6. Geodreieck</a>
+        <a class="chapter-link" id="nav-quiz" href="#sec-quiz">Abschluss-Quiz</a>
+      </nav>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: BEGRIFFE UND KONVENTIONEN -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-1">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 1 · Begriffe &amp; Schreibweisen</span>
+          <h2>Punkte, Strecken, Strahlen und Geraden sicher unterscheiden</h2>
+          <p>
+            In der Geometrie gibt es klare Abmachungen: <strong>Punkte</strong> bekommen
+            <strong>Großbuchstaben</strong> (wie <em>A, B, S</em>) und werden als kleines Kreuz gezeichnet.
+            <strong>Linien</strong> bekommen <strong>Kleinbuchstaben</strong> (wie <em>a, g, s</em>).
+            Und wenn sich zwei Linien kreuzen, entsteht ein <strong>Schnittpunkt</strong>!
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec1-meter-text">0 / 3</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec1-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="leaf-grid-asymmetric">
+        <!-- Interactive Element 1A: Capsule Pill Tabs + Live SVG Explorer -->
+        <div class="leaf">
+          <div>
+            <h3>Linien-Erkunder: Klicke auf einen Begriff</h3>
+            <p>Schau dir genau an, ob die Linie einen Anfang oder ein Ende hat.</p>
+          </div>
+          <div class="pill-row" role="tablist" aria-label="Geometrische Grundbegriffe">
+            <button type="button" class="pill-tab is-active" id="tab-line-punkt" onclick="selectLineConcept('punkt')">Punkt</button>
+            <button type="button" class="pill-tab" id="tab-line-strecke" onclick="selectLineConcept('strecke')">Strecke</button>
+            <button type="button" class="pill-tab" id="tab-line-strahl" onclick="selectLineConcept('strahl')">Strahl</button>
+            <button type="button" class="pill-tab" id="tab-line-gerade" onclick="selectLineConcept('gerade')">Gerade</button>
+            <button type="button" class="pill-tab" id="tab-line-schnitt" onclick="selectLineConcept('schnitt')">Schnittpunkt</button>
+          </div>
+
+          <div class="svg-stage" id="line-svg-stage">
+            <svg viewBox="0 0 460 190" aria-hidden="true" id="line-concept-svg"></svg>
+          </div>
+
+          <div class="callout" id="line-concept-callout">
+            <div class="callout-title" id="line-callout-title">Punkt A</div>
+            <div id="line-callout-body">Ein Punkt markiert genau eine Stelle. Er wird als kleines Kreuz (×) gezeichnet und immer mit einem Großbuchstaben benannt.</div>
+          </div>
+        </div>
+
+        <!-- Interactive Element 1B: Flipcards + True/False Table -->
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Deck die Merkkarten auf!</h3>
+            <p>Klicke auf jede Karte, um die Antwort zu entdecken.</p>
+          </div>
+          <div class="flip-grid">
+            <button type="button" class="flip-card" id="flip-1-1" onclick="toggleFlip(this, 1)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Groß oder klein?</strong>
+                  <span>Wie benennt man Punkte und wie benennt man Linien?</span>
+                  <span class="flip-hint">Zum Umdrehen klicken</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Merkregel</strong>
+                  <span><strong>Punkte</strong>: Großbuchstaben (A, B, S).<br><strong>Linien</strong>: Kleinbuchstaben (g, h, s).</span>
+                  <span class="flip-hint">Gemerkt!</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="flip-card" id="flip-1-2" onclick="toggleFlip(this, 1)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Laserpointer-Trick</strong>
+                  <span>Was passiert beim Strahl in eine Richtung?</span>
+                  <span class="flip-hint">Zum Umdrehen klicken</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Anfangspunkt ja, Ende nein!</strong>
+                  <span>Wie ein Laserpointer startet der Strahl bei einem Punkt und läuft unendlich weiter.</span>
+                  <span class="flip-hint">Gemerkt!</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="flip-card" id="flip-1-3" onclick="toggleFlip(this, 1)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Lisas Knobelei</strong>
+                  <span>Können zwei gerade Strecken zwei Schnittpunkte haben?</span>
+                  <span class="flip-hint">Zum Umdrehen klicken</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Nein!</strong>
+                  <span>Zwei verschiedene gerade Strecken können sich höchstens <strong>1-mal</strong> schneiden!</span>
+                  <span class="flip-hint">Gemerkt!</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="flip-card" id="flip-1-4" onclick="toggleFlip(this, 1)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Drei Strecken</strong>
+                  <span>Wie viele Schnittpunkte schaffen drei Strecken höchstens?</span>
+                  <span class="flip-hint">Zum Umdrehen klicken</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Mindestens 0, höchstens 3!</strong>
+                  <span>Wenn jede Strecke die beiden anderen schneidet, entstehen ein Dreieck und 3 Schnittpunkte.</span>
+                  <span class="flip-hint">Gemerkt!</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Table: Wahr oder Falsch (Aufgabe 223) -->
+      <div class="leaf leaf-ivory">
+        <div>
+          <h3>Schnell-Check: Wahr oder falsch?</h3>
+          <p>Prüfe diese Aussagen aus dem Geometrieheft. Wähle bei jeder Zeile deine Antwort!</p>
+        </div>
+        <div class="geo-table-wrap">
+          <table class="geo-table">
+            <thead>
+              <tr>
+                <th>Aussage</th>
+                <th>Deine Entscheidung</th>
+                <th>Rückmeldung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>a) Eine Gerade hat einen Anfangspunkt, aber keinen Endpunkt.</td>
+                <td>
+                  <div class="pill-row">
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(0, true, this)">Wahr</button>
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(0, false, this)">Falsch</button>
+                  </div>
+                </td>
+                <td id="sec1-fb-0">Noch offen</td>
+              </tr>
+              <tr>
+                <td>b) Ein Strahl ist unendlich lang.</td>
+                <td>
+                  <div class="pill-row">
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(1, true, this)">Wahr</button>
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(1, false, this)">Falsch</button>
+                  </div>
+                </td>
+                <td id="sec1-fb-1">Noch offen</td>
+              </tr>
+              <tr>
+                <td>c) Als Schnittpunkt bezeichnet man den mittleren Punkt einer Strecke.</td>
+                <td>
+                  <div class="pill-row">
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(2, true, this)">Wahr</button>
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(2, false, this)">Falsch</button>
+                  </div>
+                </td>
+                <td id="sec1-fb-2">Noch offen</td>
+              </tr>
+              <tr>
+                <td>d) Jeder Strahl hat einen Anfangspunkt.</td>
+                <td>
+                  <div class="pill-row">
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(3, true, this)">Wahr</button>
+                    <button type="button" class="mini-btn" onclick="checkSec1Statement(3, false, this)">Falsch</button>
+                  </div>
+                </td>
+                <td id="sec1-fb-3">Noch offen</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: NORMALE UND PARALLELE -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-2">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 2 · Lage von Geraden</span>
+          <h2>Normale und Parallele auf einen Blick erkennen</h2>
+          <p>
+            Zwei Geraden können besonders zueinander liegen: Stehen sie genau im
+            <strong>rechten Winkel (90°)</strong> aufeinander, nennt man sie <strong>Normalen</strong>
+            (Zeichen: <strong>⊥</strong>). Haben sie überall genau den gleichen Abstand und schneiden
+            sich nie, heißen sie <strong>Parallelen</strong> (Zeichen: <strong>∥</strong>).
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec2-meter-text">0 / 2</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec2-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="leaf-grid-asymmetric">
+        <!-- Interactive Element 2A: Line Orientation Slider & Presets -->
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Geraden-Drehlabor: Wann normal, wann parallel?</h3>
+            <p>Drehe die Gerade <em>h</em> mit dem Schieberegler und beobachte, wie sie zur Geraden <em>g</em> liegt.</p>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="pill-tab" onclick="setRelationAngle(0)">Parallel (g ∥ h)</button>
+            <button type="button" class="pill-tab" onclick="setRelationAngle(90)">Normal (g ⊥ h)</button>
+            <button type="button" class="pill-tab" onclick="setRelationAngle(40)">Schräg (40°)</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="rel-angle-slider">Drehwinkel der Geraden h</label>
+              <span class="chip" id="rel-angle-badge">0° — Parallel</span>
+            </div>
+            <input type="range" id="rel-angle-slider" min="0" max="180" value="0" oninput="updateRelationLab(this.value)">
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 460 200" aria-hidden="true" id="relation-svg"></svg>
+          </div>
+
+          <div class="callout" id="relation-callout">
+            <div class="callout-title" id="relation-callout-title">g ∥ h — g ist parallel zu h</div>
+            <div id="relation-callout-body">Beide Geraden zeigen in genau dieselbe Richtung. Sie haben überall denselben Abstand und schneiden einander nie!</div>
+          </div>
+        </div>
+
+        <!-- Interactive Element 2B: Interactive Classification Table -->
+        <div class="leaf">
+          <div>
+            <h3>Alltags-Check: Parallel oder normal?</h3>
+            <p>Ordne die vier Beispiele aus dem Alltag richtig zu.</p>
+          </div>
+          <div class="geo-table-wrap">
+            <table class="geo-table">
+              <thead>
+                <tr>
+                  <th>Beispiel</th>
+                  <th>Lage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Zwei gerade Eisenbahnschienen nebeneinander</td>
+                  <td>
+                    <div class="pill-row">
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(0, 'parallel', this)">∥ parallel</button>
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(0, 'normal', this)">⊥ normal</button>
+                    </div>
+                    <div id="sec2-fb-0"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Eine Hauswand und der gerade Boden</td>
+                  <td>
+                    <div class="pill-row">
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(1, 'parallel', this)">∥ parallel</button>
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(1, 'normal', this)">⊥ normal</button>
+                    </div>
+                    <div id="sec2-fb-1"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Gegenüberliegende Kanten eines Lineals</td>
+                  <td>
+                    <div class="pill-row">
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(2, 'parallel', this)">∥ parallel</button>
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(2, 'normal', this)">⊥ normal</button>
+                    </div>
+                    <div id="sec2-fb-2"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Die zwei Kanten an einer Ecke deines Schulhefts</td>
+                  <td>
+                    <div class="pill-row">
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(3, 'parallel', this)">∥ parallel</button>
+                      <button type="button" class="mini-btn" onclick="checkSec2Sort(3, 'normal', this)">⊥ normal</button>
+                    </div>
+                    <div id="sec2-fb-3"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-warm">
+            <div class="callout-title">Schreibweise-Tipp</div>
+            <div>Das Zeichen <strong>∥</strong> sieht selbst aus wie zwei parallele Linien. Das Zeichen <strong>⊥</strong> sieht aus wie eine Linie, die im rechten Winkel auf einer anderen steht!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: ABSTÄNDE -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-3">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 3 · Der kürzeste Weg</span>
+          <h2>Abstände misst man immer im rechten Winkel</h2>
+          <p>
+            Wenn du den <strong>Abstand</strong> von einem Punkt <em>P</em> zu einer Geraden <em>g</em>
+            suchst, darfst du nicht schräg messen! Der Abstand ist immer die
+            <strong>kürzeste Verbindung</strong> — und diese steht genau <strong>normal (90°)</strong>
+            auf die Gerade. Man nennt ihn deshalb auch <strong>Normalabstand</strong>.
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec3-meter-text">0 / 2</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec3-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="leaf-grid-asymmetric">
+        <!-- Interactive Element 3A: Shortest Path / Normalabstand Slider -->
+        <div class="leaf">
+          <div>
+            <h3>Finde den kürzesten Weg zur Straße <em>g</em>!</h3>
+            <p>Verschiebe den Zielpunkt <em>X</em> auf der Straße. Wann ist die Strecke <em>PX</em> am kürzesten?</p>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="dist-slider">Position von Punkt X auf Straße g</label>
+              <span class="chip" id="dist-readout">Länge: 5,7 cm</span>
+            </div>
+            <input type="range" id="dist-slider" min="60" max="400" value="120" oninput="updateDistanceLab(this.value)">
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="btn btn-primary" onclick="snapToNormalDistance()">Normalabstand zeigen (90°)</button>
+            <button type="button" class="btn btn-ghost" onclick="setDistancePos(95)">Schrägen Weg testen</button>
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 460 205" aria-hidden="true" id="distance-svg"></svg>
+          </div>
+
+          <div class="callout" id="distance-callout">
+            <div class="callout-title" id="distance-callout-title">Schräger Weg (5,7 cm)</div>
+            <div id="distance-callout-body">Der Winkel bei X beträgt nicht 90°. Dieser Weg ist länger als der Normalabstand! Schiebe X weiter zur Mitte.</div>
+          </div>
+        </div>
+
+        <!-- Interactive Element 3B: Flipcards & Distance Question -->
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Wissen über Abstände testen</h3>
+            <p>Klicke auf die beiden Merkkarten und beantworte dann die Frage darunter.</p>
+          </div>
+          <div class="flip-grid">
+            <button type="button" class="flip-card" onclick="toggleFlip(this, 3)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Warum nicht schräg?</strong>
+                  <span>Warum gibt es nur einen einzigen Abstand von P zu g?</span>
+                  <span class="flip-hint">Umdrehen</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Eindeutig!</strong>
+                  <span>Schräge Linien wären alle unterschiedlich lang. Nur der 90°-Normalabstand ist eindeutig der kürzeste!</span>
+                  <span class="flip-hint">Klar!</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="flip-card" onclick="toggleFlip(this, 3)">
+              <div class="flip-inner">
+                <div class="flip-face flip-front">
+                  <strong>Parallele Geraden</strong>
+                  <span>Wie misst man den Abstand zwischen zwei Parallelen g und h?</span>
+                  <span class="flip-hint">Umdrehen</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <strong>Überall gleich!</strong>
+                  <span>Man legt eine Normale (90°) über beide Geraden und misst die Strecke dazwischen.</span>
+                  <span class="flip-hint">Klar!</span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Mini-Quiz zum Abstand</div>
+            <p style="margin-bottom: 0.4rem;">Ein Punkt P ist 3 cm von der Geraden g entfernt (Normalabstand). Wie lang ist jede schräge Strecke von P zu g?</p>
+            <div class="pill-row">
+              <button type="button" class="mini-btn" onclick="checkSec3Mini('shorter', this)">Kürzer als 3 cm</button>
+              <button type="button" class="mini-btn" onclick="checkSec3Mini('longer', this)">Immer länger als 3 cm</button>
+              <button type="button" class="mini-btn" onclick="checkSec3Mini('same', this)">Genau 3 cm</button>
+            </div>
+            <div id="sec3-mini-fb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: LÄNGENMASSE UND UMRECHNUNG -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-4">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 4 · Messen &amp; Umwandeln</span>
+          <h2>Längenmaße sicher umrechnen: km, m, dm, cm und mm</h2>
+          <p>
+            In der Geometrie messen wir Strecken meistens in <strong>Millimetern (mm)</strong> und
+            <strong>Zentimetern (cm)</strong>. Für größere Längen nutzen wir <strong>Dezimeter (dm)</strong>,
+            <strong>Meter (m)</strong> und <strong>Kilometer (km)</strong>. Zwischen m, dm, cm und mm
+            gilt immer die Umrechnungszahl <strong>10</strong> — nur von km zu m springt man mit <strong>1 000</strong>!
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec4-meter-text">0 / 2</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec4-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="leaf-grid-asymmetric">
+        <!-- Interactive Element 4A: Live Längen-Umrechner with Slider + Number Sync -->
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Längen-Umrechner zum Ausprobieren</h3>
+            <p>Wähle eine Ausgangseinheit und verändere die Zahl. Schau zu, wie sich alle Einheiten mitbewegen!</p>
+          </div>
+
+          <div class="pill-row" role="tablist" aria-label="Ausgangseinheit wählen">
+            <button type="button" class="pill-tab" id="unit-btn-km" onclick="selectConverterUnit('km')">km</button>
+            <button type="button" class="pill-tab" id="unit-btn-m" onclick="selectConverterUnit('m')">m</button>
+            <button type="button" class="pill-tab" id="unit-btn-dm" onclick="selectConverterUnit('dm')">dm</button>
+            <button type="button" class="pill-tab is-active" id="unit-btn-cm" onclick="selectConverterUnit('cm')">cm</button>
+            <button type="button" class="pill-tab" id="unit-btn-mm" onclick="selectConverterUnit('mm')">mm</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field-col">
+              <label class="field-label" for="len-number-input">Wert eingeben</label>
+              <input type="number" class="pill-input" id="len-number-input" min="1" max="500" step="1" value="12" oninput="syncLengthFromNumber(this.value)">
+            </div>
+            <div class="field-col" style="flex: 2 1 220px;">
+              <label class="field-label" for="len-range-slider">Oder mit dem Regler schieben (1–100)</label>
+              <input type="range" id="len-range-slider" min="1" max="100" value="12" oninput="syncLengthFromSlider(this.value)">
+            </div>
+          </div>
+
+          <div class="unit-ladder" id="unit-ladder">
+            <div class="unit-step" id="ladder-km">
+              <span class="unit-name">Kilometer (km)</span>
+              <span class="unit-val" id="val-km">0,00012</span>
+            </div>
+            <div class="unit-step" id="ladder-m">
+              <span class="unit-name">Meter (m)</span>
+              <span class="unit-val" id="val-m">0,12</span>
+            </div>
+            <div class="unit-step" id="ladder-dm">
+              <span class="unit-name">Dezimeter (dm)</span>
+              <span class="unit-val" id="val-dm">1,2</span>
+            </div>
+            <div class="unit-step is-active" id="ladder-cm">
+              <span class="unit-name">Zentimeter (cm)</span>
+              <span class="unit-val" id="val-cm">12</span>
+            </div>
+            <div class="unit-step" id="ladder-mm">
+              <span class="unit-name">Millimeter (mm)</span>
+              <span class="unit-val" id="val-mm">120</span>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Merkhilfe für die Sprünge</div>
+            <div><strong>1 km</strong> = 1 000 m &nbsp;|&nbsp; <strong>1 m</strong> = 10 dm &nbsp;|&nbsp; <strong>1 dm</strong> = 10 cm &nbsp;|&nbsp; <strong>1 cm</strong> = 10 mm</div>
+          </div>
+        </div>
+
+        <!-- Interactive Element 4B: Interactive Conversion Practice Table -->
+        <div class="leaf">
+          <div>
+            <h3>Umrechnungs-Werkstatt</h3>
+            <p>Rechne die vier Aufgaben im Kopf um und prüfe deine Ergebnisse!</p>
+          </div>
+          <div class="geo-table-wrap">
+            <table class="geo-table">
+              <thead>
+                <tr>
+                  <th>Aufgabe</th>
+                  <th>Deine Zahl</th>
+                  <th>Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><label for="conv-q-0"><strong>5 cm</strong> = … mm</label></td>
+                  <td><input type="number" class="compact-input" id="conv-q-0" placeholder="?"></td>
+                  <td>
+                    <button type="button" class="mini-btn" onclick="checkUnitTask(0, 50)">Prüfen</button>
+                    <div id="sec4-fb-0"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><label for="conv-q-1"><strong>3 m</strong> = … cm</label></td>
+                  <td><input type="number" class="compact-input" id="conv-q-1" placeholder="?"></td>
+                  <td>
+                    <button type="button" class="mini-btn" onclick="checkUnitTask(1, 300)">Prüfen</button>
+                    <div id="sec4-fb-1"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><label for="conv-q-2"><strong>2 km</strong> = … m</label></td>
+                  <td><input type="number" class="compact-input" id="conv-q-2" placeholder="?"></td>
+                  <td>
+                    <button type="button" class="mini-btn" onclick="checkUnitTask(2, 2000)">Prüfen</button>
+                    <div id="sec4-fb-2"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><label for="conv-q-3"><strong>70 mm</strong> = … cm</label></td>
+                  <td><input type="number" class="compact-input" id="conv-q-3" placeholder="?"></td>
+                  <td>
+                    <button type="button" class="mini-btn" onclick="checkUnitTask(3, 7)">Prüfen</button>
+                    <div id="sec4-fb-3"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-warm">
+            <div class="callout-title">Faustregel</div>
+            <div>Wird die <strong>Einheit kleiner</strong> (z. B. von cm zu mm), wird die <strong>Zahl größer</strong> (× 10). Wird die Einheit größer (mm zu cm), wird die Zahl kleiner (÷ 10).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: WINKEL UND WINKELARTEN -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-5">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 5 · Von spitz bis voll</span>
+          <h2>Winkel verstehen und alle sechs Winkelarten erkennen</h2>
+          <p>
+            Wenn zwei Strahlen (die <strong>Schenkel</strong>) von demselben Punkt (dem
+            <strong>Scheitel <em>S</em></strong>) ausgehen, schließen sie einen <strong>Winkel</strong> ein.
+            Wie weit die Schenkel geöffnet sind, misst man in <strong>Grad (°)</strong> — von einem ganz
+            engen spitzen Winkel bis zur vollen Drehung mit <strong>360°</strong>.
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec5-meter-text">0 / 2</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec5-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Interactive Element 5A: Interactive 0-360 Angle Wheel -->
+      <div class="leaf-grid-asymmetric">
+        <div class="leaf">
+          <div>
+            <h3>Winkel-Drehrad (1° bis 360°)</h3>
+            <p>Schiebe den Regler oder wähle eine Winkelart aus den Buttons.</p>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="pill-tab" onclick="setAngleWheel(45)">Spitz (45°)</button>
+            <button type="button" class="pill-tab" onclick="setAngleWheel(90)">Recht (90°)</button>
+            <button type="button" class="pill-tab" onclick="setAngleWheel(130)">Stumpf (130°)</button>
+            <button type="button" class="pill-tab" onclick="setAngleWheel(180)">Gestreckt (180°)</button>
+            <button type="button" class="pill-tab" onclick="setAngleWheel(245)">Erhaben (245°)</button>
+            <button type="button" class="pill-tab" onclick="setAngleWheel(360)">Voll (360°)</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="angle-wheel-slider">Winkelgröße α</label>
+              <span class="chip" id="angle-wheel-badge">45° — Spitzer Winkel</span>
+            </div>
+            <input type="range" id="angle-wheel-slider" min="1" max="360" value="45" oninput="updateAngleWheel(this.value)">
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 460 220" aria-hidden="true" id="angle-wheel-svg"></svg>
+          </div>
+        </div>
+
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Was siehst du gerade?</h3>
+            <p>Hier stehen Fachbegriff, Gradbereich und ein Vergleich aus deinem Alltag.</p>
+          </div>
+          <div class="callout" id="angle-info-callout">
+            <div class="callout-title" id="angle-info-title">Spitzer Winkel (0° &lt; α &lt; 90°)</div>
+            <div id="angle-info-body">Kleiner als ein rechter Winkel! Sieht spitz aus — wie ein geöffnetes Krokodilmaul oder ein Stück Pizza.</div>
+          </div>
+          <div class="callout callout-warm">
+            <div class="callout-title">Besonderes Zeichen beim rechten Winkel</div>
+            <div>Hat ein Winkel genau <strong>90°</strong>, zeichnet man in den Winkelbogen einen kleinen <strong>Punkt</strong> in die Mitte. Daran erkennst du sofort: Hier liegt ein rechter Winkel!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Element 5B: 6 Flipcards for all 6 Winkelarten -->
+      <div class="leaf leaf-ivory">
+        <div>
+          <h3>Alle 6 Winkelarten als Merkkarten</h3>
+          <p>Drehe alle sechs Karten um und lerne ihre Gradbereiche auswendig!</p>
+        </div>
+        <div class="flip-grid">
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>1. Spitzer Winkel</strong>
+                <span>Wie viel Grad hat ein spitzer Winkel?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Zwischen 0° und 90°</strong>
+                <span>Kleiner als ein rechter Winkel (z. B. 35° oder 80°).</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>2. Rechter Winkel</strong>
+                <span>Wie groß ist ein rechter Winkel immer?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Genau 90°</strong>
+                <span>Wie die Ecke eines Schulhefts. Im Winkelbogen sitzt ein Punkt!</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>3. Stumpfer Winkel</strong>
+                <span>Wann heißt ein Winkel „stumpf“?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Zwischen 90° und 180°</strong>
+                <span>Größer als 90°, aber kleiner als eine gerade Linie (z. B. 120°).</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>4. Gestreckter Winkel</strong>
+                <span>Wie sieht ein gestreckter Winkel aus?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Genau 180°</strong>
+                <span>Eine halbe Drehung! Beide Schenkel bilden eine gerade Linie.</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>5. Erhabener Winkel</strong>
+                <span>Was ist größer als 180°?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Zwischen 180° und 360°</strong>
+                <span>Der Bogen geht außen herum (z. B. 250° — wie ein Dreiviertelkreis).</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="flip-card" onclick="toggleFlip(this, 5)">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <strong>6. Voller Winkel</strong>
+                <span>Einmal komplett rundherum — wie viel Grad?</span>
+                <span class="flip-hint">Aufdecken</span>
+              </div>
+              <div class="flip-face flip-back">
+                <strong>Genau 360°</strong>
+                <span>Ein ganzer Kreis! Die beiden Schenkel liegen nach der Drehung wieder aufeinander.</span>
+                <span class="flip-hint">Gemerkt!</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 6: VERWENDUNG DES GEODREIECKS -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-6">
+      <div class="chapter-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Kapitel 6 · Dein wichtigstes Werkzeug</span>
+          <h2>Mit dem Geodreieck richtig zeichnen und messen</h2>
+          <p>
+            Auf deinem Geodreieck verstecken sich gleich mehrere Werkzeuge: die <strong>Zeichenkante</strong>
+            mit dem <strong>Nullpunkt</strong> in der Mitte, die <strong>Mittellinie</strong> für Normale (90°),
+            <strong>parallele Hilfslinien</strong> für Parallelen und <strong>zwei Winkelskalen</strong> für
+            spitze und stumpfe Winkel!
+          </p>
+        </div>
+        <div class="chapter-meter">
+          <div class="chapter-meter-row">
+            <span>Kapitel-Fortschritt</span>
+            <span id="sec6-meter-text">0 / 2</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sec6-meter-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="leaf-grid-asymmetric">
+        <!-- Interactive Element 6A: Geodreieck Step-by-Step Workshop -->
+        <div class="leaf leaf-sage">
+          <div>
+            <h3>Geodreieck-Anleitung: Wähle eine Aufgabe</h3>
+            <p>Klicke auf einen Modus und schalte die drei Schritte durch.</p>
+          </div>
+
+          <div class="pill-row" role="tablist" aria-label="Geodreieck Aufgabe wählen">
+            <button type="button" class="pill-tab is-active" id="geo-tab-normale" onclick="selectGeoMode('normale')">Normale zeichnen</button>
+            <button type="button" class="pill-tab" id="geo-tab-parallele" onclick="selectGeoMode('parallele')">Parallele zeichnen</button>
+            <button type="button" class="pill-tab" id="geo-tab-winkel" onclick="selectGeoMode('winkel')">Winkel messen</button>
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 460 225" aria-hidden="true" id="geodreieck-svg"></svg>
+          </div>
+
+          <div class="callout" id="geo-step-callout">
+            <div class="callout-title" id="geo-step-title">Schritt 1 von 3</div>
+            <div id="geo-step-text">Lege die Mittellinie deines Geodreiecks genau auf die gegebene Gerade g.</div>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="btn btn-ghost" id="geo-prev-btn" onclick="stepGeoGuide(-1)">Zurück</button>
+            <button type="button" class="btn btn-primary" id="geo-next-btn" onclick="stepGeoGuide(1)">Nächster Schritt →</button>
+            <span class="chip" id="geo-step-chip">Schritt 1 / 3</span>
+          </div>
+        </div>
+
+        <!-- Interactive Element 6B: Which Scale Challenge -->
+        <div class="leaf">
+          <div>
+            <h3>Profi-Trick: Welche Winkelskala stimmt?</h3>
+            <p>Auf dem Geodreieck stehen an jedem Strich zwei Zahlen (z. B. 50° und 130°). Prüfe vorher, ob der Winkel <strong>spitz (&lt; 90°)</strong> oder <strong>stumpf (&gt; 90°)</strong> ist!</p>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Aufgabe A: Spitzer Winkel</div>
+            <p style="margin-bottom: 0.4rem;">Du misst einen Winkel, der enger als eine rechte Ecke ist. An der Stelle stehen <strong>40°</strong> und <strong>140°</strong>. Welcher Wert stimmt?</p>
+            <div class="pill-row">
+              <button type="button" class="mini-btn" onclick="checkGeoScale(0, 40, this)">40°</button>
+              <button type="button" class="mini-btn" onclick="checkGeoScale(0, 140, this)">140°</button>
+            </div>
+            <div id="sec6-scale-fb-0"></div>
+          </div>
+
+          <div class="callout callout-warm">
+            <div class="callout-title">Aufgabe B: Stumpfer Winkel</div>
+            <p style="margin-bottom: 0.4rem;">Diesmal ist der Winkel weit geöffnet (größer als 90°). Das Geodreieck zeigt <strong>65°</strong> und <strong>115°</strong>. Welcher Wert stimmt?</p>
+            <div class="pill-row">
+              <button type="button" class="mini-btn" onclick="checkGeoScale(1, 65, this)">65°</button>
+              <button type="button" class="mini-btn" onclick="checkGeoScale(1, 115, this)">115°</button>
+            </div>
+            <div id="sec6-scale-fb-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FINAL QUIZ: 5 QUESTIONS HORIZONTAL -->
+    <!-- ============================================================ -->
+    <section class="chapter" id="sec-quiz">
+      <div class="chapter-head quiz-head">
+        <div class="chapter-head-text">
+          <span class="kicker">Abschluss-Quiz · 5 Fragen</span>
+          <h2>Zeig, was du in der Geometrie draufhast!</h2>
+          <p>
+            Beantworte die fünf Fragen der Reihe nach. Zu jeder Antwort bekommst du eine
+            Rückmeldung — auch wenn nur ein Teil richtig war!
+          </p>
+          <img class="quiz-title-img"
+               src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795124484/jvdls6qlxwr7cpn0an8m.png"
+               alt="Nachdenkliche Person mit einer Denkblase"
+               width="398" height="398" loading="eager" decoding="async">
+        </div>
+      </div>
+
+      <div class="quiz-shell" id="quiz-shell">
+        <div class="quiz-top-bar">
+          <div class="quiz-steps-row" id="quiz-steps-row" aria-label="Fragen-Fortschritt">
+            <span class="quiz-step-pill is-current" id="qpill-0">1</span>
+            <span class="quiz-step-pill" id="qpill-1">2</span>
+            <span class="quiz-step-pill" id="qpill-2">3</span>
+            <span class="quiz-step-pill" id="qpill-3">4</span>
+            <span class="quiz-step-pill" id="qpill-4">5</span>
+          </div>
+          <div class="journey-stats">
+            <span class="chip" id="quiz-question-label">Frage 1 von 5</span>
+            <span class="chip" id="quiz-score-indicator" style="background: var(--primary); color: var(--on-primary);">Punkte: 0 / 5</span>
+          </div>
+        </div>
+
+        <div id="quiz-body">
+          <h3 id="quiz-question-text" style="margin-bottom: var(--space-md);"></h3>
+          <div class="quiz-options-horizontal" id="quiz-options-container"></div>
+          <div id="quiz-feedback-area" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <div id="quiz-summary" style="display: none;">
+          <div class="callout" style="margin-bottom: var(--space-md);">
+            <div class="callout-title" id="quiz-summary-title">Geschafft!</div>
+            <div id="quiz-summary-body"></div>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
+        </div>
+
+        <div class="quiz-footer" id="quiz-footer">
+          <span id="quiz-hint-text" style="color: var(--on-surface-variant); font-size: 0.9rem;">Wähle eine der drei Antworten aus.</span>
+          <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuizQuestion()" disabled>Nächste Frage →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Inhaltliche Grundlage: „D — Punkt, Strecke, Strahl, Gerade und Winkel“ (Mathematik-Grundlagen für die 5. Schulstufe).</span>
+      <span>Alle Eingaben und dein Fortschritt werden automatisch gespeichert.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DATA & STATE
+    // =========================================================================
+    const LINE_CONCEPTS = {
+      punkt: {
+        title: `Punkt A`,
+        body: `Ein Punkt markiert genau eine Stelle im Heft. Er hat keine Länge und keine Breite. Man zeichnet ihn als kleines Kreuz (×) und benennt ihn mit einem Großbuchstaben (z. B. A, B, S).`
+      },
+      strecke: {
+        title: `Strecke AB (oder s)`,
+        body: `Eine Strecke ist eine gerade Linie mit einem Anfangspunkt A und einem Endpunkt B. Weil sie begrenzt ist, kannst du ihre Länge mit dem Geodreieck genau messen.`
+      },
+      strahl: {
+        title: `Strahl s mit Anfangspunkt A`,
+        body: `Wie ein Laserpointer! Ein Strahl startet genau bei einem Anfangspunkt A, hat aber keinen Endpunkt. Er läuft in eine Richtung unendlich weiter.`
+      },
+      gerade: {
+        title: `Gerade g`,
+        body: `Eine Gerade hat weder einen Anfangspunkt noch einen Endpunkt. Sie geht in beide Richtungen unendlich weiter und wird mit einem Kleinbuchstaben (g, h) benannt.`
+      },
+      schnitt: {
+        title: `Schnittpunkt S`,
+        body: `Wenn sich zwei Linien (z. B. zwei Laserpointer-Strahlen oder zwei Geraden) überkreuzen, haben sie genau einen gemeinsamen Punkt: den Schnittpunkt S.`
+      }
+    };
+
+    const SEC1_ANSWERS = [
+      {
+        correct: false,
+        okMsg: `Richtig! Eine Gerade hat weder Anfangs- noch Endpunkt — das war die Definition des Strahls.`,
+        errMsg: `Nicht ganz: Eine Gerade geht in beide Richtungen unendlich weiter (kein Anfang, kein Ende).`
+      },
+      {
+        correct: true,
+        okMsg: `Stimmt genau! Er hat zwar einen Startpunkt, endet aber in die andere Richtung nie.`,
+        errMsg: `Fast! Der Strahl hat zwar einen Anfangspunkt, geht aber in die andere Richtung unendlich weiter.`
+      },
+      {
+        correct: false,
+        okMsg: `Super erkannt! Der Schnittpunkt ist der Punkt, an dem sich zwei Linien überkreuzen.`,
+        errMsg: `Schau nochmal genau: Der Schnittpunkt entsteht dort, wo zwei Linien sich kreuzen — nicht in der Mitte einer Strecke.`
+      },
+      {
+        correct: true,
+        okMsg: `Vollkommen richtig! Jeder Strahl startet bei einem Punkt und läuft dann unendlich weiter.`,
+        errMsg: `Überlege beim Laserpointer: Er hat einen Startpunkt am Gerät — also hat jeder Strahl einen Anfangspunkt.`
+      }
+    ];
+
+    const SEC2_ANSWERS = [
+      {
+        correct: `parallel`,
+        okMsg: `Richtig! Eisenbahnschienen haben überall gleichen Abstand (∥).`,
+        errMsg: `Schau nochmal: Eisenbahnschienen kreuzen sich nie — sie sind parallel (∥).`
+      },
+      {
+        correct: `normal`,
+        okMsg: `Genau! Wand und Boden treffen sich im 90°-Winkel (⊥).`,
+        errMsg: `Achtung: Eine gerade Wand steht im rechten Winkel (90°) auf dem Boden — sie sind normal (⊥).`
+      },
+      {
+        correct: `parallel`,
+        okMsg: `Stimmt! Die langen gegenüberliegenden Kanten laufen parallel (∥).`,
+        errMsg: `Nicht ganz: Gegenüberliegende Linealkanten schneiden sich nie — sie sind parallel (∥).`
+      },
+      {
+        correct: `normal`,
+        okMsg: `Super! An jeder Heftecke treffen zwei Kanten im 90°-Winkel zusammen (⊥).`,
+        errMsg: `Schau auf dein Heft: Die zwei Kanten treffen sich in einer 90°-Ecke, sind also normal (⊥).`
+      }
+    ];
+
+    const GEO_MODES = {
+      normale: [
+        {
+          title: `Schritt 1 von 3: Mittellinie anlegen`,
+          text: `Lege die Mittellinie (die 90°-Linie vom Nullpunkt zur Spitze) exakt auf die gegebene Gerade g.`
+        },
+        {
+          title: `Schritt 2 von 3: Punkt oder Stelle wählen`,
+          text: `Verschiebe das Geodreieck entlang der Geraden g, bis die Zeichenkante deinen Punkt P berührt (die Mittellinie bleibt auf g!).`
+        },
+        {
+          title: `Schritt 3 von 3: Normale ziehen`,
+          text: `Ziehe entlang der Zeichenkante eine gerade Linie und setze den Punkt in den 90°-Winkelbogen. Fertig ist deine Normale!`
+        }
+      ],
+      parallele: [
+        {
+          title: `Schritt 1 von 3: Hilfslinien finden`,
+          text: `Siehst du die vielen feinen Linien parallel zur Zeichenkante? Damit zeichnest du kinderleicht Parallelen.`
+        },
+        {
+          title: `Schritt 2 von 3: Abstand einstellen`,
+          text: `Schiebe das Geodreieck so über die Gerade g, dass genau eine parallele Hilfslinie exakt auf g liegt (z. B. bei 2 cm).`
+        },
+        {
+          title: `Schritt 3 von 3: Parallele ziehen`,
+          text: `Halte das Geodreieck fest und ziehe an der Zeichenkante entlang. Schon hast du eine exakte Parallele im gleichen Abstand!`
+        }
+      ],
+      winkel: [
+        {
+          title: `Schritt 1 von 3: Nullpunkt in den Scheitel`,
+          text: `Lege den Nullpunkt genau auf den Scheitel S des Winkels und die Zeichenkante bündig auf den ersten Schenkel.`
+        },
+        {
+          title: `Schritt 2 von 3: Spitz oder stumpf prüfen`,
+          text: `Überlege kurz: Ist der Winkel kleiner als 90° (spitz) oder größer als 90° (stumpf)? So wählst du garantiert die richtige Skala!`
+        },
+        {
+          title: `Schritt 3 von 3: Bei 0° starten und ablesen`,
+          text: `Suche auf dem ersten Schenkel die 0° der richtigen Skala und gehe der Skala entlang bis zum zweiten Schenkel (hier: 50°).`
+        }
+      ]
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        prompt: `Welche Aussage über einen Strahl stimmt genau?`,
+        options: [
+          {
+            label: `A`,
+            text: `Er hat einen Anfangspunkt, aber keinen Endpunkt und ist unendlich lang.`,
+            isCorrect: true,
+            feedback: `Volltreffer! Wie ein Laserpointer startet der Strahl bei seinem Anfangspunkt und geht in eine Richtung unendlich weiter.`
+          },
+          {
+            label: `B`,
+            text: `Er hat weder Anfangs- noch Endpunkt und geht in beide Richtungen unendlich weiter.`,
+            isCorrect: false,
+            feedback: `Teilweise richtig! Unendlich lang stimmt, aber ohne Anfangs- und Endpunkt in beide Richtungen beschreibt das eine Gerade — keinen Strahl.`
+          },
+          {
+            label: `C`,
+            text: `Er hat einen Anfangspunkt und eine feste, messbare Länge bis zum Endpunkt.`,
+            isCorrect: false,
+            feedback: `Fast! Einen Anfangspunkt hat der Strahl tatsächlich, aber ein Endpunkt mit messbarer Länge gehört zur Strecke.`
+          }
+        ]
+      },
+      {
+        prompt: `Zwei Geraden stehen normal aufeinander (g ⊥ h). Was bedeutet das?`,
+        options: [
+          {
+            label: `A`,
+            text: `Sie schneiden sich gar nicht und haben überall genau denselben Abstand.`,
+            isCorrect: false,
+            feedback: `Guter Ansatz für Lagebeziehungen, aber gleicher Abstand ohne Schnittpunkt beschreibt Parallele (∥) — nicht Normale (⊥).`
+          },
+          {
+            label: `B`,
+            text: `Sie kreuzen sich genau im rechten Winkel von 90°.`,
+            isCorrect: true,
+            feedback: `Genau richtig! Normale Geraden bilden an ihrem Schnittpunkt vier rechte Winkel mit je 90°.`
+          },
+          {
+            label: `C`,
+            text: `Sie schneiden sich in einem spitzen Winkel zwischen 0° und 90°.`,
+            isCorrect: false,
+            feedback: `Teilweise richtig: Sie schneiden sich tatsächlich in einem Punkt, aber der Winkel darf bei Normalen nicht spitz sein, sondern muss genau 90° betragen.`
+          }
+        ]
+      },
+      {
+        prompt: `Wie findest du den echten Abstand von einem Punkt P zu einer Geraden g?`,
+        options: [
+          {
+            label: `A`,
+            text: `Man misst die Länge der schrägen Verbindung, die am leichtesten zu zeichnen ist.`,
+            isCorrect: false,
+            feedback: `Nicht ganz: Du misst zwar eine Strecke von P zur Geraden g, aber schräge Verbindungen sind immer länger als der echte Abstand.`
+          },
+          {
+            label: `B`,
+            text: `Man misst die kürzeste Verbindung — und die steht immer normal (90°) auf g.`,
+            isCorrect: true,
+            feedback: `Stark! Der Abstand ist eindeutig definiert als der Normalabstand im rechten Winkel zu g.`
+          },
+          {
+            label: `C`,
+            text: `Man legt das Geodreieck parallel zu g an und misst die gesamte Gerade g.`,
+            isCorrect: false,
+            feedback: `Teilweise richtig, denn das Geodreieck hilft beim Messen — aber eine Gerade ist unendlich lang und lässt sich nicht abmessen; nötig ist die 90°-Linie zu P.`
+          }
+        ]
+      },
+      {
+        prompt: `Du möchtest 4 Meter (m) und 50 Zentimeter (cm) komplett in Zentimetern angeben. Wie viel ist das?`,
+        options: [
+          {
+            label: `A`,
+            text: `450 cm`,
+            isCorrect: true,
+            feedback: `Perfekt gerechnet! 1 m sind 100 cm, also sind 4 m = 400 cm. Zusammen mit 50 cm ergibt das 450 cm.`
+          },
+          {
+            label: `B`,
+            text: `405 cm`,
+            isCorrect: false,
+            feedback: `Sehr nah dran! Du hast richtig gewusst, dass 4 m gleich 400 cm sind — aber 50 cm dazuzuzählen ergibt 450 cm statt 405 cm.`
+          },
+          {
+            label: `C`,
+            text: `90 cm`,
+            isCorrect: false,
+            feedback: `Fast richtig gedacht bei den Zehnersprüngen: 4 m wären 40 dm (Dezimeter) — für Zentimeter brauchst du aber × 100, sodass 400 cm + 50 cm = 450 cm herauskommen.`
+          }
+        ]
+      },
+      {
+        prompt: `Ein Winkel misst 135°. Zu welcher Winkelart gehört er, und worauf achtest du beim Geodreieck?`,
+        options: [
+          {
+            label: `A`,
+            text: `Spitzer Winkel — auf der Skala wählt man immer den kleineren Zahlenwert.`,
+            isCorrect: false,
+            feedback: `Teilweise richtig: Auf dem Geodreieck stehen tatsächlich immer zwei Zahlen (45° und 135°). Aber 135° ist größer als 90°, also kein spitzer Winkel!`
+          },
+          {
+            label: `B`,
+            text: `Erhabener Winkel — weil er größer als ein rechter Winkel von 90° ist.`,
+            isCorrect: false,
+            feedback: `Gar nicht schlecht: Er ist tatsächlich größer als 90°, aber ein erhabener Winkel muss größer als 180° sein. Zwischen 90° und 180° heißt er stumpf!`
+          },
+          {
+            label: `C`,
+            text: `Stumpfer Winkel — er liegt zwischen 90° und 180°, also wählt man die größere der beiden Zahlen (135° statt 45°).`,
+            isCorrect: true,
+            feedback: `Ausgezeichnet! Du hast sowohl die Winkelart (stumpf) als auch den Profi-Trick beim Ablesen des Geodreiecks perfekt drauf.`
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      sec1Concept: 'punkt',
+      sec1Flips: [false, false, false, false],
+      sec1Statements: [null, null, null, null],
+      sec2Angle: 0,
+      sec2Sort: [null, null, null, null],
+      sec3Pos: 120,
+      sec3Flips: [false, false],
+      sec3Mini: null,
+      sec4Unit: 'cm',
+      sec4Value: 12,
+      sec4Tasks: [false, false, false, false],
+      sec5Angle: 45,
+      sec5Flips: [false, false, false, false, false, false],
+      sec6Mode: 'normale',
+      sec6Step: 0,
+      sec6Scales: [null, null],
+      quizIndex: 0,
+      quizAnswers: [null, null, null, null, null],
+      quizDone: false
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore persistence errors outside host
+        }
+      }
+    }
+
+    // =========================================================================
+    // SECTION 1: LINIE-ERKUNDER & CHECKS
+    // =========================================================================
+    function renderLineSvg(concept) {
+      const svg = document.getElementById('line-concept-svg');
+      if (!svg) return;
+      let markup = ``;
+
+      if (concept === 'punkt') {
+        markup = `
+          <rect x="20" y="18" width="420" height="154" rx="12" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+          <line x1="215" y1="80" x2="245" y2="110" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="245" y1="80" x2="215" y2="110" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>
+          <text x="255" y="88" font-family="DM Serif Display, serif" font-size="28" fill="var(--on-surface)">A</text>
+          <text x="230" y="148" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" fill="var(--on-surface-variant)">Kleines Kreuz + Großbuchstabe</text>
+        `;
+      } else if (concept === 'strecke') {
+        markup = `
+          <line x1="95" y1="95" x2="365" y2="95" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="95" y1="82" x2="95" y2="108" stroke="var(--secondary)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="365" y1="82" x2="365" y2="108" stroke="var(--secondary)" stroke-width="3" stroke-linecap="round"/>
+          <text x="90" y="68" text-anchor="middle" font-family="DM Serif Display, serif" font-size="24" fill="var(--on-surface)">A</text>
+          <text x="365" y="68" text-anchor="middle" font-family="DM Serif Display, serif" font-size="24" fill="var(--on-surface)">B</text>
+          <text x="230" y="82" text-anchor="middle" font-family="Lexend, sans-serif" font-size="18" font-weight="600" fill="var(--primary)">s</text>
+          <text x="230" y="146" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" fill="var(--on-surface-variant)">Anfangspunkt A und Endpunkt B — Länge messbar!</text>
+        `;
+      } else if (concept === 'strahl') {
+        markup = `
+          <rect x="40" y="75" width="48" height="36" rx="10" fill="var(--on-surface)"/>
+          <circle cx="88" cy="93" r="5" fill="var(--secondary)"/>
+          <line x1="88" y1="93" x2="405" y2="93" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="418,93 398,83 398,103" fill="var(--secondary)"/>
+          <line x1="88" y1="78" x2="88" y2="108" stroke="var(--on-surface)" stroke-width="2.5"/>
+          <text x="88" y="64" text-anchor="middle" font-family="DM Serif Display, serif" font-size="24" fill="var(--on-surface)">A</text>
+          <text x="250" y="78" text-anchor="middle" font-family="Lexend, sans-serif" font-size="18" font-weight="600" fill="var(--secondary)">s</text>
+          <text x="230" y="148" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" fill="var(--on-surface-variant)">Start bei A (wie ein Laserpointer) — unendlich in eine Richtung</text>
+        `;
+      } else if (concept === 'gerade') {
+        markup = `
+          <polygon points="34,95 56,85 56,105" fill="var(--primary)"/>
+          <line x1="52" y1="95" x2="408" y2="95" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="426,95 404,85 404,105" fill="var(--primary)"/>
+          <text x="230" y="76" text-anchor="middle" font-family="Lexend, sans-serif" font-size="20" font-weight="600" fill="var(--primary)">g</text>
+          <text x="230" y="148" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" fill="var(--on-surface-variant)">Kein Anfangspunkt, kein Endpunkt — unendlich in beide Richtungen</text>
+        `;
+      } else {
+        markup = `
+          <line x1="70" y1="45" x2="390" y2="145" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="70" y1="145" x2="390" y2="45" stroke="var(--secondary)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="230" cy="95" r="8" fill="var(--tertiary)" stroke="var(--on-surface)" stroke-width="2"/>
+          <text x="230" y="70" text-anchor="middle" font-family="DM Serif Display, serif" font-size="24" fill="var(--on-surface)">S</text>
+          <text x="95" y="45" font-family="Lexend, sans-serif" font-size="16" font-weight="600" fill="var(--primary)">g</text>
+          <text x="95" y="156" font-family="Lexend, sans-serif" font-size="16" font-weight="600" fill="var(--secondary)">h</text>
+          <text x="230" y="172" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" fill="var(--on-surface-variant)">Schnittpunkt S: genau dort, wo sich g und h überkreuzen</text>
+        `;
+      }
+      svg.innerHTML = markup;
+    }
+
+    function selectLineConcept(concept) {
+      appState.sec1Concept = concept;
+      const keys = ['punkt', 'strecke', 'strahl', 'gerade', 'schnitt'];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`tab-line-${k}`);
+        if (btn) btn.classList.toggle('is-active', k === concept);
+      });
+      const info = LINE_CONCEPTS[concept];
+      const titleEl = document.getElementById('line-callout-title');
+      const bodyEl = document.getElementById('line-callout-body');
+      if (titleEl && info) titleEl.textContent = info.title;
+      if (bodyEl && info) bodyEl.textContent = info.body;
+      renderLineSvg(concept);
+      updateAllProgress();
+      persistState();
+    }
+
+    function checkSec1Statement(idx, choice, btn) {
+      const rule = SEC1_ANSWERS[idx];
+      if (!rule) return;
+      const isOk = choice === rule.correct;
+      appState.sec1Statements[idx] = isOk;
+      if (btn && btn.parentElement) {
+        Array.from(btn.parentElement.querySelectorAll('.mini-btn')).forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+      }
+      const fb = document.getElementById(`sec1-fb-${idx}`);
+      if (fb) {
+        fb.className = isOk ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+        fb.textContent = isOk ? rule.okMsg : rule.errMsg;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // FLIPCARDS (SHARED FOR SECTIONS 1, 3, 5)
+    // =========================================================================
+    function toggleFlip(cardEl, sectionNum) {
+      if (!cardEl) return;
+      cardEl.classList.toggle('is-flipped');
+      const sectionEl = document.getElementById(`sec-${sectionNum}`);
+      if (sectionEl) {
+        const cards = Array.from(sectionEl.querySelectorAll('.flip-card'));
+        const states = cards.map((c) => c.classList.contains('is-flipped'));
+        if (sectionNum === 1) appState.sec1Flips = states;
+        if (sectionNum === 3) appState.sec3Flips = states;
+        if (sectionNum === 5) appState.sec5Flips = states;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 2: NORMALE & PARALLELE
+    // =========================================================================
+    function renderRelationSvg(deg) {
+      const svg = document.getElementById('relation-svg');
+      if (!svg) return;
+      const d = Number(deg);
+      const isParallel = d === 0 || d === 180;
+      const isNormal = d === 90;
+
+      let hLine = ``;
+      let marker = ``;
+      if (isParallel) {
+        hLine = `
+          <line x1="60" y1="68" x2="400" y2="68" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+          <text x="412" y="73" font-family="Lexend, sans-serif" font-size="16" font-weight="700" fill="var(--secondary)">h</text>
+          <line x1="150" y1="68" x2="150" y2="132" stroke="var(--on-surface-variant)" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <line x1="310" y1="68" x2="310" y2="132" stroke="var(--on-surface-variant)" stroke-dasharray="4 4" stroke-width="1.5"/>
+        `;
+      } else {
+        const rad = (d * Math.PI) / 180;
+        const dx = Math.cos(rad) * 145;
+        const dy = Math.sin(rad) * 85;
+        const x1 = (230 - dx).toFixed(1);
+        const y1 = (115 - dy).toFixed(1);
+        const x2 = (230 + dx).toFixed(1);
+        const y2 = (115 + dy).toFixed(1);
+        hLine = `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+          <text x="${(230 + dx * 0.9 + 12).toFixed(1)}" y="${(115 + dy * 0.9).toFixed(1)}" font-family="Lexend, sans-serif" font-size="16" font-weight="700" fill="var(--secondary)">h</text>
+        `;
+        if (isNormal) {
+          marker = `
+            <path d="M 230 85 A 30 30 0 0 1 260 115" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+            <circle cx="243" cy="102" r="3" fill="var(--primary)"/>
+            <text x="272" y="96" font-family="Lexend, sans-serif" font-size="14" font-weight="700" fill="var(--primary)">90°</text>
+          `;
+        } else {
+          marker = `<circle cx="230" cy="115" r="5.5" fill="var(--tertiary)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="242" y="135" font-family="Lexend, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">S</text>`;
+        }
+      }
+
+      const gY = isParallel ? 132 : 115;
+      svg.innerHTML = `
+        <line x1="60" y1="${gY}" x2="400" y2="${gY}" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+        <text x="412" y="${gY + 5}" font-family="Lexend, sans-serif" font-size="16" font-weight="700" fill="var(--primary)">g</text>
+        ${hLine}
+        ${marker}
+      `;
+    }
+
+    function updateRelationLab(deg) {
+      const d = Number(deg);
+      appState.sec2Angle = d;
+      const badge = document.getElementById('rel-angle-badge');
+      const title = document.getElementById('relation-callout-title');
+      const body = document.getElementById('relation-callout-body');
+
+      if (d === 0 || d === 180) {
+        if (badge) badge.textContent = `${d}° — Parallel (∥)`;
+        if (title) title.textContent = `g ∥ h — g ist parallel zu h`;
+        if (body) body.textContent = `Beide Geraden zeigen in genau dieselbe Richtung. Sie haben überall denselben Abstand und schneiden einander nie!`;
+      } else if (d === 90) {
+        if (badge) badge.textContent = `90° — Normal (⊥)`;
+        if (title) title.textContent = `g ⊥ h — g steht normal auf h`;
+        if (body) body.textContent = `Perfekt! Bei genau 90° entsteht ein rechter Winkel — erkennbar am kleinen Punkt im Winkelbogen.`;
+      } else {
+        if (badge) badge.textContent = `${d}° — Schneidend`;
+        if (title) title.textContent = `Die Geraden schneiden einander im Punkt S`;
+        if (body) body.textContent = `Bei ${d}° sind die Geraden weder parallel noch normal, sondern treffen sich einfach in einem Schnittpunkt S.`;
+      }
+      renderRelationSvg(d);
+      updateAllProgress();
+      persistState();
+    }
+
+    function setRelationAngle(deg) {
+      const slider = document.getElementById('rel-angle-slider');
+      if (slider) slider.value = deg;
+      updateRelationLab(deg);
+    }
+
+    function checkSec2Sort(idx, choice, btn) {
+      const rule = SEC2_ANSWERS[idx];
+      if (!rule) return;
+      const isOk = choice === rule.correct;
+      appState.sec2Sort[idx] = isOk;
+      if (btn && btn.parentElement) {
+        Array.from(btn.parentElement.querySelectorAll('.mini-btn')).forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+      }
+      const fb = document.getElementById(`sec2-fb-${idx}`);
+      if (fb) {
+        fb.className = isOk ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+        fb.textContent = isOk ? rule.okMsg : rule.errMsg;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 3: ABSTÄNDE
+    // =========================================================================
+    function renderDistanceSvg(xPos) {
+      const svg = document.getElementById('distance-svg');
+      if (!svg) return;
+      const px = 230;
+      const py = 46;
+      const gy = 158;
+      const x = Number(xPos);
+      const isNormal = Math.abs(x - px) <= 4;
+      const drawX = isNormal ? px : x;
+      const dx = drawX - px;
+      const dy = gy - py; // 112px -> 4.0 cm scale (28px = 1cm)
+      const cm = (Math.sqrt(dx * dx + dy * dy) / 28).toFixed(1).replace('.', ',');
+
+      let rightMarker = ``;
+      if (isNormal) {
+        rightMarker = `
+          <path d="M ${px} ${gy - 22} A 22 22 0 0 1 ${px + 22} ${gy}" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          <circle cx="${px + 9}" cy="${gy - 9}" r="2.5" fill="var(--primary)"/>
+        `;
+      }
+
+      svg.innerHTML = `
+        <line x1="35" y1="${gy}" x2="425" y2="${gy}" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+        <text x="432" y="${gy + 5}" font-family="Lexend, sans-serif" font-size="16" font-weight="700" fill="var(--on-surface)">g</text>
+        <line x1="${px}" y1="${py}" x2="${px}" y2="${gy}" stroke="var(--outline-variant)" stroke-dasharray="5 5" stroke-width="2"/>
+        <line x1="${px}" y1="${py}" x2="${drawX}" y2="${gy}" stroke="${isNormal ? 'var(--primary)' : 'var(--secondary)'}" stroke-width="4" stroke-linecap="round"/>
+        ${rightMarker}
+        <circle cx="${px}" cy="${py}" r="6" fill="var(--primary)"/>
+        <text x="${px + 12}" y="${py + 5}" font-family="DM Serif Display, serif" font-size="22" fill="var(--on-surface)">P</text>
+        <circle cx="${drawX}" cy="${gy}" r="6" fill="${isNormal ? 'var(--primary)' : 'var(--secondary)'}"/>
+        <text x="${drawX}" y="${gy + 24}" text-anchor="middle" font-family="DM Serif Display, serif" font-size="20" fill="var(--on-surface)">X</text>
+        <text x="${(px + drawX) / 2 + 12}" y="${(py + gy) / 2}" font-family="Lexend, sans-serif" font-size="15" font-weight="700" fill="${isNormal ? 'var(--primary)' : 'var(--secondary)'}">${cm} cm</text>
+      `;
+      return { isNormal, cm };
+    }
+
+    function updateDistanceLab(xPos) {
+      const val = Number(xPos);
+      appState.sec3Pos = val;
+      const res = renderDistanceSvg(val) || { isNormal: false, cm: '4,0' };
+      const readout = document.getElementById('dist-readout');
+      const title = document.getElementById('distance-callout-title');
+      const body = document.getElementById('distance-callout-body');
+
+      if (readout) readout.textContent = `Länge: ${res.cm} cm`;
+      if (res.isNormal) {
+        if (title) title.textContent = `Volltreffer! Normalabstand (${res.cm} cm)`;
+        if (body) body.textContent = `Bei genau 90° hast du die kürzeste Verbindung gefunden! Kürzer geht es von P zur Geraden g nicht.`;
+      } else {
+        if (title) title.textContent = `Schräger Weg (${res.cm} cm)`;
+        if (body) body.textContent = `Dieser Weg steht nicht im 90°-Winkel auf g und ist deshalb länger als der Normalabstand (4,0 cm).`;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    function snapToNormalDistance() {
+      const slider = document.getElementById('dist-slider');
+      if (slider) slider.value = 230;
+      updateDistanceLab(230);
+    }
+
+    function setDistancePos(val) {
+      const slider = document.getElementById('dist-slider');
+      if (slider) slider.value = val;
+      updateDistanceLab(val);
+    }
+
+    function checkSec3Mini(choice, btn) {
+      const isOk = choice === 'longer';
+      appState.sec3Mini = isOk;
+      if (btn && btn.parentElement) {
+        Array.from(btn.parentElement.querySelectorAll('.mini-btn')).forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+      }
+      const fb = document.getElementById('sec3-mini-fb');
+      if (fb) {
+        fb.className = isOk ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+        fb.textContent = isOk
+          ? `Richtig! Weil der Normalabstand der aller-kürzeste Weg ist, ist jede schräge Strecke länger als 3 cm.`
+          : `Schau nochmal im Experiment links: Der Normalabstand (90°) ist bereits der kürzeste Weg — schräg ist es immer länger!`;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 4: LÄNGENMASSE UND UMRECHNUNG
+    // =========================================================================
+    const UNIT_TO_MM = {
+      km: 1000000,
+      m: 1000,
+      dm: 100,
+      cm: 10,
+      mm: 1
+    };
+
+    function formatGermanNum(num) {
+      if (Math.abs(num - Math.round(num)) < 1e-9) {
+        return Math.round(num).toLocaleString('de-DE');
+      }
+      return Number(num.toPrecision(6)).toLocaleString('de-DE', { maximumFractionDigits: 6 });
+    }
+
+    function updateConverterDisplay() {
+      const unit = appState.sec4Unit;
+      const val = Number(appState.sec4Value) || 1;
+      const mmTotal = val * UNIT_TO_MM[unit];
+
+      ['km', 'm', 'dm', 'cm', 'mm'].forEach((u) => {
+        const btn = document.getElementById(`unit-btn-${u}`);
+        if (btn) btn.classList.toggle('is-active', u === unit);
+        const step = document.getElementById(`ladder-${u}`);
+        if (step) step.classList.toggle('is-active', u === unit);
+        const out = document.getElementById(`val-${u}`);
+        if (out) out.textContent = formatGermanNum(mmTotal / UNIT_TO_MM[u]);
+      });
+    }
+
+    function selectConverterUnit(unit) {
+      appState.sec4Unit = unit;
+      updateConverterDisplay();
+      persistState();
+    }
+
+    function syncLengthFromSlider(val) {
+      const num = Math.max(1, Number(val) || 1);
+      appState.sec4Value = num;
+      const numInput = document.getElementById('len-number-input');
+      if (numInput) numInput.value = num;
+      updateConverterDisplay();
+      persistState();
+    }
+
+    function syncLengthFromNumber(val) {
+      const num = Math.max(1, Math.min(10000, Number(val) || 1));
+      appState.sec4Value = num;
+      const slider = document.getElementById('len-range-slider');
+      if (slider) slider.value = Math.min(100, num);
+      updateConverterDisplay();
+      persistState();
+    }
+
+    function checkUnitTask(idx, expected) {
+      const inp = document.getElementById(`conv-q-${idx}`);
+      const fb = document.getElementById(`sec4-fb-${idx}`);
+      if (!inp || !fb) return;
+      const given = Number(inp.value);
+      const isOk = inp.value !== '' && given === expected;
+      appState.sec4Tasks[idx] = isOk;
+      if (isOk) {
+        fb.className = 'feedback-inline is-ok';
+        fb.textContent = `Richtig (${expected})!`;
+      } else {
+        fb.className = 'feedback-inline is-partial';
+        fb.textContent = `Fast — zähle die Zehnersprünge nochmal!`;
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // SECTION 5: WINKEL UND WINKELARTEN
+    // =========================================================================
+    function describeAngle(deg) {
+      if (deg < 90) {
+        return {
+          name: `Spitzer Winkel`,
+          range: `0° < α < 90°`,
+          desc: `Kleiner als ein rechter Winkel! Er sieht spitz aus — wie der Schnabel eines Kükens oder ein schmales Stück Pizza.`
+        };
+      }
+      if (deg === 90) {
+        return {
+          name: `Rechter Winkel`,
+          range: `α = 90°`,
+          desc: `Genau ein Viertelkreis! Wie die Ecke eines Schulhefts. Im Winkelbogen sitzt der kleine Punkt als Erkennungszeichen.`
+        };
+      }
+      if (deg < 180) {
+        return {
+          name: `Stumpfer Winkel`,
+          range: `90° < α < 180°`,
+          desc: `Größer als 90°, aber kleiner als eine gerade Linie — wie ein weit geöffneter Fächer oder eine Tür.`
+        };
+      }
+      if (deg === 180) {
+        return {
+          name: `Gestreckter Winkel`,
+          range: `α = 180°`,
+          desc: `Eine halbe Drehung! Beide Schenkel liegen genau gegenüber und bilden zusammen eine gerade Linie.`
+        };
+      }
+      if (deg < 360) {
+        return {
+          name: `Erhabener Winkel`,
+          range: `180° < α < 360°`,
+          desc: `Größer als eine halbe Drehung! Der Winkelbogen geht außen herum — wie eine dreiviertel aufgegessene Torte.`
+        };
+      }
+      return {
+        name: `Voller Winkel`,
+        range: `α = 360°`,
+        desc: `Einmal ganz rundherum! Der bewegliche Schenkel hat einen vollen Kreis gedreht und liegt wieder auf dem ersten Schenkel.`
+      };
+    }
+
+    function renderAngleWheelSvg(deg) {
+      const svg = document.getElementById('angle-wheel-svg');
+      if (!svg) return;
+      const cx = 230;
+      const cy = 115;
+      const rRay = 86;
+      const rArc = 42;
+      const d = Number(deg);
+      const rad = (d * Math.PI) / 180;
+      const x2 = (cx + rRay * Math.cos(-rad)).toFixed(1);
+      const y2 = (cy + rRay * Math.sin(-rad)).toFixed(1);
+
+      let arcMarkup = ``;
+      if (d === 360) {
+        arcMarkup = `<circle cx="${cx}" cy="${cy}" r="${rArc}" fill="color-mix(in srgb, var(--tertiary) 38%, transparent)" stroke="var(--secondary)" stroke-width="3"/>`;
+      } else {
+        const ax = (cx + rArc * Math.cos(-rad)).toFixed(1);
+        const ay = (cy + rArc * Math.sin(-rad)).toFixed(1);
+        const largeArc = d > 180 ? 1 : 0;
+        const sweep = 0; // counter-clockwise upward in SVG coords
+        arcMarkup = `
+          <path d="M ${cx} ${cy} L ${cx + rArc} ${cy} A ${rArc} ${rArc} 0 ${largeArc} ${sweep} ${ax} ${ay} Z" fill="color-mix(in srgb, var(--tertiary) 38%, transparent)"/>
+          <path d="M ${cx + rArc} ${cy} A ${rArc} ${rArc} 0 ${largeArc} ${sweep} ${ax} ${ay}" fill="none" stroke="var(--secondary)" stroke-width="3"/>
+        `;
+      }
+
+      const dot90 = d === 90 ? `<circle cx="${cx + 18}" cy="${cy - 18}" r="3.5" fill="var(--primary)"/>` : ``;
+
+      svg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${rRay}" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+        ${arcMarkup}
+        ${dot90}
+        <line x1="${cx}" y1="${cy}" x2="${cx + rRay}" y2="${cy}" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--on-surface)"/>
+        <text x="${cx - 18}" y="${cy + 20}" font-family="DM Serif Display, serif" font-size="22" fill="var(--on-surface)">S</text>
+        <text x="${cx + rRay + 10}" y="${cy + 5}" font-family="Lexend, sans-serif" font-size="14" font-weight="600" fill="var(--primary)">a</text>
+        <text x="${Number(x2) + (Math.cos(-rad) >= 0 ? 10 : -18)}" y="${Number(y2) + (Math.sin(-rad) >= 0 ? 15 : -8)}" font-family="Lexend, sans-serif" font-size="14" font-weight="600" fill="var(--secondary)">b</text>
+      `;
+    }
+
+    function updateAngleWheel(deg) {
+      const d = Number(deg);
+      appState.sec5Angle = d;
+      const info = describeAngle(d);
+      const badge = document.getElementById('angle-wheel-badge');
+      const title = document.getElementById('angle-info-title');
+      const body = document.getElementById('angle-info-body');
+      if (badge) badge.textContent = `${d}° — ${info.name}`;
+      if (title) title.textContent = `${info.name} (${info.range})`;
+      if (body) body.textContent = info.desc;
+      renderAngleWheelSvg(d);
+      updateAllProgress();
+      persistState();
+    }
+
+    function setAngleWheel(deg) {
+      const slider = document.getElementById('angle-wheel-slider');
+      if (slider) slider.value = deg;
+      updateAngleWheel(deg);
+    }
+
+    // =========================================================================
+    // SECTION 6: GEODREIECK
+    // =========================================================================
+    function renderGeodreieckSvg(mode, step) {
+      const svg = document.getElementById('geodreieck-svg');
+      if (!svg) return;
+
+      // Base translucent Geodreieck triangle centered at (230, 155)
+      const triColor = `color-mix(in srgb, var(--background) 85%, var(--primary-container))`;
+      let contextLines = ``;
+      let highlight = ``;
+
+      if (mode === 'normale') {
+        contextLines = `
+          <line x1="60" y1="155" x2="400" y2="155" stroke="var(--on-surface)" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="410" y="160" font-family="Lexend, sans-serif" font-size="15" font-weight="700" fill="var(--on-surface)">g</text>
+        `;
+        if (step === 0) {
+          highlight = `<line x1="230" y1="55" x2="230" y2="165" stroke="var(--secondary)" stroke-width="4" stroke-dasharray="6 4"/>
+            <text x="240" y="88" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="var(--secondary)">Mittellinie auf g</text>`;
+        } else if (step === 1) {
+          highlight = `<circle cx="230" cy="95" r="5" fill="var(--primary)"/>
+            <text x="242" y="99" font-family="DM Serif Display, serif" font-size="20" fill="var(--on-surface)">P</text>`;
+        } else {
+          highlight = `<line x1="230" y1="45" x2="230" y2="195" stroke="var(--primary)" stroke-width="4"/>
+            <path d="M 230 135 A 20 20 0 0 1 250 155" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+            <circle cx="238" cy="147" r="2.5" fill="var(--primary)"/>`;
+        }
+        // Rotated Geodreieck along vertical line so Mittellinie sits on g
+        svg.innerHTML = `
+          ${contextLines}
+          <polygon points="230,50 115,155 345,155" fill="${triColor}" stroke="var(--primary)" stroke-width="2" opacity="0.88"/>
+          <line x1="230" y1="50" x2="230" y2="155" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="230" cy="155" r="4" fill="var(--secondary)"/>
+          ${highlight}
+        `;
+      } else if (mode === 'parallele') {
+        contextLines = `<line x1="55" y1="130" x2="405" y2="130" stroke="var(--on-surface)" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="415" y="135" font-family="Lexend, sans-serif" font-size="15" font-weight="700" fill="var(--on-surface)">g</text>`;
+        const drawH = step === 2 ? `<line x1="85" y1="165" x2="375" y2="165" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <text x="385" y="170" font-family="Lexend, sans-serif" font-size="15" font-weight="700" fill="var(--primary)">h</text>` : ``;
+        svg.innerHTML = `
+          <polygon points="230,55 100,165 360,165" fill="${triColor}" stroke="var(--primary)" stroke-width="2" opacity="0.88"/>
+          <line x1="141" y1="130" x2="319" y2="130" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <line x1="168" y1="107" x2="292" y2="107" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="230" y1="55" x2="230" y2="165" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          ${contextLines}
+          ${drawH}
+          <text x="230" y="195" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="600" fill="var(--secondary)">Parallele Hilfslinie exakt auf g ausrichten</text>
+        `;
+      } else {
+        // winkel mode
+        svg.innerHTML = `
+          <line x1="170" y1="165" x2="385" y2="165" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="170" y1="165" x2="275" y2="45" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="170,60 65,165 275,165" fill="${triColor}" stroke="var(--primary)" stroke-width="2" opacity="0.82"/>
+          <path d="M 105 165 A 65 65 0 0 1 235 165" fill="none" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <circle cx="170" cy="165" r="6" fill="var(--secondary)"/>
+          <text x="150" y="185" font-family="DM Serif Display, serif" font-size="20" fill="var(--on-surface)">S (0)</text>
+          <text x="255" y="128" font-family="Lexend, sans-serif" font-size="14" font-weight="700" fill="var(--secondary)">50°</text>
+          <text x="230" y="205" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" fill="var(--on-surface-variant)">Nullpunkt in den Scheitel S — Skala bei 0° startend ablesen</text>
+        `;
+      }
+    }
+
+    function updateGeoGuideUI() {
+      const mode = appState.sec6Mode;
+      const step = appState.sec6Step;
+      ['normale', 'parallele', 'winkel'].forEach((m) => {
+        const t = document.getElementById(`geo-tab-${m}`);
+        if (t) t.classList.toggle('is-active', m === mode);
+      });
+      const steps = GEO_MODES[mode];
+      const info = steps[step];
+      const title = document.getElementById('geo-step-title');
+      const text = document.getElementById('geo-step-text');
+      const chip = document.getElementById('geo-step-chip');
+      const prevBtn = document.getElementById('geo-prev-btn');
+      const nextBtn = document.getElementById('geo-next-btn');
+
+      if (title && info) title.textContent = info.title;
+      if (text && info) text.textContent = info.text;
+      if (chip) chip.textContent = `Schritt ${step + 1} / 3`;
+      if (prevBtn) prevBtn.disabled = step === 0;
+      if (nextBtn) nextBtn.disabled = step === 2;
+      renderGeodreieckSvg(mode, step);
+    }
+
+    function selectGeoMode(mode) {
+      appState.sec6Mode = mode;
+      appState.sec6Step = 0;
+      updateGeoGuideUI();
+      updateAllProgress();
+      persistState();
+    }
+
+    function stepGeoGuide(delta) {
+      const next = Math.max(0, Math.min(2, appState.sec6Step + delta));
+      appState.sec6Step = next;
+      updateGeoGuideUI();
+      updateAllProgress();
+      persistState();
+    }
+
+    function checkGeoScale(idx, chosenDeg, btn) {
+      const expected = idx === 0 ? 40 : 115;
+      const isOk = chosenDeg === expected;
+      appState.sec6Scales[idx] = isOk;
+      if (btn && btn.parentElement) {
+        Array.from(btn.parentElement.querySelectorAll('.mini-btn')).forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+      }
+      const fb = document.getElementById(`sec6-scale-fb-${idx}`);
+      if (fb) {
+        fb.className = isOk ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+        if (idx === 0) {
+          fb.textContent = isOk
+            ? `Richtig! Ein spitzer Winkel ist kleiner als 90°, also muss 40° stimmen.`
+            : `Schau nochmal: 140° wäre größer als 90° (stumpf). Für einen spitzen Winkel stimmt 40°!`;
+        } else {
+          fb.textContent = isOk
+            ? `Super! Weil der Winkel größer als 90° (stumpf) ist, nimmst du 115°.`
+            : `Nicht ganz: 65° wäre spitz (kleiner als 90°). Da dieser Winkel weit offen ist, stimmt 115°!`;
+        }
+      }
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // OVERALL & CHAPTER PROGRESS BARS
+    // =========================================================================
+    function setMeter(prefix, doneCount, totalCount) {
+      const txt = document.getElementById(`${prefix}-meter-text`);
+      const fill = document.getElementById(`${prefix}-meter-fill`);
+      if (txt) txt.textContent = `${doneCount} / ${totalCount}`;
+      if (fill) fill.style.width = `${Math.round((doneCount / totalCount) * 100)}%`;
+      return doneCount >= totalCount;
+    }
+
+    function updateAllProgress() {
+      // Sec 1: concept changed or flipped cards + all 4 statements answered
+      const s1a = appState.sec1Concept !== 'punkt' ? 1 : 0;
+      const s1b = appState.sec1Flips.some(Boolean) ? 1 : 0;
+      const s1c = appState.sec1Statements.every((v) => v !== null) ? 1 : 0;
+      const d1 = setMeter('sec1', s1a + s1b + s1c, 3);
+
+      // Sec 2: moved slider + all 4 sort items answered
+      const s2a = appState.sec2Angle !== 0 ? 1 : 0;
+      const s2b = appState.sec2Sort.every((v) => v !== null) ? 1 : 0;
+      const d2 = setMeter('sec2', s2a + s2b, 2);
+
+      // Sec 3: hit normal distance or moved + mini quiz answered
+      const s3a = appState.sec3Pos !== 120 || appState.sec3Flips.some(Boolean) ? 1 : 0;
+      const s3b = appState.sec3Mini !== null ? 1 : 0;
+      const d3 = setMeter('sec3', s3a + s3b, 2);
+
+      // Sec 4: used converter + at least 2 tasks checked correctly
+      const s4a = appState.sec4Value !== 12 || appState.sec4Unit !== 'cm' ? 1 : 0;
+      const s4b = appState.sec4Tasks.filter(Boolean).length >= 2 ? 1 : 0;
+      const d4 = setMeter('sec4', s4a + s4b, 2);
+
+      // Sec 5: moved wheel + flipped at least 2 cards
+      const s5a = appState.sec5Angle !== 45 ? 1 : 0;
+      const s5b = appState.sec5Flips.filter(Boolean).length >= 2 ? 1 : 0;
+      const d5 = setMeter('sec5', s5a + s5b, 2);
+
+      // Sec 6: stepped guide + both scale checks answered
+      const s6a = appState.sec6Step > 0 || appState.sec6Mode !== 'normale' ? 1 : 0;
+      const s6b = appState.sec6Scales.every((v) => v !== null) ? 1 : 0;
+      const d6 = setMeter('sec6', s6a + s6b, 2);
+
+      const dQuiz = appState.quizDone;
+
+      const flags = [d1, d2, d3, d4, d5, d6, dQuiz];
+      const navIds = ['nav-sec-1', 'nav-sec-2', 'nav-sec-3', 'nav-sec-4', 'nav-sec-5', 'nav-sec-6', 'nav-quiz'];
+      navIds.forEach((id, i) => {
+        const link = document.getElementById(id);
+        if (link) link.classList.toggle('is-done', flags[i]);
+      });
+
+      const doneTotal = flags.filter(Boolean).length;
+      const pct = Math.round((doneTotal / 7) * 100);
+      const label = document.getElementById('overall-progress-label');
+      const chip = document.getElementById('overall-pct-chip');
+      const fill = document.getElementById('overall-progress-fill');
+      const bar = document.getElementById('overall-progressbar');
+
+      if (label) {
+        label.textContent = doneTotal === 7
+          ? `Alle 7 Etappen gemeistert — du bist ein echter Geometrie-Profi!`
+          : `${doneTotal} von 7 Etappen abgeschlossen — probiere die Übungen aus!`;
+      }
+      if (chip) chip.textContent = `${pct} %`;
+      if (fill) fill.style.width = `${pct}%`;
+      if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Nochmal klicken zum Zurücksetzen`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Fortschritt zurücksetzen`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      applyStateToDom();
+      persistState();
+    }
+
+    // =========================================================================
+    // FINAL 5-QUESTION HORIZONTAL QUIZ
+    // =========================================================================
+    function renderQuiz() {
+      const qCount = QUIZ_QUESTIONS.length;
+      const score = appState.quizAnswers.filter((ans, idx) => ans !== null && QUIZ_QUESTIONS[idx].options[ans].isCorrect).length;
+
+      const scoreEl = document.getElementById('quiz-score-indicator');
+      if (scoreEl) scoreEl.textContent = `Punkte: ${score} / ${qCount}`;
+
+      for (let i = 0; i < qCount; i++) {
+        const pill = document.getElementById(`qpill-${i}`);
+        if (!pill) continue;
+        pill.className = 'quiz-step-pill';
+        const ans = appState.quizAnswers[i];
+        if (!appState.quizDone && i === appState.quizIndex) {
+          pill.classList.add('is-current');
+        } else if (ans !== null) {
+          pill.classList.add(QUIZ_QUESTIONS[i].options[ans].isCorrect ? 'is-correct' : 'is-wrong');
+        }
+      }
+
+      const bodyEl = document.getElementById('quiz-body');
+      const summaryEl = document.getElementById('quiz-summary');
+      const footerEl = document.getElementById('quiz-footer');
+
+      if (appState.quizDone) {
+        if (bodyEl) bodyEl.style.display = 'none';
+        if (footerEl) footerEl.style.display = 'none';
+        if (summaryEl) summaryEl.style.display = 'block';
+        const sumTitle = document.getElementById('quiz-summary-title');
+        const sumBody = document.getElementById('quiz-summary-body');
+        if (sumTitle) sumTitle.textContent = `Auswertung: ${score} von 5 Punkten!`;
+        if (sumBody) {
+          if (score === 5) {
+            sumBody.textContent = `Fantastisch! Du beherrschst alle Grundlagen — von Punkten und Linien über Abstände und Maße bis zum Geodreieck.`;
+          } else if (score >= 3) {
+            sumBody.textContent = `Klasse gemacht! Du kennst dich schon richtig gut aus. Schau dir die kniffligen Stellen gerne oben nochmal an.`;
+          } else {
+            sumBody.textContent = `Ein guter Start! Probiere oben noch ein paar Übungen im Drehlabor und beim Geodreieck aus und starte dann das Quiz nochmal.`;
+          }
+        }
+        return;
+      }
+
+      if (bodyEl) bodyEl.style.display = 'block';
+      if (footerEl) footerEl.style.display = 'flex';
+      if (summaryEl) summaryEl.style.display = 'none';
+
+      const idx = appState.quizIndex;
+      const q = QUIZ_QUESTIONS[idx];
+      const qLabel = document.getElementById('quiz-question-label');
+      const qText = document.getElementById('quiz-question-text');
+      const optsContainer = document.getElementById('quiz-options-container');
+      const fbArea = document.getElementById('quiz-feedback-area');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const hintText = document.getElementById('quiz-hint-text');
+
+      if (qLabel) qLabel.textContent = `Frage ${idx + 1} von ${qCount}`;
+      if (qText) qText.textContent = q.prompt;
+
+      const picked = appState.quizAnswers[idx];
+      if (optsContainer) {
+        optsContainer.innerHTML = '';
+        q.options.forEach((opt, optIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option-card';
+          if (picked !== null) {
+            btn.disabled = true;
+            if (picked === optIdx) {
+              btn.classList.add(opt.isCorrect ? 'is-picked-right' : 'is-picked-partial');
+            }
+          }
+          btn.onclick = function() { selectQuizOption(optIdx); };
+          btn.innerHTML = `<span class="quiz-option-letter">Antwort ${opt.label}</span><span>${opt.text}</span>`;
+          optsContainer.appendChild(btn);
+        });
+      }
+
+      if (fbArea) {
+        if (picked === null) {
+          fbArea.innerHTML = '';
+        } else {
+          const chosenOpt = q.options[picked];
+          fbArea.innerHTML = `
+            <div class="quiz-feedback-box ${chosenOpt.isCorrect ? 'is-right' : 'is-partial'}">
+              <strong>${chosenOpt.isCorrect ? 'Richtig beantwortet!' : 'Teilweise richtig / Knapper Tipp:'}</strong>
+              <span>${chosenOpt.feedback}</span>
+            </div>
+          `;
+        }
+      }
+
+      if (nextBtn) {
+        nextBtn.disabled = picked === null;
+        nextBtn.textContent = idx === qCount - 1 ? `Auswertung anzeigen →` : `Nächste Frage →`;
+      }
+      if (hintText) {
+        hintText.textContent = picked === null
+          ? `Wähle eine der drei Antworten aus.`
+          : `Super, weiter zur nächsten Aufgabe!`;
+      }
+    }
+
+    function selectQuizOption(optIdx) {
+      const idx = appState.quizIndex;
+      if (appState.quizAnswers[idx] !== null) return;
+      appState.quizAnswers[idx] = optIdx;
+      renderQuiz();
+      updateAllProgress();
+      persistState();
+    }
+
+    function nextQuizQuestion() {
+      if (appState.quizIndex < QUIZ_QUESTIONS.length - 1) {
+        appState.quizIndex += 1;
+      } else {
+        appState.quizDone = true;
+      }
+      renderQuiz();
+      updateAllProgress();
+      persistState();
+    }
+
+    function restartQuiz() {
+      appState.quizIndex = 0;
+      appState.quizAnswers = [null, null, null, null, null];
+      appState.quizDone = false;
+      renderQuiz();
+      updateAllProgress();
+      persistState();
+    }
+
+    // =========================================================================
+    // INITIALIZATION & STATE HYDRATION
+    // =========================================================================
+    function applyStateToDom() {
+      selectLineConcept(appState.sec1Concept || 'punkt');
+
+      const sec1El = document.getElementById('sec-1');
+      if (sec1El) {
+        Array.from(sec1El.querySelectorAll('.flip-card')).forEach((c, i) => {
+          c.classList.toggle('is-flipped', Boolean(appState.sec1Flips[i]));
+        });
+      }
+      appState.sec1Statements.forEach((v, i) => {
+        const fb = document.getElementById(`sec1-fb-${i}`);
+        if (fb) {
+          if (v === null) {
+            fb.className = '';
+            fb.textContent = `Noch offen`;
+          } else {
+            fb.className = v ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+            fb.textContent = v ? SEC1_ANSWERS[i].okMsg : SEC1_ANSWERS[i].errMsg;
+          }
+        }
+      });
+
+      const relSlider = document.getElementById('rel-angle-slider');
+      if (relSlider) relSlider.value = appState.sec2Angle;
+      updateRelationLab(appState.sec2Angle);
+
+      appState.sec2Sort.forEach((v, i) => {
+        const fb = document.getElementById(`sec2-fb-${i}`);
+        if (fb) {
+          if (v === null) {
+            fb.className = '';
+            fb.textContent = ``;
+          } else {
+            fb.className = v ? 'feedback-inline is-ok' : 'feedback-inline is-partial';
+            fb.textContent = v ? SEC2_ANSWERS[i].okMsg : SEC2_ANSWERS[i].errMsg;
+          }
+        }
+      });
+
+      const distSlider = document.getElementById('dist-slider');
+      if (distSlider) distSlider.value = appState.sec3Pos;
+      updateDistanceLab(appState.sec3Pos);
+
+      const sec3El = document.getElementById('sec-3');
+      if (sec3El) {
+        Array.from(sec3El.querySelectorAll('.flip-card')).forEach((c, i) => {
+          c.classList.toggle('is-flipped', Boolean(appState.sec3Flips[i]));
+        });
+      }
+
+      const numIn = document.getElementById('len-number-input');
+      const lenSlider = document.getElementById('len-range-slider');
+      if (numIn) numIn.value = appState.sec4Value;
+      if (lenSlider) lenSlider.value = Math.min(100, appState.sec4Value);
+      updateConverterDisplay();
+
+      const angSlider = document.getElementById('angle-wheel-slider');
+      if (angSlider) angSlider.value = appState.sec5Angle;
+      updateAngleWheel(appState.sec5Angle);
+
+      const sec5El = document.getElementById('sec-5');
+      if (sec5El) {
+        Array.from(sec5El.querySelectorAll('.flip-card')).forEach((c, i) => {
+          c.classList.toggle('is-flipped', Boolean(appState.sec5Flips[i]));
+        });
+      }
+
+      updateGeoGuideUI();
+      renderQuiz();
+      updateAllProgress();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+          }
+        } catch (e) {
+          // Use default state
+        }
+      }
+      applyStateToDom();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

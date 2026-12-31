@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Zustandsformen &amp; Phasenübergänge — Interaktive Physik-Lernseite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* User-specified palette & Moderne token mapping */
+      --background: #FAF5EB;              /* Warm Cream Parchment */
+      --surface-container-low: #FBF8F1;   /* Ivory for callout boxes & panels */
+      --surface-container: #E9CD92;       /* Warm Golden Ochre */
+      --surface-container-high: #DEC07D;  /* Deeper Ochre for hover */
+
+      --on-surface: #222222;              /* Charcoal */
+      --on-surface-variant: #4E4C46;      /* Muted Charcoal for micro-labels & captions */
+
+      --outline: #222222;                 /* 1px hairline border charcoal */
+      --outline-variant: #D7CEBD;         /* Subtle parchment divider */
+
+      --primary: #1A6B66;                 /* Deep Pine Teal */
+      --primary-hover: #145450;           /* Darker Pine Teal */
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;       /* Muted Sage-Teal */
+      --on-primary-container: #143D3A;    /* Deep Pine ink on Sage-Teal */
+
+      --secondary: #A63F1E;               /* Warm Terracotta/Burnt Orange accent */
+      --secondary-container: #F5DDD3;     /* Soft terracotta tint */
+      --tertiary: #E9CD92;                /* Warm Golden Ochre */
+      --tertiary-container: #F3E3BD;      /* Light Golden Ochre wash */
+      --error: #9A1F3A;                   /* Raspberry error */
+      --on-error: #FFFFFF;
+
+      /* Data & semantic tokens */
+      --positive: #1A6B66;
+      --positive-bg: #D5E8E3;
+      --warning: #8C5A08;
+      --warning-bg: #F6E4BE;
+      --error-bg: #F6DCE2;
+      --focus: #1A6B66;
+
+      --data-1: #1A6B66;
+      --data-2: #A63F1E;
+      --data-3: #8C5A08;
+      --data-4: #4A6A7A;
+      --data-context: #9E9583;
+      --lake-mid: #A9CEC6;
+      --lake-bot: #7FB5AC;
+
+      /* Typography */
+      --font-headline: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', sans-serif;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.3rem + 3.2vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: 0.75rem;
+
+      /* Shapes (two diagonal rounded, two sharp 90deg corners + pills) */
+      --rounded: 9999px;
+      --rounded-lg: 1.75rem 0 1.75rem 0;
+      --leaf-mirror: 0 1.75rem 0 1.75rem;
+      --rounded-full: 9999px;
+
+      /* Hairline borders (flat vector style, zero drop shadows) */
+      --hairline: 1px solid var(--outline);
+      --hairline-soft: 1px solid var(--outline-variant);
+
+      /* Multiplied orbs for opening title block */
+      --orb-r: 2.4rem;
+      --orb-r-small: 1.75rem;
+      --orb-clearance: 10.5rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.1rem) 4.2rem, color-mix(in srgb, var(--data-2) 85%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.1rem) 3.4rem, color-mix(in srgb, var(--primary) 85%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.5rem) 4.4rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.75rem;
+      --space-3xl: 5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header:not(.title-block) { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .micro-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+    .micro-stamp {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .micro-stamp.is-ochre {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .micro-stamp.is-sage {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .micro-stamp.is-warm {
+      background: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      max-width: 18ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Title block with Moderne multiplied orbs */
+    .title-block {
+      position: relative;
+      background-color: var(--surface-container-low);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title-block > * {
+      padding-inline-end: var(--orb-clearance);
+    }
+    .title-block .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      font-weight: 500;
+    }
+
+    /* Bild rechts im reservierten Streifen, unterhalb der drei Kreise.
+       Es liegt außerhalb des Textflusses, ändert also die Höhe nicht. */
+    .title-image {
+      position: absolute;
+      right: var(--space-xl);
+      bottom: var(--space-xl);
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Progress Bar / Fortschrittsregler */
+    .progress-bar-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .progress-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--primary-container);
+    }
+    .nav-pill.is-done {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .nav-pill-check {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      font-weight: 800;
+      background: var(--surface-container-low);
+    }
+    .nav-pill.is-done .nav-pill-check {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Section framing */
+    .learning-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline-soft);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    /* Quiz-Kopf: Bild rechts, über die Zeilen von h2 und Fließtext hinweg */
+    .quiz-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .quiz-header > .section-header-row {
+      grid-column: 1 / -1;
+    }
+    .quiz-header > h2 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+    .quiz-header > p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+    }
+    .quiz-header > .quiz-title-img {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      justify-self: end;
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+    .section-status-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+    .section-status-badge.is-complete {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Modular containers (diagonal rounded + right-angle corners, 1px hairline, NO shadows) */
+    .leaf-card {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .leaf-card.is-mirror {
+      border-radius: var(--leaf-mirror);
+    }
+    .leaf-card.is-ochre {
+      background: var(--surface-container);
+    }
+    .leaf-card.is-sage {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .leaf-card.is-ivory {
+      background: var(--surface-container-low);
+    }
+
+    /* Callout box (Ivory #FBF8F1) */
+    .callout-ivory {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Pill buttons & tabs */
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--tertiary-container);
+    }
+    .pill-btn.is-active,
+    .pill-btn[aria-selected="true"] {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+    .pill-btn.is-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .pill-btn.is-primary:hover {
+      background: var(--primary-hover);
+    }
+    .pill-btn.is-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .pill-btn.is-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Responsive grids */
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Slider controls */
+    .slider-group {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .slider-label-row label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .temp-readout {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--outline);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--outline);
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Particle Simulator Canvas */
+    .sim-canvas-wrap {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 280px;
+      height: 300px;
+    }
+    canvas.particle-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .sim-state-overlay {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .prop-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .prop-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+    .prop-item strong {
+      font-size: 0.9375rem;
+    }
+
+    /* Reveal boxes & Flip/Reveal cards */
+    .reveal-trigger-box {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .reveal-answer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md);
+      display: none;
+    }
+    .reveal-answer.is-open {
+      display: block;
+    }
+
+    /* Interactive Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      text-align: left;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline-soft);
+      vertical-align: top;
+    }
+    .compare-table thead th {
+      background: var(--surface-container);
+      border-bottom: 2px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .compare-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .cell-reveal-btn {
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      cursor: pointer;
+    }
+    .cell-reveal-btn:hover {
+      background: var(--surface-container);
+    }
+    .cell-reveal-text {
+      display: block;
+    }
+    .cell-is-hidden .cell-reveal-text {
+      display: none;
+    }
+    .cell-is-revealed .cell-reveal-btn {
+      display: none;
+    }
+
+    /* Phase transition interactive diagram */
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .transition-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .trans-pill {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .trans-pill.is-endo:hover,
+    .trans-pill.is-endo.is-active {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .trans-pill.is-exo:hover,
+    .trans-pill.is-exo.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .trans-pill.is-active {
+      outline: 2px solid var(--outline);
+      outline-offset: -2px;
+    }
+
+    /* Everyday flipcards */
+    .flip-card {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+    .flip-card:nth-child(even) {
+      border-radius: var(--leaf-mirror);
+      background: var(--primary-container);
+    }
+    .flip-card-back {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md);
+      display: none;
+      gap: var(--space-xs);
+    }
+    .flip-card.is-flipped .flip-card-back {
+      display: grid;
+    }
+
+    /* Lake anomaly visual */
+    .lake-svg-wrap {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Horizontal Quiz Carousel */
+    .quiz-shell {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline-soft);
+    }
+    .score-pill {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .quiz-viewport {
+      overflow: hidden;
+      width: 100%;
+    }
+    .quiz-track {
+      display: flex;
+      transition: transform var(--dur-long) var(--ease-out);
+      width: 100%;
+    }
+    .quiz-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      display: grid;
+      gap: var(--space-md);
+      padding-inline: 2px;
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-opt-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      background: var(--tertiary-container);
+    }
+    .quiz-opt-btn.is-selected-correct {
+      background: var(--positive-bg);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .quiz-opt-btn.is-selected-wrong {
+      background: var(--error-bg);
+      color: var(--on-surface);
+      border-color: var(--error);
+    }
+    .quiz-opt-btn.is-revealed-correct {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .quiz-letter {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.875rem;
+    }
+    .quiz-feedback {
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      gap: var(--space-xs);
+    }
+    .quiz-feedback.is-visible {
+      display: grid;
+    }
+    .quiz-feedback.is-correct {
+      background: var(--positive-bg);
+      border-left: 5px solid var(--primary);
+    }
+    .quiz-feedback.is-wrong {
+      background: var(--warning-bg);
+      border-left: 5px solid var(--secondary);
+    }
+    .quiz-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline-soft);
+    }
+    .quiz-dots {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .quiz-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      cursor: pointer;
+      padding: 0;
+    }
+    .quiz-dot.is-current {
+      background: var(--on-surface);
+      width: 28px;
+    }
+    .quiz-dot.is-answered-ok {
+      background: var(--primary);
+    }
+    .quiz-dot.is-answered-err {
+      background: var(--secondary);
+    }
+    .quiz-summary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+      gap: var(--space-md);
+    }
+    .quiz-summary.is-visible {
+      display: grid;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline-soft);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Mobile adaptations */
+    @media (max-width: 780px) {
+      .two-col-asymmetric,
+      .two-col-equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .title-block > * {
+        padding-inline-end: 0;
+      }
+      .title-block {
+        background-image: none;
+        padding: var(--space-lg);
+      }
+      /* Ohne Kreise kein reservierter Streifen: Bild in den Fluss,
+         rechtsbündig unter dem Text, statt über ihm zu liegen. */
+      .title-image {
+        position: static;
+        justify-self: end;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .quiz-shell {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- OPENING TITLE BLOCK -->
+    <header class="title-block">
+      <span class="micro-stamp">Physik · Sekundarstufe 1 · Wärmelehre</span>
+      <h1>Zustandsformen &amp; Phasenübergänge</h1>
+      <p class="lede">
+        Warum schmilzt Eis auf der Zunge, wieso trocknet nasse Wäsche selbst bei Minusgraden und weshalb überleben Fische unter einer Eisdecke? Entdecke die Welt der unsichtbaren Teilchen!
+      </p>
+      <img class="title-image"
+           src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795123069/ex4dczmlljg4vaz4q9zj.png"
+           alt="Cartoonfigur, die in einem Eisblock eingefroren ist"
+           width="398" height="398" loading="eager" decoding="async">
+    </header>
+
+    <!-- PROGRESS TRACKER / FORTSCHRITTSANZEIGE -->
+    <section class="progress-bar-panel" aria-label="Lernfortschritt und Themennavigation">
+      <div class="progress-top-row">
+        <div>
+          <span class="micro-label">Dein Lernfortschritt</span>
+          <div style="font-weight: 700; font-size: 1.0625rem;" id="progress-text">0 von 5 Etappen erkundet — klicke und teste dich durch alle Bereiche!</div>
+        </div>
+        <button type="button" class="pill-btn is-secondary" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <nav class="nav-pills" aria-label="Sprungmarken zu den Lernbereichen">
+        <a href="#bereich-1" class="nav-pill" id="nav-pill-1"><span class="nav-pill-check" id="nav-check-1">1</span> Aggregatzustände</a>
+        <a href="#bereich-2" class="nav-pill" id="nav-pill-2"><span class="nav-pill-check" id="nav-check-2">2</span> Phasenübergänge</a>
+        <a href="#bereich-3" class="nav-pill" id="nav-pill-3"><span class="nav-pill-check" id="nav-check-3">3</span> Alltagsbeispiele</a>
+        <a href="#bereich-4" class="nav-pill" id="nav-pill-4"><span class="nav-pill-check" id="nav-check-4">4</span> Anomalie des Wassers</a>
+        <a href="#bereich-5" class="nav-pill" id="nav-pill-5"><span class="nav-pill-check" id="nav-check-5">5</span> Wissens-Quiz</a>
+      </nav>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BEREICH 1: DIE DREI AGGREGATZUSTÄNDE & DAS TEILCHENMODELL            -->
+    <!-- =================================================================== -->
+    <section class="learning-section" id="bereich-1">
+      <div class="section-header">
+        <div class="section-header-row">
+          <span class="micro-label">Themenbereich 1 · Das Teilchenmodell</span>
+          <span class="section-status-badge" id="badge-sec-1">Noch offen</span>
+        </div>
+        <h2>Alle Stoffe bestehen aus winzigen Teilchen in Bewegung</h2>
+        <p>
+          Ob Eiswürfel, Trinkwasser oder unsichtbarer Wasserdampf: Alles um dich herum besteht aus unvorstellbar kleinen Atomen oder Molekülen. Wie sich ein Stoff verhält — ob er <strong>fest</strong>, <strong>flüssig</strong> oder <strong>gasförmig</strong> ist — hängt von vier Dingen ab: <strong>Anordnung, Bewegung, Abständen</strong> und den <strong>Anziehungskräften</strong> zwischen den Teilchen.
+        </p>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 1.1: Teilchen-Simulator + Temperatur-Slider + Kapsel-Tabs -->
+      <div class="two-col-asymmetric">
+        <div class="leaf-card is-ivory">
+          <div class="pill-tabs" role="tablist" aria-label="Aggregatzustand direkt wählen">
+            <button type="button" class="pill-btn is-active" role="tab" aria-selected="true" id="tab-state-solid" onclick="selectStateTab('solid')">Fest (Eis)</button>
+            <button type="button" class="pill-btn" role="tab" aria-selected="false" id="tab-state-liquid" onclick="selectStateTab('liquid')">Flüssig (Wasser)</button>
+            <button type="button" class="pill-btn" role="tab" aria-selected="false" id="tab-state-gas" onclick="selectStateTab('gas')">Gasförmig (Dampf)</button>
+            <button type="button" class="pill-btn" role="tab" aria-selected="false" id="tab-state-plasma" onclick="selectStateTab('plasma')">Bonus: Plasma</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="sim-temp-slider">Temperatur-Regler (Wasserteilchen beobachten):</label>
+              <span class="temp-readout" id="sim-temp-display">-15 °C</span>
+            </div>
+            <input type="range" id="sim-temp-slider" min="-30" max="140" value="-15" step="1" oninput="onTempSliderChange(this.value)">
+            <div class="slider-ticks">
+              <span>-30 °C (Eis)</span>
+              <span>0 °C (Schmelzpunkt)</span>
+              <span>100 °C (Siedepunkt)</span>
+              <span>140 °C (Dampf)</span>
+            </div>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas id="particle-canvas" class="particle-canvas" aria-label="Animation der Teilchenbewegung im gewählten Aggregatzustand"></canvas>
+            <div class="sim-state-overlay" id="sim-overlay-label">Festkörper · Eisgitter</div>
+          </div>
+
+          <!-- Klick-und-Reveal-Callout: Zwischenraum -->
+          <div class="reveal-trigger-box">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <strong>Denkfrage: Was ist eigentlich ZWISCHEN den Teilchen?</strong>
+              <button type="button" class="pill-btn is-primary" id="btn-reveal-space" onclick="toggleRevealBox('reveal-space-ans', this, 1)">Antwort aufdecken</button>
+            </div>
+            <div class="reveal-answer" id="reveal-space-ans">
+              <strong>Nichts! Wirklich gar nichts (Vakuum).</strong> Viele stellen sich vor, dass zwischen Wasserteilchen Luft oder ein Kleber ist. Doch zwischen den Molekülen ist leerer Raum. Trotzdem fallen feste Stoffe nicht auseinander, weil <em>elektromagnetische Anziehungskräfte</em> über den leeren Raum hinweg wirken — genau wie zwei Magnete sich anziehen, ohne sich zu berühren.
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamische Detailkarte neben dem Simulator (Spatial Contiguity) -->
+        <div class="leaf-card is-sage is-mirror" id="state-detail-card">
+          <span class="micro-stamp" id="state-detail-badge">Festkörper (Solid)</span>
+          <h3 id="state-detail-title">Wie ein festes Klettergerüst</h3>
+          <p id="state-detail-desc">
+            Bei Temperaturen unter 0 °C haben die Wasserteilchen wenig Bewegungsenergie. Starke Anziehungskräfte halten sie an festen Plätzen in einem geordneten Kristallgitter fest. Sie können ihren Platz nicht verlassen, sondern zittern nur leicht auf der Stelle.
+          </p>
+          <div class="prop-list">
+            <div class="prop-item">
+              <span class="micro-label">Anordnung &amp; Abstand</span>
+              <strong id="state-prop-order">Regelmäßiges Gitter, sehr geringe Abstände</strong>
+            </div>
+            <div class="prop-item">
+              <span class="micro-label">Bewegung der Teilchen</span>
+              <strong id="state-prop-motion">Zittern und Schwingen am festen Platz</strong>
+            </div>
+            <div class="prop-item">
+              <span class="micro-label">Anziehungskräfte</span>
+              <strong id="state-prop-forces">Sehr stark — halten das Gitter stabil</strong>
+            </div>
+            <div class="prop-item">
+              <span class="micro-label">Form &amp; Volumen</span>
+              <strong id="state-prop-shape">Feste Form und festes Volumen</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 1.2: Gedankenexperiment Klick-und-Reveal-Schritte -->
+      <div class="callout-ivory">
+        <span class="micro-label">Gedankenexperiment für deine Klasse</span>
+        <h3>Stell dir vor, alle Schülerinnen und Schüler halten sich an den Händen…</h3>
+        <p>Klicke auf die drei Stufen, um zu erleben, was Temperatur im Teilchenmodell bedeutet:</p>
+        <div class="pill-tabs" style="margin-top: var(--space-xs);">
+          <button type="button" class="pill-btn is-active" id="exp-step-btn-1" onclick="selectExperimentStep(1)">1. Stillstehen (Fest)</button>
+          <button type="button" class="pill-btn" id="exp-step-btn-2" onclick="selectExperimentStep(2)">2. Wippen &amp; Tanzen (Flüssig)</button>
+          <button type="button" class="pill-btn" id="exp-step-btn-3" onclick="selectExperimentStep(3)">3. Wildes Rennen (Gas)</button>
+        </div>
+        <p id="exp-step-text" style="margin-top: var(--space-xs); font-weight: 500;">
+          <strong>Stufe 1 (Fest):</strong> Alle halten sich fest an den Händen und wippen nur leicht auf der Stelle. Niemand verlässt seinen Platz — die Gruppe behält ihre feste Form!
+        </p>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 1.3: Interaktive Vergleichstabelle mit Selbsttest-Modus -->
+      <div class="leaf-card is-ivory">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <span class="micro-label">Interaktive Vergleichstabelle</span>
+            <h3>Die drei Aggregatzustände im direkten Vergleich</h3>
+          </div>
+          <div class="pill-tabs">
+            <button type="button" class="pill-btn is-active" id="btn-table-show" onclick="setTableMode('show')">Alles anzeigen</button>
+            <button type="button" class="pill-btn" id="btn-table-quiz" onclick="setTableMode('quiz')">Selbsttest: Felder verdecken</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table" id="states-compare-table">
+            <thead>
+              <tr>
+                <th>Merkmal</th>
+                <th>Fest (z.B. Eis)</th>
+                <th>Flüssig (z.B. Wasser)</th>
+                <th>Gasförmig (z.B. Wasserdampf)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Anordnung</strong></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Dicht gepackt in festem, regelmäßigem Gitter</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Ungeordnet, noch nahe beieinander in kleinen Gruppen</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Völlig ungeordnet, weit verstreut im Raum</span></td>
+              </tr>
+              <tr>
+                <td><strong>Bewegung</strong></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Nur Zittern / Schwingen um den festen Platz</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Gleiten und rollen frei aneinander vorbei</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Sausen extrem schnell und frei in alle Richtungen</span></td>
+              </tr>
+              <tr>
+                <td><strong>Abstände</strong></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Sehr klein</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Klein (kaum größer als im Festkörper)</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Sehr groß (viel leerer Raum dazwischen)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Anziehungskräfte</strong></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Sehr stark</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Mittelstark (halten Teilchen noch zusammen)</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Verschwindend gering / fast null</span></td>
+              </tr>
+              <tr>
+                <td><strong>Form &amp; Volumen</strong></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Feste Form &amp; festes Volumen</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Keine feste Form (passt sich Gefäß an), aber festes Volumen</span></td>
+                <td><button type="button" class="cell-reveal-btn" onclick="revealTableCell(this)">Aufdecken</button><span class="cell-reveal-text">Weder feste Form noch festes Volumen (füllt jeden Raum)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BEREICH 2: ALLE SECHS PHASENÜBERGÄNGE & ENERGIEBILANZ               -->
+    <!-- =================================================================== -->
+    <section class="learning-section" id="bereich-2">
+      <div class="section-header">
+        <div class="section-header-row">
+          <span class="micro-label">Themenbereich 2 · Fachbegriffe &amp; Wärmeenergie</span>
+          <span class="section-status-badge" id="badge-sec-2">Noch offen</span>
+        </div>
+        <h2>Wie Stoffe ihren Zustand wechseln — die 6 Phasenübergänge</h2>
+        <p>
+          Führt man einem Stoff Wärmeenergie zu oder entzieht sie ihm, kann er seinen Aggregatzustand ändern. Jeder dieser Übergänge hat einen genauen physikalischen Fachbegriff — auch der direkte Sprung zwischen fest und gasförmig!
+        </p>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 2.1: Interaktives Phasenübergangs-Dreieck -->
+      <div class="two-col-asymmetric">
+        <div class="leaf-card is-ivory">
+          <span class="micro-label">Klickbares Phasen-Diagramm</span>
+          <p style="font-size: 0.9375rem;">Wähle einen der 6 Übergänge über die Kapsel-Buttons aus. Warm = <strong>Energie wird zugeführt</strong> · Kalt = <strong>Energie wird frei</strong>.</p>
+
+          <svg viewBox="0 0 520 310" class="diagram-svg" aria-label="Dreiecksschema der sechs Phasenübergänge zwischen fest, flüssig und gasförmig">
+            <!-- Connecting directional lines -->
+            <!-- Top: Fest (85,95) <-> Flüssig (435,95) -->
+            <line x1="150" y1="80" x2="365" y2="80" stroke="var(--data-2)" stroke-width="4" id="svg-line-schmelzen"></line>
+            <polygon points="365,72 382,80 365,88" fill="var(--data-2)"></polygon>
+            <text x="260" y="68" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="13" font-weight="700" fill="var(--data-2)">Schmelzen (+ Energie)</text>
+
+            <line x1="370" y1="110" x2="155" y2="110" stroke="var(--data-1)" stroke-width="4" id="svg-line-erstarren"></line>
+            <polygon points="155,102 138,110 155,118" fill="var(--data-1)"></polygon>
+            <text x="260" y="130" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="13" font-weight="700" fill="var(--data-1)">Erstarren (- Energie)</text>
+
+            <!-- Right: Flüssig (435,95) <-> Gasförmig (260,260) -->
+            <line x1="405" y1="138" x2="295" y2="232" stroke="var(--data-2)" stroke-width="4" id="svg-line-verdampfen"></line>
+            <polygon points="291,224 282,241 301,237" fill="var(--data-2)"></polygon>
+            <text x="415" y="198" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--data-2)">Verdampfen / Verdunsten</text>
+
+            <line x1="312" y1="248" x2="422" y2="154" stroke="var(--data-1)" stroke-width="4" id="svg-line-kondensieren"></line>
+            <polygon points="415,150 433,145 426,162" fill="var(--data-1)"></polygon>
+            <text x="425" y="216" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--data-1)">Kondensieren</text>
+
+            <!-- Left: Fest (85,95) <-> Gasförmig (260,260) -->
+            <line x1="115" y1="138" x2="225" y2="232" stroke="var(--data-2)" stroke-width="4" id="svg-line-sublimieren"></line>
+            <polygon points="229,224 238,241 219,237" fill="var(--data-2)"></polygon>
+            <text x="102" y="200" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--data-2)">Sublimieren</text>
+
+            <line x1="208" y1="248" x2="98" y2="154" stroke="var(--data-1)" stroke-width="4" id="svg-line-resublimieren"></line>
+            <polygon points="105,150 87,145 94,162" fill="var(--data-1)"></polygon>
+            <text x="95" y="218" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--data-1)">Resublimieren</text>
+
+            <!-- State nodes (flat vector diagonal-cornered rects) -->
+            <rect x="25" y="55" width="115" height="72" rx="14" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"></rect>
+            <text x="82" y="88" text-anchor="middle" font-family="Poppins" font-size="16" font-weight="700" fill="var(--on-surface)">FEST</text>
+            <text x="82" y="108" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">z.B. Eis</text>
+
+            <rect x="380" y="55" width="115" height="72" rx="14" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"></rect>
+            <text x="437" y="88" text-anchor="middle" font-family="Poppins" font-size="16" font-weight="700" fill="var(--on-surface)">FLÜSSIG</text>
+            <text x="437" y="108" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">z.B. Wasser</text>
+
+            <rect x="195" y="232" width="130" height="66" rx="14" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+            <text x="260" y="263" text-anchor="middle" font-family="Poppins" font-size="16" font-weight="700" fill="var(--on-surface)">GASFÖRMIG</text>
+            <text x="260" y="282" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">z.B. Wasserdampf</text>
+          </svg>
+
+          <div class="transition-btn-grid" role="tablist" aria-label="Phasenübergänge auswählen">
+            <button type="button" class="trans-pill is-endo is-active" id="tr-btn-schmelzen" onclick="selectTransition('schmelzen')"><span>Schmelzen</span><span>+ Wärme</span></button>
+            <button type="button" class="trans-pill is-exo" id="tr-btn-erstarren" onclick="selectTransition('erstarren')"><span>Erstarren</span><span>- Wärme</span></button>
+            <button type="button" class="trans-pill is-endo" id="tr-btn-verdampfen" onclick="selectTransition('verdampfen')"><span>Verdampfen / -dunsten</span><span>+ Wärme</span></button>
+            <button type="button" class="trans-pill is-exo" id="tr-btn-kondensieren" onclick="selectTransition('kondensieren')"><span>Kondensieren</span><span>- Wärme</span></button>
+            <button type="button" class="trans-pill is-endo" id="tr-btn-sublimieren" onclick="selectTransition('sublimieren')"><span>Sublimieren</span><span>+ Wärme</span></button>
+            <button type="button" class="trans-pill is-exo" id="tr-btn-resublimieren" onclick="selectTransition('resublimieren')"><span>Resublimieren</span><span>- Wärme</span></button>
+          </div>
+        </div>
+
+        <div class="leaf-card is-ochre is-mirror" id="transition-detail-card">
+          <span class="micro-stamp is-warm" id="tr-badge">Wärmeenergie wird aufgenommen</span>
+          <h3 id="tr-title">Schmelzen (fest → flüssig)</h3>
+          <p id="tr-desc">
+            Erwärmt man einen Festkörper, zittern seine Teilchen immer heftiger. Am Schmelzpunkt (bei Wasser 0 °C) reicht die Bewegungsenergie aus, um die festen Gitterverbindungen aufzubrechen.
+          </p>
+          <div class="prop-list">
+            <div class="prop-item">
+              <span class="micro-label">Energie-Bilanz</span>
+              <strong id="tr-energy">Schmelzwärme von Eis: 334 kJ/kg — so viel Energie wie nötig ist, um 1 Liter Wasser von 0 °C auf 80 °C zu erhitzen!</strong>
+            </div>
+            <div class="prop-item">
+              <span class="micro-label">Alltagsbeispiel</span>
+              <strong id="tr-example">Ein Eiswürfel in deiner Limonade schmilzt langsam und kühlt dabei das Getränk, weil er ihm Schmelzwärme entzieht.</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 2.2: Heizkurve & Energie-Slider (Warum bleibt die Temperatur konstant?) -->
+      <div class="leaf-card is-ivory">
+        <span class="micro-label">Interaktives Temperatur-Plateau-Labor</span>
+        <h3>Warum steigt die Temperatur beim Schmelzen und Kochen nicht?</h3>
+        <p>
+          Ziehe den Energie-Regler von links nach rechts und beobachte, wie sich <strong>1 kg Eis (-20 °C)</strong> erwärmt. Auf den waagerechten Stufen (Plateaus) bleibt das Thermometer stehen — obwohl du weiter heizt!
+        </p>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <label for="heat-energy-slider">Zugeführte Wärmeenergie (für 1 kg Wasser):</label>
+            <span class="temp-readout" id="heat-readout">0 kJ · -20 °C</span>
+          </div>
+          <input type="range" id="heat-energy-slider" min="0" max="3100" value="0" step="20" oninput="onHeatSliderChange(this.value)">
+          <div class="slider-ticks">
+            <span>0 kJ (Eis -20 °C)</span>
+            <span>376 kJ (Schmelzen)</span>
+            <span>795 kJ (Wasser 100 °C)</span>
+            <span>3055 kJ (Dampf)</span>
+          </div>
+        </div>
+
+        <div class="two-col-asymmetric">
+          <div>
+            <svg viewBox="0 0 540 240" class="diagram-svg" aria-label="Heizkurve von 1 kg Wasser mit Schmelzplateau bei 0 Grad und Siedeplateau bei 100 Grad">
+              <!-- Gridlines -->
+              <line x1="55" y1="190" x2="515" y2="190" stroke="var(--outline-variant)" stroke-width="1"></line>
+              <line x1="55" y1="155" x2="515" y2="155" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="55" y1="55" x2="515" y2="55" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"></line>
+              <!-- Axes -->
+              <line x1="55" y1="20" x2="55" y2="205" stroke="var(--outline)" stroke-width="1.5"></line>
+              <line x1="55" y1="205" x2="520" y2="205" stroke="var(--outline)" stroke-width="1.5"></line>
+              <!-- Y Labels -->
+              <text x="48" y="194" text-anchor="end" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">-20 °C</text>
+              <text x="48" y="159" text-anchor="end" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--primary)">0 °C</text>
+              <text x="48" y="59" text-anchor="end" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--secondary)">100 °C</text>
+              <text x="48" y="28" text-anchor="end" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">120 °C</text>
+              <text x="290" y="228" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--on-surface-variant)">Zugeführte Wärmeenergie (kJ) →</text>
+
+              <!-- Heating curve polyline:
+                   0 kJ (-20C) -> (55,190)
+                   42 kJ (0C) -> (65,155)
+                   376 kJ (0C end melt) -> (135,155)
+                   795 kJ (100C) -> (210,55)
+                   3055 kJ (100C end boil) -> (485,55)
+                   3100 kJ (120C) -> (510,32)
+              -->
+              <polyline points="55,190 65,155 135,155 210,55 485,55 510,32" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></polyline>
+
+              <!-- Direct plateau annotations -->
+              <rect x="67" y="128" width="96" height="20" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1"></rect>
+              <text x="115" y="142" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10" font-weight="700" fill="var(--on-surface)">Schmelz-Plateau</text>
+
+              <rect x="290" y="28" width="115" height="20" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1"></rect>
+              <text x="347" y="42" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10" font-weight="700" fill="var(--on-surface)">Siede-Plateau (100 °C)</text>
+
+              <!-- Active Marker -->
+              <circle id="heat-marker-dot" cx="55" cy="190" r="8" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2"></circle>
+            </svg>
+          </div>
+          <div class="callout-ivory" style="align-self: center;">
+            <span class="micro-label" id="heat-phase-label">Phase 1: Festes Eis erwärmt sich</span>
+            <h4 id="heat-phase-title">Die Moleküle zittern stärker</h4>
+            <p id="heat-phase-desc">
+              Solange das Eis unter 0 °C liegt, sorgt jede Wärmezufuhr dafür, dass die Eis-Teilchen heftiger auf der Stelle schwingen — die Temperatur steigt bis 0 °C.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 2.3: Kapsel-Tabs Verdampfen vs Verdunsten & Luftdruck -->
+      <div class="leaf-card is-sage is-mirror">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <span class="micro-label">Genau hingeschaut</span>
+            <h3>Verdampfen vs. Verdunsten &amp; der Einfluss des Luftdrucks</h3>
+          </div>
+          <div class="pill-tabs">
+            <button type="button" class="pill-btn is-active" id="tab-boil-vs-evap" onclick="selectBoilingTab('compare')">Verdampfen vs. Verdunsten</button>
+            <button type="button" class="pill-btn" id="tab-pressure" onclick="selectBoilingTab('pressure')">Druckkochtopf vs. Mount Everest</button>
+          </div>
+        </div>
+        <div id="boiling-panel-compare" class="two-col-equal">
+          <div class="prop-item">
+            <span class="micro-stamp is-ochre" style="margin-bottom: var(--space-xs);">Verdampfen</span>
+            <strong>Nur bei Siedetemperatur (z.B. 100 °C bei Wasser)</strong>
+            <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+              Die ganze Flüssigkeit ist so heiß, dass sich überall im Topf Dampfblasen bilden und aufsteigen. Bei Normaldruck wird kochendes Wasser nie heißer als 100 °C!
+            </p>
+          </div>
+          <div class="prop-item">
+            <span class="micro-stamp" style="margin-bottom: var(--space-xs);">Verdunsten</span>
+            <strong>Schon weit unter der Siedetemperatur (z.B. 20 °C)</strong>
+            <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+              Einzelne besonders schnelle Teilchen direkt an der Oberfläche haben genug Schwung, um den Luftdruck zu überwinden und davonzufliegen. Dabei kühlt das Zurückbleibende ab (Verdunstungskälte!).
+            </p>
+          </div>
+        </div>
+        <div id="boiling-panel-pressure" class="two-col-equal" style="display: none;">
+          <div class="prop-item">
+            <span class="micro-stamp is-ochre" style="margin-bottom: var(--space-xs);">Druckkochtopf (1,8 bar)</span>
+            <strong>Wasser siedet erst bei ca. 120 °C</strong>
+            <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+              Durch den hohen Druck im geschlossenen Topf müssen die Wasserteilchen viel mehr Energie sammeln, um in die Gasphase zu entkommen. Das Essen wird heißer und gart viel schneller!
+            </p>
+          </div>
+          <div class="prop-item">
+            <span class="micro-stamp" style="margin-bottom: var(--space-xs);">Mount Everest (ca. 8848 m)</span>
+            <strong>Wasser siedet schon bei ca. 70 °C</strong>
+            <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+              Auf hohen Bergen ist der Luftdruck viel geringer. Die Teilchen entkommen leichter — aber bei 70 °C kocht das Wasser schon, ohne heiß genug zu sein, um Kartoffeln gar zu kochen!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BEREICH 3: ALLTAGSBEISPIELE AUS DEINER LEBENSWELT                   -->
+    <!-- =================================================================== -->
+    <section class="learning-section" id="bereich-3">
+      <div class="section-header">
+        <div class="section-header-row">
+          <span class="micro-label">Themenbereich 3 · Alltag &amp; Lebenswelt</span>
+          <span class="section-status-badge" id="badge-sec-3">Noch offen</span>
+        </div>
+        <h2>Physik steckt in deinem Alltag — vom Trockeneis bis zur Winterwäsche</h2>
+        <p>
+          Alle Aggregatzustände und Phasenübergänge begegnen dir ständig zu Hause, beim Sport oder im Winter. Teste dein Detektiv-Gespür!
+        </p>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 3.1: Filterbare Klick-und-Reveal-Alltagskarten -->
+      <div style="display: grid; gap: var(--space-md);">
+        <div class="pill-tabs" role="tablist" aria-label="Alltagsbeispiele filtern">
+          <button type="button" class="pill-btn is-active" id="filter-all" onclick="filterEverydayCards('all')">Alle 8 Beispiele</button>
+          <button type="button" class="pill-btn" id="filter-heat" onclick="filterEverydayCards('heat')">Wärme wird aufgenommen</button>
+          <button type="button" class="pill-btn" id="filter-cool" onclick="filterEverydayCards('cool')">Wärme wird frei</button>
+          <button type="button" class="pill-btn" id="filter-special" onclick="filterEverydayCards('special')">Direktsprung (Sublimieren / Re-)</button>
+        </div>
+
+        <div class="card-grid" id="everyday-cards-grid">
+          <!-- Card 1 -->
+          <article class="flip-card" data-cat="heat">
+            <div>
+              <span class="micro-stamp is-ochre">Alltagsfall 1</span>
+              <h3 style="margin-top: var(--space-sm);">Eiswürfel im Sommerdrink</h3>
+              <p style="margin-top: var(--space-xs);">Warum wird dein Eistee kalt, während die Eiswürfel immer kleiner werden?</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-1">
+              <strong>Phasenübergang: Schmelzen (fest → flüssig)</strong>
+              <p style="font-size: 0.9375rem;">Um das feste Eisgitter aufzubrechen, brauchen die Teilchen Schmelzwärme (334 kJ/kg). Diese Energie holen sie sich direkt aus dem wärmeren Getränk — dadurch kühlt dein Drink spürbar ab.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-1')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="flip-card" data-cat="heat">
+            <div>
+              <span class="micro-stamp">Alltagsfall 2</span>
+              <h3 style="margin-top: var(--space-sm);">Sprudelndes Nudelwasser</h3>
+              <p style="margin-top: var(--space-xs);">Im Topf steigen große Blasen auf und über dem Topf entsteht eine Nebelwolke. Was passiert da genau?</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-2">
+              <strong>Phasenübergang: Verdampfen (und danach Kondensieren!)</strong>
+              <p style="font-size: 0.9375rem;">Bei 100 °C verdampft das Wasser zu <em>unsichtbarem</em> Wasserdampf. Die sichtbare weiße Wolke darüber besteht bereits wieder aus winzigen flüssigen Wassertröpfchen, weil der Dampf an der kühleren Küchenluft kondensiert!</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-2')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="flip-card" data-cat="special">
+            <div>
+              <span class="micro-stamp is-warm">Alltagsfall 3</span>
+              <h3 style="margin-top: var(--space-sm);">Wäsche trocknen im Winter bei -5 °C</h3>
+              <p style="margin-top: var(--space-xs);">Auf der Leine draußen gefrieren nasse Jeans zuerst bretthart — und werden nach Stunden trotzdem trocken!</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-3">
+              <strong>Phasenübergang: Sublimieren (fest → gasförmig)</strong>
+              <p style="font-size: 0.9375rem;">Auch aus festem Eis können einzelne schnelle Teilchen an der Oberfläche direkt in die Luft entkommen, ohne vorher flüssig zu werden. Besonders bei trockenem Wind verschwindet das Eis direkt als Gas.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-3')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="flip-card" data-cat="special">
+            <div>
+              <span class="micro-stamp">Alltagsfall 4</span>
+              <h3 style="margin-top: var(--space-sm);">Trockeneis-Nebel auf einer Party</h3>
+              <p style="margin-top: var(--space-xs);">Trockeneis (gefrorenes CO₂ bei -78,5 °C) macht keine nasse Pfütze, sondern löst sich einfach in Gas auf.</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-4">
+              <strong>Phasenübergang: Sublimieren (fest → gasförmig)</strong>
+              <p style="font-size: 0.9375rem;">Bei normalem Luftdruck existiert flüssiges Kohlendioxid gar nicht. Festes Trockeneis geht direkt in gasförmiges CO₂ über. Das eiskalte Gas kühlt die Luftfeuchtigkeit ab, sodass der weiße Show-Nebel entsteht.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-4')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="flip-card" data-cat="special">
+            <div>
+              <span class="micro-stamp is-warm">Alltagsfall 5</span>
+              <h3 style="margin-top: var(--space-sm);">Raureif &amp; Eisblumen am Fenster</h3>
+              <p style="margin-top: var(--space-xs);">An klaren Wintermorgen sind Grashalme und Autoscheiben plötzlich von glitzernden Eiskristallen überzogen.</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-5">
+              <strong>Phasenübergang: Resublimieren (gasförmig → fest)</strong>
+              <p style="font-size: 0.9375rem;">Der unsichtbare Wasserdampf in der Luft prallt auf eiskalte Oberflächen (unter 0 °C). Die Teilchen verlieren schlagartig so viel Energie, dass sie direkt zu festen Eiskristallen werden, ohne vorher Tautropfen zu bilden.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-5')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="flip-card" data-cat="cool">
+            <div>
+              <span class="micro-stamp">Alltagsfall 6</span>
+              <h3 style="margin-top: var(--space-sm);">Beschlagener Badezimmerspiegel</h3>
+              <p style="margin-top: var(--space-xs);">Nach einer heißen Dusche siehst du dich im Spiegel nicht mehr — er ist voller winziger Wassertropfen.</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-6">
+              <strong>Phasenübergang: Kondensieren (gasförmig → flüssig)</strong>
+              <p style="font-size: 0.9375rem;">Warmer Wasserdampf aus der Dusche trifft auf das kühle Spiegelglas, gibt Kondensationswärme ab und lagert sich zu flüssigen Tröpfchen zusammen. Genau so entsteht auch Nebel oder Tau.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-6')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 7 -->
+          <article class="flip-card" data-cat="cool">
+            <div>
+              <span class="micro-stamp is-ochre">Alltagsfall 7</span>
+              <h3 style="margin-top: var(--space-sm);">Knick-Handwärmer &amp; Frostschutz</h3>
+              <p style="margin-top: var(--space-xs);">Warum wird ein Gel-Handwärmer heiß, wenn er hart wird? Und warum besprühen Obstbauern Blüten im Frost mit Wasser?</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-7">
+              <strong>Phasenübergang: Erstarren (flüssig → fest)</strong>
+              <p style="font-size: 0.9375rem;">Beim Erstarren geben die Teilchen ihre gespeicherte Kristallisationswärme wieder nach außen ab! Im Handwärmer wärmt sie deine Finger; auf Obstblüten schützt die freiwerdende Wärme beim Gefrieren des Sprühwassers die empfindlichen Knospen vor Frostschäden.</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-7')">Erklärung aufdecken</button>
+          </article>
+
+          <!-- Card 8 -->
+          <article class="flip-card" data-cat="heat">
+            <div>
+              <span class="micro-stamp">Alltagsfall 8</span>
+              <h3 style="margin-top: var(--space-sm);">Schwitzen beim Sport &amp; Tonkühler</h3>
+              <p style="margin-top: var(--space-xs);">Warum kühlt uns Schweiß auf der Haut ab — und wie konnten Menschen schon vor Jahrtausenden Getränke in feuchten Tongefäßen kühlen?</p>
+            </div>
+            <div class="flip-card-back" id="flip-back-8">
+              <strong>Phasenübergang: Verdunsten (flüssig → gasförmig)</strong>
+              <p style="font-size: 0.9375rem;">Beim Verdunsten entzieht das Wasser der Haut (oder den Poren des Tongefäßes) Wärmeenergie. Du kannst das testen, indem du ein feuchtes Geschirrtuch herumschleuderst oder auf deinen feuchten Handrücken pustest: Es wird sofort kühl!</p>
+            </div>
+            <button type="button" class="pill-btn is-primary" onclick="toggleEverydayCard(this, 'flip-back-8')">Erklärung aufdecken</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 3.2: Mini-Labor Wäschetrockner (Wind & Sättigung) -->
+      <div class="leaf-card is-ivory">
+        <span class="micro-label">Mini-Experiment · Warum trocknet Wäsche bei Wind schneller?</span>
+        <h3>Stell das Wetter für dein nasses T-Shirt ein</h3>
+        <div class="two-col-asymmetric">
+          <div style="display: grid; gap: var(--space-md);">
+            <div>
+              <span class="micro-label" style="margin-bottom: var(--space-xs);">Luftbewegung wählen</span>
+              <div class="pill-tabs">
+                <button type="button" class="pill-btn is-active" id="wind-calm-btn" onclick="setLaundryLab('wind', 'calm')">Windstille</button>
+                <button type="button" class="pill-btn" id="wind-breeze-btn" onclick="setLaundryLab('wind', 'breeze')">Starker Wind</button>
+              </div>
+            </div>
+            <div>
+              <span class="micro-label" style="margin-bottom: var(--space-xs);">Temperatur wählen</span>
+              <div class="pill-tabs">
+                <button type="button" class="pill-btn is-active" id="temp-warm-btn" onclick="setLaundryLab('temp', 'warm')">Sommer (+24 °C)</button>
+                <button type="button" class="pill-btn" id="temp-frost-btn" onclick="setLaundryLab('temp', 'frost')">Frost (-5 °C)</button>
+              </div>
+            </div>
+            <div class="callout-ivory" id="laundry-explanation">
+              <strong>Ergebnis: Langsames Verdunsten</strong>
+              <p style="font-size: 0.9375rem;">Bei Windstille bildet sich direkt um das nasse T-Shirt eine mit Wasserdampf gesättigte Luftschicht. Es herrscht ein Gleichgewicht: Genauso viele Teilchen hüpfen zurück ins Shirt, wie herausfliegen.</p>
+            </div>
+          </div>
+          <div style="background: var(--background); border: var(--hairline); border-radius: var(--rounded-lg); padding: var(--space-md);">
+            <svg viewBox="0 0 340 210" class="diagram-svg" aria-label="Schema der Wasserdampfschicht um ein hängendes T-Shirt bei Windstille oder Wind">
+              <!-- Clothesline -->
+              <line x1="20" y1="30" x2="320" y2="30" stroke="var(--outline)" stroke-width="2"></line>
+              <!-- T-shirt flat vector -->
+              <path d="M120,38 L220,38 L255,70 L235,98 L212,82 L212,180 L128,180 L128,82 L105,98 L85,70 Z" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5" id="laundry-shirt-shape"></path>
+              <text x="170" y="115" text-anchor="middle" font-family="Poppins" font-size="13" font-weight="700" fill="var(--on-surface)" id="laundry-shirt-label">Nasses T-Shirt</text>
+              <text x="170" y="135" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)" id="laundry-process-label">Verdunsten</text>
+              <!-- Saturated halo (visible when calm) -->
+              <ellipse cx="170" cy="115" rx="95" ry="78" fill="none" stroke="var(--data-4)" stroke-width="2.5" stroke-dasharray="6 4" id="laundry-halo"></ellipse>
+              <text x="170" y="202" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--data-4)" id="laundry-air-label">Gesättigte feuchte Luftschicht staut sich</text>
+              <!-- Wind arrows (visible when breeze) -->
+              <g id="laundry-wind-arrows" style="display: none;">
+                <line x1="20" y1="75" x2="88" y2="75" stroke="var(--secondary)" stroke-width="3"></line>
+                <polygon points="88,70 100,75 88,80" fill="var(--secondary)"></polygon>
+                <line x1="245" y1="115" x2="315" y2="115" stroke="var(--secondary)" stroke-width="3"></line>
+                <polygon points="315,110 327,115 315,120" fill="var(--secondary)"></polygon>
+                <line x1="25" y1="150" x2="95" y2="150" stroke="var(--secondary)" stroke-width="3"></line>
+                <polygon points="95,145 107,150 95,155" fill="var(--secondary)"></polygon>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BEREICH 4: DIE ANOMALIE DES WASSERS                                  -->
+    <!-- =================================================================== -->
+    <section class="learning-section" id="bereich-4">
+      <div class="section-header">
+        <div class="section-header-row">
+          <span class="micro-label">Themenbereich 4 · Eine geniale Ausnahme der Natur</span>
+          <span class="section-status-badge" id="badge-sec-4">Noch offen</span>
+        </div>
+        <h2>Die Anomalie des Wassers — warum Seen nicht bis zum Grund zufrieren</h2>
+        <p>
+          Normalerweise ziehen sich fast alle Stoffe beim Abkühlen zusammen und werden im festen Zustand schwerer (dichter) als im flüssigen — festes Kerzenwachs sinkt im flüssigen Wachs nach unten. <strong>Wasser hält sich nicht an diese Regel!</strong> Genau das rettet im Winter Millionen von Fischen und Wasserpflanzen das Leben.
+        </p>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 4.1: Interaktives Wintersee-Modell & Temperatur-Slider -->
+      <div class="two-col-asymmetric">
+        <div class="leaf-card is-ivory">
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="lake-season-slider">Lufttemperatur über dem See einstellen:</label>
+              <span class="temp-readout" id="lake-temp-display">+10 °C (Herbst)</span>
+            </div>
+            <input type="range" id="lake-season-slider" min="-12" max="12" value="10" step="1" oninput="onLakeSliderChange(this.value)">
+            <div class="slider-ticks">
+              <span>-12 °C (Eisdecke)</span>
+              <span>0 °C (Gefrierpunkt)</span>
+              <span>+4 °C (Größte Dichte!)</span>
+              <span>+12 °C (Herbst)</span>
+            </div>
+          </div>
+
+          <div class="lake-svg-wrap">
+            <svg viewBox="0 0 520 270" class="diagram-svg" aria-label="Querschnitt eines Sees mit Temperaturschichtung und schwimmender Eisdecke">
+              <!-- Sky -->
+              <rect x="0" y="0" width="520" height="58" fill="var(--background)"></rect>
+              <text x="18" y="26" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--on-surface-variant)" id="lake-sky-text">Lufttemperatur: +10 °C · Der See kühlt ab</text>
+              <!-- Water layers -->
+              <rect x="0" y="58" width="520" height="58" fill="var(--primary-container)" id="lake-layer-top"></rect>
+              <rect x="0" y="116" width="520" height="58" fill="var(--lake-mid)" id="lake-layer-mid"></rect>
+              <rect x="0" y="174" width="520" height="62" fill="var(--lake-bot)" id="lake-layer-bot"></rect>
+              <!-- Ice layer (visible when <= 0C, drawn on top of top water layer) -->
+              <rect x="0" y="58" width="520" height="24" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" id="lake-ice-layer" style="display: none;"></rect>
+              <text x="260" y="74" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--primary)" id="lake-ice-text" style="display: none;">Eisdecke (0 °C bis -12 °C) — geringere Dichte, schwimmt oben &amp; isoliert!</text>
+              <!-- Lake bed -->
+              <rect x="0" y="236" width="520" height="34" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="260" y="257" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="var(--on-surface)">Seeboden</text>
+
+              <!-- Layer temperature labels -->
+              <text x="20" y="102" font-family="Poppins" font-size="14" font-weight="700" fill="var(--on-surface)" id="lake-label-top">Oberfläche: 10 °C</text>
+              <text x="20" y="150" font-family="Poppins" font-size="14" font-weight="700" fill="var(--on-surface)" id="lake-label-mid">Mitte: 10 °C</text>
+              <text x="20" y="210" font-family="Poppins" font-size="14" font-weight="700" fill="var(--on-surface)" id="lake-label-bot">Tiefes Wasser: 10 °C</text>
+
+              <!-- Simple flat vector fish at lake bottom -->
+              <g transform="translate(365, 196)">
+                <ellipse cx="32" cy="12" rx="22" ry="11" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"></ellipse>
+                <polygon points="52,12 68,3 68,21" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"></polygon>
+                <circle cx="20" cy="10" r="2.5" fill="var(--on-primary)"></circle>
+                <text x="34" y="34" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--on-surface)" id="lake-fish-note">Fische fühlen sich wohl</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="leaf-card is-ochre is-mirror">
+          <span class="micro-stamp is-sage">Die Teilchen-Erklärung</span>
+          <h3 id="lake-explain-title">Was passiert bei 4 °C im Wasser?</h3>
+          <p id="lake-explain-body">
+            Kühlt Wasser im Herbst von 10 °C ab, zieht es sich zunächst wie jeder normale Stoff zusammen und sinkt nach unten — bis genau <strong>4 °C</strong> erreicht sind. Bei 4 °C haben die Wassermoleküle den geringsten Abstand zueinander: Wasser hat hier seine <strong>größte Dichte (1,000 g/cm³)</strong>!
+          </p>
+          <div class="prop-list">
+            <div class="prop-item">
+              <span class="micro-label">Zwischen 4 °C und 0 °C</span>
+              <strong>Kühlt es unter 4 °C weiter ab, dehnt sich Wasser plötzlich wieder aus! Es wird leichter und bleibt oben.</strong>
+            </div>
+            <div class="prop-item">
+              <span class="micro-label">Beim Gefrieren (0 °C Eis)</span>
+              <strong>Die Moleküle bilden ein sperriges Kristallgitter mit großen Hohlräumen. Eis braucht rund 9 % mehr Platz als flüssiges Wasser und schwimmt deshalb oben!</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVES ELEMENT 4.2: Dichte-Kurve + Klick-und-Reveal-Vergleich -->
+      <div class="two-col-equal">
+        <div class="leaf-card is-ivory">
+          <span class="micro-label">Messdaten-Diagramm · Dichte von Wasser</span>
+          <h3>Der Dichte-Gipfel bei genau 4 °C</h3>
+          <p style="font-size: 0.9375rem;">
+            Wähle einen Messpunkt unter der Grafik, um das Volumen und die Dichte von 1 kg Wasser bei dieser Temperatur direkt zu vergleichen:
+          </p>
+          <svg viewBox="0 0 460 190" class="diagram-svg" aria-label="Dichtekurve von Wasser mit Maximum bei 4 Grad Celsius">
+            <!-- Axes -->
+            <line x1="50" y1="155" x2="435" y2="155" stroke="var(--outline)" stroke-width="1.5"></line>
+            <line x1="50" y1="20" x2="50" y2="155" stroke="var(--outline)" stroke-width="1.5"></line>
+            <!-- Ice jump vs liquid curve -->
+            <line x1="65" y1="138" x2="120" y2="138" stroke="var(--data-4)" stroke-width="4" stroke-linecap="round"></line>
+            <line x1="120" y1="138" x2="120" y2="48" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="4 4"></line>
+            <path d="M 120,48 Q 185,28 215,28 Q 290,32 415,64" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"></path>
+            <!-- Highlight 4°C peak -->
+            <line x1="215" y1="28" x2="215" y2="155" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="4 4"></line>
+            <circle cx="215" cy="28" r="6" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"></circle>
+            <text x="215" y="18" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="800" fill="var(--secondary)">Maximum bei 4 °C (1,000 g/cm³)</text>
+            <text x="90" y="128" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--data-4)">Eis (0,917)</text>
+            <!-- X ticks -->
+            <text x="80" y="174" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">-4 °C (Eis)</text>
+            <text x="125" y="174" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">0 °C</text>
+            <text x="215" y="174" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="var(--secondary)">4 °C</text>
+            <text x="405" y="174" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" fill="var(--on-surface-variant)">12 °C</text>
+          </svg>
+          <div class="pill-tabs">
+            <button type="button" class="pill-btn" onclick="selectDensityPoint('ice', this)">Eis (0 °C)</button>
+            <button type="button" class="pill-btn is-active" onclick="selectDensityPoint('four', this)">Wasser (4 °C)</button>
+            <button type="button" class="pill-btn" onclick="selectDensityPoint('twelve', this)">Wasser (12 °C)</button>
+          </div>
+          <p id="density-point-readout" style="font-weight: 600; color: var(--primary);">
+            Bei +4 °C hat 1 kg Wasser das kleinste Volumen (genau 1,000 Liter) und die höchste Dichte (1,000 g/cm³) — es sinkt zum Seeboden.
+          </p>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="reveal-trigger-box">
+            <span class="micro-label">Biologische Bedeutung</span>
+            <strong>Wie überleben Fische unter der Eisdecke?</strong>
+            <button type="button" class="pill-btn is-primary" onclick="toggleRevealBox('ans-bio-anom', this, 4)">Erklärung aufdecken</button>
+            <div class="reveal-answer" id="ans-bio-anom">
+              Die geschlossene Eisdecke an der Oberfläche wirkt wie eine dicke Wärmedämmung. Sie bremst die eisige Winterluft ab. Unten am Seeboden bleibt das dichteste Wasser bei angenehmen <strong>+4 °C</strong> flüssig — genau dort überwintern Fische, Frösche und Wasserpflanzen geschützt bis zum Frühling!
+            </div>
+          </div>
+          <div class="reveal-trigger-box" style="background: var(--primary-container);">
+            <span class="micro-label">Physikalische Folgen im Alltag</span>
+            <strong>Warum platzt eine Glasflasche im Gefrierfach?</strong>
+            <button type="button" class="pill-btn is-primary" onclick="toggleRevealBox('ans-phys-anom', this, 4)">Erklärung aufdecken</button>
+            <div class="reveal-answer" id="ans-phys-anom">
+              Weil gefrierendes Wasser durch das sperrige Kristallgitter rund <strong>9 % mehr Volumen</strong> einnimmt! Die dabei entstehenden Kräfte sind so gewaltig, dass sie Glasflaschen sprengen, ungeschützte Wasserleitungen im Winter zum Platzen bringen und sogar Felsen im Gebirge aufsprengen (Frostsprengung).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BEREICH 5: INTERAKTIVES WISSENS-QUIZ (5 FRAGEN HORIZONTAL)          -->
+    <!-- =================================================================== -->
+    <section class="learning-section" id="bereich-5">
+      <div class="section-header quiz-header">
+        <div class="section-header-row">
+          <span class="micro-label">Themenbereich 5 · Wissens-Check</span>
+          <span class="section-status-badge" id="badge-sec-5">0 / 5 beantwortet</span>
+        </div>
+        <h2>Teste dein Wissen im Physik-Quiz</h2>
+        <p>
+          Fünf knifflige Fragen rund um Teilchen, Phasenübergänge und die Wasser-Anomalie. Zu jeder Antwort bekommst du sofort eine genaue Erklärung!
+        </p>
+        <img class="quiz-title-img"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795124484/jvdls6qlxwr7cpn0an8m.png"
+             alt="Nachdenkliche Person mit einer Denkblase"
+             width="398" height="398" loading="eager" decoding="async">
+      </div>
+
+      <div class="quiz-shell">
+        <div class="quiz-header-bar">
+          <div>
+            <span class="micro-label" id="quiz-progress-label">Frage 1 von 5</span>
+            <div style="font-weight: 700; font-size: 0.9375rem;" id="quiz-topic-label">Thema: Das Teilchenmodell</div>
+          </div>
+          <div class="score-pill" id="quiz-score-pill">Punktestand: 0 / 5 Punkte</div>
+        </div>
+
+        <div class="quiz-viewport">
+          <div class="quiz-track" id="quiz-track">
+            <!-- Quiz slides populated cleanly by JavaScript -->
+          </div>
+        </div>
+
+        <div class="quiz-summary" id="quiz-summary">
+          <div>
+            <span class="micro-stamp">Quiz abgeschlossen!</span>
+            <h3 style="margin-top: var(--space-sm);" id="quiz-summary-title">Stark gemacht!</h3>
+            <p id="quiz-summary-text" style="margin-top: var(--space-xs);"></p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="pill-btn is-primary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
+          </div>
+        </div>
+
+        <div class="quiz-nav-row">
+          <button type="button" class="pill-btn is-secondary" id="quiz-prev-btn" onclick="moveQuizSlide(-1)" disabled>← Vorherige Frage</button>
+          <div class="quiz-dots" id="quiz-dots" aria-label="Fragen-Navigation"></div>
+          <button type="button" class="pill-btn is-primary" id="quiz-next-btn" onclick="moveQuizSlide(1)">Nächste Frage →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Interaktive Lernseite für Physik (Sekundarstufe 1) — Aggregatzuständen, Wärme, Phasenübergängen und Anomalie des Wassers.</span>
+      <span>March Harald 2026</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE (via window.notebookAppApi)
+    // =========================================================================
+    const appState = {
+      exploredSections: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      currentStateTab: 'solid',
+      simTemp: -15,
+      selectedTransition: 'schmelzen',
+      heatEnergy: 0,
+      lakeTemp: 10,
+      quizCurrentIndex: 0,
+      quizAnswers: {} // { questionIndex: { selectedIdx: number, isCorrect: boolean } }
+    };
+
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore sandbox serialization edge cases gracefully
+        }
+      }
+    }
+
+    function markSectionExplored(secNum) {
+      if (!appState.exploredSections[secNum]) {
+        appState.exploredSections[secNum] = true;
+        updateProgressUI();
+        saveAppState();
+      }
+    }
+
+    function updateProgressUI() {
+      let count = 0;
+      for (let i = 1; i <= 5; i++) {
+        const done = Boolean(appState.exploredSections[i]);
+        if (done) count++;
+        const pill = document.getElementById('nav-pill-' + i);
+        const check = document.getElementById('nav-check-' + i);
+        const badge = document.getElementById('badge-sec-' + i);
+        if (pill) pill.classList.toggle('is-done', done);
+        if (check) check.textContent = done ? '✓' : String(i);
+        if (badge && i < 5) {
+          badge.textContent = done ? 'Erkundet' : 'Noch offen';
+          badge.classList.toggle('is-complete', done);
+        }
+      }
+      const pct = Math.round((count / 5) * 100);
+      const fill = document.getElementById('progress-fill');
+      const roleEl = document.getElementById('progress-bar-role');
+      const textEl = document.getElementById('progress-text');
+      if (fill) fill.style.width = pct + '%';
+      if (roleEl) roleEl.setAttribute('aria-valuenow', String(pct));
+      if (textEl) {
+        if (count === 5) {
+          textEl.textContent = `5 von 5 Etappen gemeistert (${pct}%) — starkes Physik-Wissen!`;
+        } else {
+          textEl.textContent = `${count} von 5 Etappen erkundet (${pct}%) — probiere Regler, Karten & Quiz aus!`;
+        }
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Nochmals klicken zum Zurücksetzen';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Fortschritt zurücksetzen';
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Fortschritt zurücksetzen';
+      appState.exploredSections = { 1: false, 2: false, 3: false, 4: false, 5: false };
+      appState.quizAnswers = {};
+      appState.quizCurrentIndex = 0;
+      updateProgressUI();
+      renderQuizSlides();
+      updateQuizScoreAndNav();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // BEREICH 1: PARTICLE SIMULATOR, STATE TABS & COMPARISON TABLE
+    // =========================================================================
+    const stateData = {
+      solid: {
+        badge: `Festkörper (Solid)`,
+        title: `Wie ein festes Klettergerüst`,
+        desc: `Bei Temperaturen unter 0 °C haben die Wasserteilchen wenig Bewegungsenergie. Starke Anziehungskräfte halten sie an festen Plätzen in einem geordneten Kristallgitter fest. Sie können ihren Platz nicht verlassen, sondern zittern nur leicht auf der Stelle.`,
+        order: `Regelmäßiges Gitter, sehr geringe Abstände`,
+        motion: `Zittern und Schwingen am festen Platz`,
+        forces: `Sehr stark — halten das Gitter stabil`,
+        shape: `Feste Form und festes Volumen`,
+        overlay: `Festkörper · Eisgitter`
+      },
+      liquid: {
+        badge: `Flüssigkeit (Liquid)`,
+        title: `In Bewegung, aber noch zusammen`,
+        desc: `Zwischen 0 °C und 100 °C bewegen sich die Teilchen so kräftig, dass sie ihre festen Gitterplätze verlassen können. Sie gleiten und rollen ungeordnet aneinander vorbei, bleiben aber durch mittelstarke Kräfte dicht beisammen — es gibt keine feste Oberfläche-Linie, nur bewegliche Teilchen.`,
+        order: `Ungeordnet, noch recht kleine Abstände`,
+        motion: `Beweglich, gleiten und rollen aneinander vorbei`,
+        forces: `Mittelstark — halten die Teilchen noch zusammen`,
+        shape: `Festes Volumen, passt sich jeder Gefäßform an`,
+        overlay: `Flüssigkeit · Bewegliche Teilchen`
+      },
+      gas: {
+        badge: `Gas (Gasförmig)`,
+        title: `Völlig frei im ganzen Raum`,
+        desc: `Über 100 °C ist die Bewegungsenergie so riesig, dass die Anziehungskräfte fast keine Chance mehr haben. Die Teilchen sausen mit hoher Geschwindigkeit in alle Richtungen durch den leeren Raum und prallen an den Wänden ab.`,
+        order: `Völlig ungeordnet, extrem große Abstände`,
+        motion: `Rasen völlig losgelöst und extrem schnell umher`,
+        forces: `Verschwindend schwach — können Teilchen nicht festhalten`,
+        shape: `Weder feste Form noch festes Volumen`,
+        overlay: `Gas · Freie Teilchen im Raum`
+      },
+      plasma: {
+        badge: `4. Zustand: Plasma`,
+        title: `Wenn Atome in geladene Teile zerfallen`,
+        desc: `Erhitzt man ein Gas extrem stark (wie in Blitzen, Polarlichtern oder im Inneren der Sonne), wird die Energie so gewaltig, dass sogar die Gasatome selbst in elektrisch geladene Ionen und freie Elektronen zerlegt werden. Im Weltall ist Plasma der häufigste Zustand!`,
+        order: `Suppe aus geladenen Teilchen (Ionen & Elektronen)`,
+        motion: `Extrem energiereich, reagiert auf Magnetfelder`,
+        forces: `Starke elektrische und magnetische Wechselwirkungen`,
+        shape: `Leitet Strom, leuchtet (z.B. Blitz, Sonne, Neonröhre)`,
+        overlay: `Plasma · Geladene Teilchen`
+      }
+    };
+
+    let particles = [];
+    let animFrameId = null;
+    let simMode = 'solid';
+    let simTempValue = -15;
+
+    function initParticles(mode) {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      particles = [];
+
+      if (mode === 'solid') {
+        const cols = 7;
+        const rows = 4;
+        const startX = w * 0.25;
+        const gapX = (w * 0.5) / (cols - 1);
+        const startY = h * 0.28;
+        const gapY = (h * 0.48) / (rows - 1);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const bx = startX + c * gapX;
+            const by = startY + r * gapY;
+            particles.push({
+              x: bx, y: by, baseX: bx, baseY: by,
+              vx: 0, vy: 0, radius: 10, charge: 0
+            });
+          }
+        }
+      } else if (mode === 'liquid') {
+        for (let i = 0; i < 34; i++) {
+          particles.push({
+            x: w * 0.14 + Math.random() * (w * 0.72),
+            y: h * 0.52 + Math.random() * (h * 0.38),
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: (Math.random() - 0.5) * 1.4,
+            radius: 10, charge: 0
+          });
+        }
+      } else if (mode === 'gas') {
+        for (let i = 0; i < 22; i++) {
+          particles.push({
+            x: 24 + Math.random() * (w - 48),
+            y: 36 + Math.random() * (h - 56),
+            vx: (Math.random() - 0.5) * 6.5,
+            vy: (Math.random() - 0.5) * 6.5,
+            radius: 9, charge: 0
+          });
+        }
+      } else {
+        for (let i = 0; i < 28; i++) {
+          const isElectron = i % 2 === 0;
+          particles.push({
+            x: 24 + Math.random() * (w - 48),
+            y: 36 + Math.random() * (h - 56),
+            vx: (Math.random() - 0.5) * (isElectron ? 9 : 4.5),
+            vy: (Math.random() - 0.5) * (isElectron ? 9 : 4.5),
+            radius: isElectron ? 5 : 11,
+            charge: isElectron ? -1 : 1
+          });
+        }
+      }
+    }
+
+    function drawParticlesFrame() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cs = getComputedStyle(document.documentElement);
+      const colPrimary = cs.getPropertyValue('--primary').trim();
+      const colSecondary = cs.getPropertyValue('--secondary').trim();
+      const colOutline = cs.getPropertyValue('--outline').trim();
+      const colOchre = cs.getPropertyValue('--surface-container').trim();
+      const colMuted = cs.getPropertyValue('--outline-variant').trim();
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (simMode === 'solid') {
+        // Draw gentle electromagnetic bond lines between close lattice neighbors
+        ctx.strokeStyle = colMuted;
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].baseX - particles[j].baseX;
+            const dy = particles[i].baseY - particles[j].baseY;
+            if (Math.hypot(dx, dy) < 62) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        const jitter = Math.max(1.2, (simTempValue + 35) * 0.14);
+        for (const p of particles) {
+          p.x = p.baseX + (Math.random() - 0.5) * jitter;
+          p.y = p.baseY + (Math.random() - 0.5) * jitter;
+        }
+      } else if (simMode === 'liquid') {
+        const speedMult = 0.7 + Math.max(0, simTempValue) * 0.012;
+        const surfaceY = h * 0.44;
+        for (const p of particles) {
+          p.x += p.vx * speedMult;
+          p.y += p.vy * speedMult;
+          if (p.x < 16) { p.x = 16; p.vx = Math.abs(p.vx); }
+          if (p.x > w - 16) { p.x = w - 16; p.vx = -Math.abs(p.vx); }
+          if (p.y < surfaceY) { p.y = surfaceY; p.vy = Math.abs(p.vy); }
+          if (p.y > h - 16) { p.y = h - 16; p.vy = -Math.abs(p.vy); }
+        }
+      } else {
+        const speedMult = simMode === 'plasma' ? 1.25 : (0.85 + Math.max(0, simTempValue - 100) * 0.015);
+        for (const p of particles) {
+          p.x += p.vx * speedMult;
+          p.y += p.vy * speedMult;
+          if (p.x < 14) { p.x = 14; p.vx = Math.abs(p.vx); }
+          if (p.x > w - 14) { p.x = w - 14; p.vx = -Math.abs(p.vx); }
+          if (p.y < 36) { p.y = 36; p.vy = Math.abs(p.vy); }
+          if (p.y > h - 14) { p.y = h - 14; p.vy = -Math.abs(p.vy); }
+        }
+      }
+
+      // Draw each particle cleanly (flat vector circle + 1px charcoal border)
+      for (const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        if (simMode === 'plasma') {
+          ctx.fillStyle = p.charge < 0 ? colOchre : colSecondary;
+        } else if (simMode === 'gas') {
+          ctx.fillStyle = colSecondary;
+        } else if (simMode === 'liquid') {
+          ctx.fillStyle = colPrimary;
+        } else {
+          ctx.fillStyle = colPrimary;
+        }
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = colOutline;
+        ctx.stroke();
+      }
+
+      animFrameId = requestAnimationFrame(drawParticlesFrame);
+    }
+
+    function resizeAndRestartCanvas() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      canvas.width = canvas.offsetWidth || 520;
+      canvas.height = canvas.offsetHeight || 290;
+      initParticles(simMode);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      drawParticlesFrame();
+    }
+
+    function updateStateDetailCard(mode) {
+      const info = stateData[mode];
+      if (!info) return;
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('state-detail-badge', info.badge);
+      setTxt('state-detail-title', info.title);
+      setTxt('state-detail-desc', info.desc);
+      setTxt('state-prop-order', info.order);
+      setTxt('state-prop-motion', info.motion);
+      setTxt('state-prop-forces', info.forces);
+      setTxt('state-prop-shape', info.shape);
+      setTxt('sim-overlay-label', info.overlay);
+
+      ['solid', 'liquid', 'gas', 'plasma'].forEach((m) => {
+        const tab = document.getElementById('tab-state-' + m);
+        if (tab) {
+          const active = m === mode;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+        }
+      });
+    }
+
+    function selectStateTab(mode) {
+      simMode = mode;
+      appState.currentStateTab = mode;
+      const slider = document.getElementById('sim-temp-slider');
+      const disp = document.getElementById('sim-temp-display');
+      if (mode === 'solid') simTempValue = -15;
+      else if (mode === 'liquid') simTempValue = 25;
+      else if (mode === 'gas') simTempValue = 120;
+      else simTempValue = 10000;
+
+      if (slider && mode !== 'plasma') slider.value = String(simTempValue);
+      if (disp) disp.textContent = mode === 'plasma' ? `> 10.000 °C` : `${simTempValue} °C`;
+      appState.simTemp = simTempValue;
+
+      updateStateDetailCard(mode);
+      initParticles(mode);
+      markSectionExplored(1);
+      saveAppState();
+    }
+
+    function onTempSliderChange(val) {
+      const temp = Number(val);
+      simTempValue = temp;
+      appState.simTemp = temp;
+      const disp = document.getElementById('sim-temp-display');
+      if (disp) disp.textContent = `${temp} °C`;
+
+      let newMode = 'liquid';
+      if (temp < 0) newMode = 'solid';
+      else if (temp >= 100) newMode = 'gas';
+
+      if (newMode !== simMode) {
+        simMode = newMode;
+        appState.currentStateTab = newMode;
+        updateStateDetailCard(newMode);
+        initParticles(newMode);
+      }
+      markSectionExplored(1);
+      saveAppState();
+    }
+
+    function toggleRevealBox(ansId, btn, secNum) {
+      const ans = document.getElementById(ansId);
+      if (!ans) return;
+      const isOpen = ans.classList.toggle('is-open');
+      if (btn) btn.textContent = isOpen ? 'Antwort verbergen' : 'Antwort aufdecken';
+      if (secNum) markSectionExplored(secNum);
+    }
+
+    const expSteps = {
+      1: `<strong>Stufe 1 (Fest):</strong> Alle halten sich fest an den Händen und wippen nur leicht auf der Stelle. Niemand verlässt seinen Platz — die Gruppe behält ihre feste Form!`,
+      2: `<strong>Stufe 2 (Flüssig):</strong> Die Musik wird schneller! Alle beginnen zu tanzen. Einige Hände lassen los, kleine Grüppchen entstehen und verschieben sich frei im Raum, bleiben aber noch beisammen.`,
+      3: `<strong>Stufe 3 (Gasförmig):</strong> Volle Energie! Niemand kann mehr Hände halten — alle laufen und hüpfen einzeln quer durch das gesamte Klassenzimmer!`
+    };
+
+    function selectExperimentStep(stepNum) {
+      const txtEl = document.getElementById('exp-step-text');
+      if (txtEl && expSteps[stepNum]) txtEl.innerHTML = expSteps[stepNum];
+      for (let i = 1; i <= 3; i++) {
+        const b = document.getElementById('exp-step-btn-' + i);
+        if (b) b.classList.toggle('is-active', i === stepNum);
+      }
+      markSectionExplored(1);
+    }
+
+    function setTableMode(mode) {
+      const table = document.getElementById('states-compare-table');
+      const btnShow = document.getElementById('btn-table-show');
+      const btnQuiz = document.getElementById('btn-table-quiz');
+      if (!table) return;
+      if (btnShow) btnShow.classList.toggle('is-active', mode === 'show');
+      if (btnQuiz) btnQuiz.classList.toggle('is-active', mode === 'quiz');
+
+      const cells = table.querySelectorAll('tbody td:not(:first-child)');
+      cells.forEach((td) => {
+        if (mode === 'quiz') {
+          td.classList.add('cell-is-hidden');
+          td.classList.remove('cell-is-revealed');
+        } else {
+          td.classList.remove('cell-is-hidden');
+          td.classList.add('cell-is-revealed');
+        }
+      });
+      markSectionExplored(1);
+    }
+
+    function revealTableCell(btn) {
+      const td = btn.closest('td');
+      if (!td) return;
+      td.classList.remove('cell-is-hidden');
+      td.classList.add('cell-is-revealed');
+      markSectionExplored(1);
+    }
+
+    // =========================================================================
+    // BEREICH 2: PHASE TRANSITIONS, HEATING CURVE & BOILING TABS
+    // =========================================================================
+    const transitionDetails = {
+      schmelzen: {
+        badge: `Wärmeenergie wird aufgenommen`,
+        isWarm: true,
+        title: `Schmelzen (fest → flüssig)`,
+        desc: `Erwärmt man einen Festkörper, zittern seine Teilchen immer heftiger. Am Schmelzpunkt (bei Wasser 0 °C) reicht die Bewegungsenergie aus, um die festen Gitterverbindungen aufzubrechen.`,
+        energy: `Schmelzwärme von Eis: 334 kJ/kg — so viel Energie wie nötig ist, um 1 Liter Wasser von 0 °C auf 80 °C zu erhitzen!`,
+        example: `Ein Eiswürfel in deiner Limonade schmilzt langsam und kühlt dabei das Getränk, weil er ihm Schmelzwärme entzieht.`
+      },
+      erstarren: {
+        badge: `Wärmeenergie wird abgegeben`,
+        isWarm: false,
+        title: `Erstarren / Gefrieren (flüssig → fest)`,
+        desc: `Entzieht man einer Flüssigkeit Wärmeenergie, bewegen sich die Teilchen immer langsamer. Ab dem Gefrierpunkt schnappen die Anziehungskräfte wieder ein und ordnen die Teilchen ins feste Gitter.`,
+        energy: `Genau die gleiche Wärmemenge (334 kJ/kg) wird als Kristallisationswärme wieder frei!`,
+        example: `Gel-Handwärmer geben Kristallisationswärme ab, wenn sie fest werden — und Obstbauern besprühen Blüten im Frost mit Wasser, um sie durch die Gefrierwärme zu schützen.`
+      },
+      verdampfen: {
+        badge: `Wärmeenergie wird aufgenommen`,
+        isWarm: true,
+        title: `Verdampfen & Verdunsten (flüssig → gasförmig)`,
+        desc: `Beim Verdampfen (Sieden bei 100 °C) lösen sich alle Teilchen mithilfe von Dampfblasen. Beim Verdunsten (unter 100 °C) entkommen nur die schnellsten Teilchen an der Oberfläche.`,
+        energy: `Spezifische Verdampfungswärme von Wasser: riesige 2260 kJ/kg — deshalb trocknen Seen im Sommer nicht sofort aus.`,
+        example: `Kochendes Nudelwasser auf dem Herd (Verdampfen) oder Schweiß auf deiner Haut beim Sport (Verdunsten → kühlt ab!).`
+      },
+      kondensieren: {
+        badge: `Wärmeenergie wird abgegeben`,
+        isWarm: false,
+        title: `Kondensieren (gasförmig → flüssig)`,
+        desc: `Trifft warmer, schneller Wasserdampf auf eine kühlere Fläche oder kühle Luft, verlieren die Gas-Teilchen Bewegungsenergie. Die Anziehungskräfte fangen sie wieder ein und bilden flüssige Tropfen.`,
+        energy: `Die gesamte gespeicherte Verdampfungswärme (2260 kJ/kg) wird als Kondensationswärme wieder frei! Deshalb verbrennt 100 °C heißer Wasserdampf die Haut schlimmer als 100 °C heißes Wasser.`,
+        example: `Beschlagene Brille beim Betreten eines warmen Zimmers, Tautropfen am Morgen oder Wolkenbildung am Himmel.`
+      },
+      sublimieren: {
+        badge: `Wärmeenergie wird aufgenommen`,
+        isWarm: true,
+        title: `Sublimieren (fest → gasförmig)`,
+        desc: `Ein Stoff überspringt den flüssigen Zustand komplett! Besonders schnelle Teilchen lösen sich direkt aus der Oberfläche des Festkörpers und werden sofort zu Gas.`,
+        energy: `Sublimationswärme wird aus der Umgebung aufgenommen und kühlt diese stark ab.`,
+        example: `Trockeneis (gefrorenes CO₂ bei -78,5 °C) verflüchtigt sich zu Gas ohne jede Pfütze — und nasse Wäsche trocknet auch bei -5 °C Frost auf der Leine.`
+      },
+      resublimieren: {
+        badge: `Wärmeenergie wird abgegeben`,
+        isWarm: false,
+        title: `Resublimieren (gasförmig → fest)`,
+        desc: `Der umgekehrte Direktsprung: Gas-Teilchen treffen auf extrem kalte Oberflächen und erstarren schlagartig zu festen Kristallen, ohne erst flüssige Tropfen zu bilden.`,
+        energy: `Resublimationswärme wird beim Übergang in das feste Kristallgitter freigesetzt.`,
+        example: `Glitzernder Raureif auf Grashalmen, Eisblumen an alten Fenstern oder Reif im Gefrierfach.`
+      }
+    };
+
+    function selectTransition(key) {
+      const info = transitionDetails[key];
+      if (!info) return;
+      appState.selectedTransition = key;
+      const badge = document.getElementById('tr-badge');
+      if (badge) {
+        badge.textContent = info.badge;
+        badge.className = info.isWarm ? 'micro-stamp is-warm' : 'micro-stamp';
+      }
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('tr-title', info.title);
+      setTxt('tr-desc', info.desc);
+      setTxt('tr-energy', info.energy);
+      setTxt('tr-example', info.example);
+
+      Object.keys(transitionDetails).forEach((k) => {
+        const btn = document.getElementById('tr-btn-' + k);
+        if (btn) btn.classList.toggle('is-active', k === key);
+      });
+      markSectionExplored(2);
+      saveAppState();
+    }
+
+    function onHeatSliderChange(val) {
+      const energy = Number(val);
+      appState.heatEnergy = energy;
+
+      // Piecewise mapping matching SVG polyline:
+      // 0..42 kJ: (-20 to 0 C) -> x: 55..65, y: 190..155
+      // 42..376 kJ: (0 C melt plateau) -> x: 65..135, y: 155
+      // 376..795 kJ: (0 to 100 C) -> x: 135..210, y: 155..55
+      // 795..3055 kJ: (100 C boil plateau) -> x: 210..485, y: 55
+      // 3055..3100 kJ: (100 to 120 C) -> x: 485..510, y: 55..32
+      let temp = 0;
+      let cx = 55;
+      let cy = 190;
+      let label = '';
+      let title = '';
+      let desc = '';
+
+      if (energy <= 42) {
+        const t = energy / 42;
+        temp = Math.round(-20 + t * 20);
+        cx = 55 + t * 10;
+        cy = 190 - t * 35;
+        label = `Phase 1: Festes Eis erwärmt sich`;
+        title = `Die Eisteilchen zittern immer stärker`;
+        desc = `Unter 0 °C steigt die Temperatur mit der Wärmezufuhr an, weil die Wasserteilchen im Eisgitter heftiger schwingen.`;
+      } else if (energy <= 376) {
+        const t = (energy - 42) / (376 - 42);
+        temp = 0;
+        cx = 65 + t * 70;
+        cy = 155;
+        label = `Phase 2: Schmelz-Plateau (Temperatur bleibt bei 0 °C!)`;
+        title = `Schmelzarbeit bricht das Eisgitter auf`;
+        desc = `Obwohl du weiter heizt, bleibt das Thermometer bei genau 0 °C stehen! Die gesamte Energie wird verbraucht, um die starken Molekularkräfte im Eis zu lösen (${Math.round(t * 100)}% geschmolzen).`;
+      } else if (energy <= 795) {
+        const t = (energy - 376) / (795 - 376);
+        temp = Math.round(t * 100);
+        cx = 135 + t * 75;
+        cy = 155 - t * 100;
+        label = `Phase 3: Flüssiges Wasser erwärmt sich`;
+        title = `Wasserteilchen flitzen schneller umher`;
+        desc = `Das Eis ist komplett geschmolzen. Jetzt beschleunigt die Wärmeenergie wieder die Bewegung der flüssigen Teilchen — das Wasser steigt von 0 °C auf 100 °C.`;
+      } else if (energy <= 3055) {
+        const t = (energy - 795) / (3055 - 795);
+        temp = 100;
+        cx = 210 + t * 275;
+        cy = 55;
+        label = `Phase 4: Siede-Plateau (Maximaltemperatur 100 °C!)`;
+        title = `Verdampfungswärme befreit alle Teilchen`;
+        desc = `Kochendes Wasser bei Normaldruck kann NIE heißer als 100 °C werden! Die gewaltige Verdampfungswärme (2260 kJ/kg) fließt komplett in das Trennen der Teilchen (${Math.round(t * 100)}% verdampft).`;
+      } else {
+        const t = (energy - 3055) / (3100 - 3055);
+        temp = Math.round(100 + t * 20);
+        cx = 485 + t * 25;
+        cy = 55 - t * 23;
+        label = `Phase 5: Reiner Wasserdampf erhitzt sich weiter`;
+        title = `Überhitzter Dampf über 100 °C`;
+        desc = `Erst wenn der letzte Tropfen Wasser verdampft ist, kann das reine Gas über 100 °C hinaus weiter erhitzt werden.`;
+      }
+
+      const readout = document.getElementById('heat-readout');
+      if (readout) readout.textContent = `${energy} kJ · ${temp} °C`;
+      const dot = document.getElementById('heat-marker-dot');
+      if (dot) {
+        dot.setAttribute('cx', String(cx));
+        dot.setAttribute('cy', String(cy));
+      }
+      const pLab = document.getElementById('heat-phase-label');
+      const pTit = document.getElementById('heat-phase-title');
+      const pDes = document.getElementById('heat-phase-desc');
+      if (pLab) pLab.textContent = label;
+      if (pTit) pTit.textContent = title;
+      if (pDes) pDes.textContent = desc;
+
+      markSectionExplored(2);
+      saveAppState();
+    }
+
+    function selectBoilingTab(which) {
+      const pComp = document.getElementById('boiling-panel-compare');
+      const pPres = document.getElementById('boiling-panel-pressure');
+      const bComp = document.getElementById('tab-boil-vs-evap');
+      const bPres = document.getElementById('tab-pressure');
+      if (pComp) pComp.style.display = which === 'compare' ? 'grid' : 'none';
+      if (pPres) pPres.style.display = which === 'pressure' ? 'grid' : 'none';
+      if (bComp) bComp.classList.toggle('is-active', which === 'compare');
+      if (bPres) bPres.classList.toggle('is-active', which === 'pressure');
+      markSectionExplored(2);
+    }
+
+    // =========================================================================
+    // BEREICH 3: EVERYDAY FLIPCARDS & LAUNDRY LAB
+    // =========================================================================
+    function filterEverydayCards(cat) {
+      const grid = document.getElementById('everyday-cards-grid');
+      if (!grid) return;
+      const cards = grid.querySelectorAll('.flip-card');
+      cards.forEach((c) => {
+        const match = cat === 'all' || c.dataset.cat === cat;
+        c.style.display = match ? 'grid' : 'none';
+      });
+      ['all', 'heat', 'cool', 'special'].forEach((k) => {
+        const b = document.getElementById('filter-' + k);
+        if (b) b.classList.toggle('is-active', k === cat);
+      });
+      markSectionExplored(3);
+    }
+
+    function toggleEverydayCard(btn, backId) {
+      const card = btn.closest('.flip-card');
+      if (!card) return;
+      const flipped = card.classList.toggle('is-flipped');
+      btn.textContent = flipped ? 'Erklärung ausblenden' : 'Erklärung aufdecken';
+      markSectionExplored(3);
+    }
+
+    const laundryState = { wind: 'calm', temp: 'warm' };
+
+    function setLaundryLab(prop, val) {
+      laundryState[prop] = val;
+      const bCalm = document.getElementById('wind-calm-btn');
+      const bBreeze = document.getElementById('wind-breeze-btn');
+      const bWarm = document.getElementById('temp-warm-btn');
+      const bFrost = document.getElementById('temp-frost-btn');
+      if (bCalm) bCalm.classList.toggle('is-active', laundryState.wind === 'calm');
+      if (bBreeze) bBreeze.classList.toggle('is-active', laundryState.wind === 'breeze');
+      if (bWarm) bWarm.classList.toggle('is-active', laundryState.temp === 'warm');
+      if (bFrost) bFrost.classList.toggle('is-active', laundryState.temp === 'frost');
+
+      const halo = document.getElementById('laundry-halo');
+      const airLabel = document.getElementById('laundry-air-label');
+      const arrows = document.getElementById('laundry-wind-arrows');
+      const shirtLbl = document.getElementById('laundry-shirt-label');
+      const procLbl = document.getElementById('laundry-process-label');
+      const expBox = document.getElementById('laundry-explanation');
+
+      const isWind = laundryState.wind === 'breeze';
+      const isFrost = laundryState.temp === 'frost';
+
+      if (halo) halo.style.display = isWind ? 'none' : 'block';
+      if (arrows) arrows.style.display = isWind ? 'block' : 'none';
+      if (airLabel) airLabel.textContent = isWind ? `Wind bläst gesättigte Luft sofort weg!` : `Gesättigte feuchte Luftschicht staut sich`;
+      if (shirtLbl) shirtLbl.textContent = isFrost ? `Gefrorenes T-Shirt` : `Nasses T-Shirt`;
+      if (procLbl) procLbl.textContent = isFrost ? `Sublimieren (Eis → Gas)` : `Verdunsten (Flüssig → Gas)`;
+
+      if (expBox) {
+        if (!isWind && !isFrost) {
+          expBox.innerHTML = `<strong>Ergebnis: Langsames Verdunsten</strong><p style="font-size: 0.9375rem;">Bei Windstille bildet sich direkt um das nasse T-Shirt eine mit Wasserdampf gesättigte Luftschicht. Es herrscht ein Gleichgewicht: Genauso viele Teilchen hüpfen zurück ins Shirt, wie herausfliegen.</p>`;
+        } else if (isWind && !isFrost) {
+          expBox.innerHTML = `<strong>Ergebnis: Turbo-Trocknen durch Verdunsten!</strong><p style="font-size: 0.9375rem;">Der Wind bläst die gesättigte Luftschicht ständig weg. So umströmt immer wieder trockene Luft das Shirt und neue Wasserteilchen können rasch verdunsten!</p>`;
+        } else if (!isWind && isFrost) {
+          expBox.innerHTML = `<strong>Ergebnis: Sehr langsames Sublimieren</strong><p style="font-size: 0.9375rem;">Bei -5 °C gefriert das Wasser im Stoff zu Eis. Einzelne Teilchen können zwar direkt aus dem Eis in die Luft übergehen (Sublimieren), aber ohne Wind bleibt die feuchte Luftschicht stehen.</p>`;
+        } else {
+          expBox.innerHTML = `<strong>Ergebnis: Wäschetrocknen im Frost!</strong><p style="font-size: 0.9375rem;">Das Shirt ist bretthart gefroren, wird aber im kalten Wind trotzdem trocken! Durch <strong>Sublimieren</strong> gehen die Eisteilchen direkt in Wasserdampf über, den der Wind sofort fortträgt.</p>`;
+        }
+      }
+      markSectionExplored(3);
+    }
+
+    // =========================================================================
+    // BEREICH 4: WATER ANOMALY LAKE MODEL & DENSITY CURVE
+    // =========================================================================
+    function onLakeSliderChange(val) {
+      const airTemp = Number(val);
+      appState.lakeTemp = airTemp;
+
+      const disp = document.getElementById('lake-temp-display');
+      const skyTxt = document.getElementById('lake-sky-text');
+      const iceRect = document.getElementById('lake-ice-layer');
+      const iceTxt = document.getElementById('lake-ice-text');
+      const lblTop = document.getElementById('lake-label-top');
+      const lblMid = document.getElementById('lake-label-mid');
+      const lblBot = document.getElementById('lake-label-bot');
+      const fishNote = document.getElementById('lake-fish-note');
+      const expTitle = document.getElementById('lake-explain-title');
+      const expBody = document.getElementById('lake-explain-body');
+
+      if (airTemp > 4) {
+        if (disp) disp.textContent = `+${airTemp} °C (Herbst)`;
+        if (skyTxt) skyTxt.textContent = `Lufttemperatur: +${airTemp} °C · Der See kühlt ab`;
+        if (iceRect) iceRect.style.display = 'none';
+        if (iceTxt) iceTxt.style.display = 'none';
+        if (lblTop) lblTop.textContent = `Oberfläche: ${airTemp} °C`;
+        if (lblMid) lblMid.textContent = `Mitte: ${Math.max(4, airTemp - 1)} °C`;
+        if (lblBot) lblBot.textContent = `Seeboden: ${Math.max(4, airTemp - 2)} °C`;
+        if (fishNote) fishNote.textContent = `Fische schwimmen munter`;
+        if (expTitle) expTitle.textContent = `Normale Abkühlung oberhalb von 4 °C`;
+        if (expBody) expBody.innerHTML = `Kühlt Wasser von ${airTemp} °C Richtung 4 °C ab, ziehen sich die Teilchen zusammen. Das kühlere Wasser wird dichter und sinkt nach unten, bis der ganze See abgekühlt ist.`;
+      } else if (airTemp > 0) {
+        if (disp) disp.textContent = `+${airTemp} °C (Spätherbst)`;
+        if (skyTxt) skyTxt.textContent = `Lufttemperatur: +${airTemp} °C · Umkehr unter 4 °C!`;
+        if (iceRect) iceRect.style.display = 'none';
+        if (iceTxt) iceTxt.style.display = 'none';
+        if (lblTop) lblTop.textContent = `Oberfläche: ${airTemp} °C (leichter, bleibt oben!)`;
+        if (lblMid) lblMid.textContent = `Mitte: 3 °C`;
+        if (lblBot) lblBot.textContent = `Seeboden: +4 °C (am dichtesten!)`;
+        if (fishNote) fishNote.textContent = `Fische ziehen an den +4 °C Grund`;
+        if (expTitle) expTitle.textContent = `Unter 4 °C dehnt sich Wasser wieder aus!`;
+        if (expBody) expBody.innerHTML = `Wasser unter 4 °C hat eine <strong>geringere Dichte</strong> als 4 °C warmes Wasser. Deshalb sinkt das ${airTemp} °C kalte Oberflächenwasser nicht mehr ab — das schwerste 4 °C-Wasser bleibt sicher unten am Grund!`;
+      } else {
+        if (disp) disp.textContent = `${airTemp} °C (Winterfrost)`;
+        if (skyTxt) skyTxt.textContent = `Lufttemperatur: ${airTemp} °C · Geschlossene Eisdecke`;
+        if (iceRect) iceRect.style.display = 'block';
+        if (iceTxt) iceTxt.style.display = 'block';
+        if (lblTop) lblTop.textContent = `Direkt unter dem Eis: 0–1 °C`;
+        if (lblMid) lblMid.textContent = `Mitte: 2–3 °C`;
+        if (lblBot) lblBot.textContent = `Seeboden: +4 °C (flüssig & geschützt!)`;
+        if (fishNote) fishNote.textContent = `Fische überwintern sicher bei +4 °C`;
+        if (expTitle) expTitle.textContent = `Warum der See von OBEN nach UNTEN zufriert`;
+        if (expBody) expBody.innerHTML = `Bei 0 °C gefriert das Wasser oben zu einem sperrigen Kristallgitter. Eis ist leichter als flüssiges Wasser, schwimmt oben und isoliert den See gegen den Frost. Unten bleibt es +4 °C warm!`;
+      }
+
+      markSectionExplored(4);
+      saveAppState();
+    }
+
+    const densityPointTexts = {
+      ice: `Als Eis (0 °C) ordnen sich die Wasserteilchen in einem sperrigen Gitter mit viel Leerraum an. Dichte: nur 0,917 g/cm³ — Eis braucht 9 % mehr Platz und schwimmt oben!`,
+      four: `Bei +4 °C hat 1 kg Wasser das kleinste Volumen (genau 1,000 Liter) und die höchste Dichte (1,000 g/cm³) — es sinkt zum Seeboden.`,
+      twelve: `Bei +12 °C bewegen sich die Moleküle wieder schneller und brauchen etwas mehr Platz. Die Dichte sinkt leicht auf 0,9995 g/cm³ — es steigt über die 4 °C-Schicht.`
+    };
+
+    function selectDensityPoint(key, btn) {
+      const readout = document.getElementById('density-point-readout');
+      if (readout && densityPointTexts[key]) readout.textContent = densityPointTexts[key];
+      if (btn) {
+        const siblings = btn.parentElement.querySelectorAll('.pill-btn');
+        siblings.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      }
+      markSectionExplored(4);
+    }
+
+    // =========================================================================
+    // BEREICH 5: HORIZONTAL 5-QUESTION MULTIPLE-CHOICE QUIZ
+    // =========================================================================
+    const quizQuestions = [
+      {
+        topic: `Thema: Das Teilchenmodell`,
+        question: `1. Du betrachtest ein Glas Wasser unter einer extrem starken „Teilchen-Lupe“. Was befindet sich zwischen den einzelnen Wassermolekülen?`,
+        options: [
+          `Winzige Luftbläschen, die zwischen den Teilchen schweben.`,
+          `Nichts — völlig leerer Raum (Vakuum), durch den Anziehungskräfte wirken.`,
+          `Ein unsichtbarer flüssiger Klebstoff, der die Teilchen zusammenhält.`
+        ],
+        correctIdx: 1,
+        feedbacks: [
+          `Nicht ganz! Eine häufige Vorstellung ist, dass Luft dazwischen ist — aber auch Luft besteht selbst aus Gasteilchen. Zwischen den Wasserteilchen selbst ist gar kein Stoff, sondern leerer Raum.`,
+          `Volltreffer! Zwischen den Teilchen ist tatsächlich Nichts (Vakuum). Trotzdem hält das Wasser zusammen, weil elektromagnetische Anziehungskräfte über diesen leeren Raum hinweg wirken.`,
+          `Fast richtig gedacht, denn irgendetwas muss sie ja zusammenhalten! Aber es ist kein materieller Klebstoff, sondern es sind unsichtbare Anziehungskräfte über den leeren Raum hinweg.`
+        ]
+      },
+      {
+        topic: `Thema: Phasenübergänge & Fachbegriffe`,
+        question: `2. Bei einem Konzert verwandelt sich festes Trockeneis (-78,5 °C) direkt in kaltes Gas, ohne dass eine nasse Pfütze entsteht. Wie heißt dieser Übergang?`,
+        options: [
+          `Verdunsten`,
+          `Resublimieren`,
+          `Sublimieren`
+        ],
+        correctIdx: 2,
+        feedbacks: [
+          `Knapp daneben: Beim Verdunsten geht eine Flüssigkeit (unterhalb des Siedepunkts) ins Gas über. Trockeneis wird aber gar nicht erst flüssig!`,
+          `Genau andersherum gedacht! Resublimieren ist der direkte Sprung vom Gas in den festen Zustand (wie Raureif am Wintermorgen).`,
+          `Richtig! Sublimieren bedeutet, dass ein fester Stoff direkt in den gasförmigen Zustand übergeht und den flüssigen Zustand überspringt.`
+        ]
+      },
+      {
+        topic: `Thema: Energiebilanz & Temperaturplateau`,
+        question: `3. Wasser kocht im offenen Topf bei Normaldruck bei 100 °C. Du drehst die Herdplatte noch höher auf. Was zeigt das Thermometer im Wasser nach 2 Minuten?`,
+        options: [
+          `Es bleibt bei genau 100 °C stehen, weil alle zusätzliche Energie ins Verdampfen fließt.`,
+          `Es steigt auf etwa 115 °C, weil die Herdplatte jetzt mehr Wärme liefert.`,
+          `Es sinkt kurz ab, weil die heißen Dampfblasen Energie nach oben mitnehmen.`
+        ],
+        correctIdx: 0,
+        feedbacks: [
+          `Genau richtig! Während eines Phasenübergangs bleibt die Temperatur konstant. Die zusätzliche Energie macht das Wasser nicht heißer, sondern reißt nur mehr Wasserteilchen auseinander (sie verdampfen schneller).`,
+          `Typische Alltagsvermutung, aber falsch! Im offenen Topf kann flüssiges Wasser bei Normaldruck nie heißer als 100 °C werden. Nur in einem geschlossenen Druckkochtopf steigt der Siedepunkt auf ca. 120 °C.`,
+          `Nicht ganz: Zwar nehmen Dampfblasen Energie mit (Verdampfungswärme), aber da ständig Wärme nachgeliefert wird, hält sich die Temperatur exakt beim Siedepunkt von 100 °C.`
+        ]
+      },
+      {
+        topic: `Thema: Verdunsten & Verdunstungskälte`,
+        question: `4. Du kommst nass aus dem Freibad und ein leichter Wind weht über deine Haut. Warum frierst du dann viel stärker als bei Windstille?`,
+        options: [
+          `Weil der Wind das Wasser auf der Haut sofort gefrieren lässt und Kristallisationswärme entsteht.`,
+          `Weil der Wind die gesättigte feuchte Luftschicht wegbläst — so verdunstet mehr Wasser und entzieht deiner Haut schneller Wärme.`,
+          `Weil Luft ein besonders guter Wärmeleiter ist, sobald sie in Bewegung gerät.`
+        ],
+        correctIdx: 1,
+        feedbacks: [
+          `Nicht ganz: Beim Gefrieren (Erstarren) würde sogar Wärme freiwerden — außerdem ist es im Freibad über 0 °C, das Wasser gefriert also nicht.`,
+          `Stark erklärt! Wenn trockene Luft nachströmt, verdunstet das Wasser auf deiner Haut viel schneller. Für dieses Verdunsten braucht es Energie (Verdunstungswärme), die es direkt aus deiner Haut zieht.`,
+          `Vorsicht vor dieser Falle! Luft ist im Gegenteil ein sehr schlechter Wärmeleiter. Die Abkühlung kommt durch die beschleunigte Verdunstung zustande.`
+        ]
+      },
+      {
+        topic: `Thema: Anomalie des Wassers`,
+        question: `5. Ein See ist im tiefen Winter von einer dicken Eisdecke bedeckt. Welche Wassertemperatur herrscht ganz unten am Seeboden bei den Fischen — und warum?`,
+        options: [
+          `Etwa 0 °C, weil kaltes Wasser immer am schwersten ist und nach ganz unten sinkt.`,
+          `Etwa +4 °C, weil Wasser bei genau 4 °C seine größte Dichte hat und das leichtere Eis oben schwimmt.`,
+          `Etwa -2 °C, weil der Druck des Eises das Wasser am Grund flüssig hält.`
+        ],
+        correctIdx: 1,
+        feedbacks: [
+          `Das gilt für fast alle anderen Stoffe — aber NICHT für Wasser! Ab 4 °C dehnt sich Wasser beim weiteren Abkühlen wieder aus und wird leichter. 0 °C kaltes Wasser und Eis bleiben deshalb oben.`,
+          `Perfekt verstanden! Bei +4 °C rücken die Wassermoleküle am engsten zusammen (größte Dichte). Dadurch sinkt 4 °C warmes Wasser nach unten, während Eis wegen seines sperrigen Kristallgitters oben schwimmt und isoliert.`,
+          `Nicht ganz: Der Druck eines kleinen Sees reicht nicht für -2 °C aus — vor allem aber sorgt die Dichteanomalie dafür, dass das wärmere +4 °C-Wasser am dichtesten ist und den Fischen am Grund ein Überlebenspolster bietet.`
+        ]
+      }
+    ];
+
+    function renderQuizSlides() {
+      const track = document.getElementById('quiz-track');
+      const dots = document.getElementById('quiz-dots');
+      if (!track || !dots) return;
+
+      const letters = ['A', 'B', 'C'];
+      track.innerHTML = quizQuestions.map((q, qIdx) => {
+        const saved = appState.quizAnswers[qIdx];
+        const optionsHtml = q.options.map((optText, oIdx) => {
+          let cls = 'quiz-opt-btn';
+          if (saved) {
+            if (saved.selectedIdx === oIdx) {
+              cls += saved.isCorrect ? ' is-selected-correct' : ' is-selected-wrong';
+            } else if (!saved.isCorrect && oIdx === q.correctIdx) {
+              cls += ' is-revealed-correct';
+            }
+          }
+          return `<button type="button" class="${cls}" onclick="answerQuizQuestion(${qIdx}, ${oIdx})"><span class="quiz-letter">${letters[oIdx]}</span><span>${optText}</span></button>`;
+        }).join('');
+
+        let fbClass = 'quiz-feedback';
+        let fbTitle = '';
+        let fbText = '';
+        if (saved) {
+          fbClass += ' is-visible ' + (saved.isCorrect ? 'is-correct' : 'is-wrong');
+          fbTitle = saved.isCorrect ? 'Richtig beantwortet!' : 'Fast — schau dir das Feedback an:';
+          fbText = q.feedbacks[saved.selectedIdx];
+        }
+
+        return `
+          <div class="quiz-slide" id="quiz-slide-${qIdx}">
+            <h3>${q.question}</h3>
+            <div class="quiz-options">${optionsHtml}</div>
+            <div class="${fbClass}" id="quiz-fb-${qIdx}">
+              <strong id="quiz-fb-title-${qIdx}">${fbTitle}</strong>
+              <p id="quiz-fb-text-${qIdx}">${fbText}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dots.innerHTML = quizQuestions.map((_, qIdx) => {
+        const saved = appState.quizAnswers[qIdx];
+        let dCls = 'quiz-dot';
+        if (qIdx === appState.quizCurrentIndex) dCls += ' is-current';
+        else if (saved) dCls += saved.isCorrect ? ' is-answered-ok' : ' is-answered-err';
+        return `<button type="button" class="${dCls}" aria-label="Zu Frage ${qIdx + 1}" onclick="jumpToQuizSlide(${qIdx})"></button>`;
+      }).join('');
+
+      track.style.transform = `translateX(-${appState.quizCurrentIndex * 100}%)`;
+    }
+
+    function answerQuizQuestion(qIdx, optIdx) {
+      const q = quizQuestions[qIdx];
+      if (!q) return;
+
+      // Score counts first-try result, while still allowing exploration of all feedback options
+      const alreadyAnswered = Boolean(appState.quizAnswers[qIdx]);
+      const isCorrect = optIdx === q.correctIdx;
+
+      if (!alreadyAnswered) {
+        appState.quizAnswers[qIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
+      }
+
+      // Update slide buttons & tailored feedback for the clicked option immediately
+      const slide = document.getElementById('quiz-slide-' + qIdx);
+      if (slide) {
+        const btns = slide.querySelectorAll('.quiz-opt-btn');
+        btns.forEach((b, idx) => {
+          b.classList.remove('is-selected-correct', 'is-selected-wrong', 'is-revealed-correct');
+          if (idx === optIdx) {
+            b.classList.add(isCorrect ? 'is-selected-correct' : 'is-selected-wrong');
+          } else if (idx === q.correctIdx) {
+            b.classList.add('is-revealed-correct');
+          }
+        });
+      }
+
+      const fb = document.getElementById('quiz-fb-' + qIdx);
+      const fbTitle = document.getElementById('quiz-fb-title-' + qIdx);
+      const fbText = document.getElementById('quiz-fb-text-' + qIdx);
+      if (fb) {
+        fb.classList.add('is-visible');
+        fb.classList.toggle('is-correct', isCorrect);
+        fb.classList.toggle('is-wrong', !isCorrect);
+      }
+      if (fbTitle) {
+        fbTitle.textContent = isCorrect
+          ? `Richtig beantwortet!`
+          : `Warum diese Antwort nicht ganz stimmt:`;
+      }
+      if (fbText) fbText.textContent = q.feedbacks[optIdx];
+
+      updateQuizScoreAndNav();
+      if (Object.keys(appState.quizAnswers).length === quizQuestions.length) {
+        markSectionExplored(5);
+      }
+      saveAppState();
+    }
+
+    function updateQuizScoreAndNav() {
+      const total = quizQuestions.length;
+      const answeredCount = Object.keys(appState.quizAnswers).length;
+      let score = 0;
+      Object.values(appState.quizAnswers).forEach((a) => {
+        if (a && a.isCorrect) score++;
+      });
+
+      const scorePill = document.getElementById('quiz-score-pill');
+      const progLbl = document.getElementById('quiz-progress-label');
+      const topicLbl = document.getElementById('quiz-topic-label');
+      const secBadge = document.getElementById('badge-sec-5');
+      const prevBtn = document.getElementById('quiz-prev-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const summary = document.getElementById('quiz-summary');
+      const sumTitle = document.getElementById('quiz-summary-title');
+      const sumText = document.getElementById('quiz-summary-text');
+
+      if (scorePill) scorePill.textContent = `Punktestand: ${score} / ${total} Punkte`;
+      if (progLbl) progLbl.textContent = `Frage ${appState.quizCurrentIndex + 1} von ${total}`;
+      if (topicLbl && quizQuestions[appState.quizCurrentIndex]) {
+        topicLbl.textContent = quizQuestions[appState.quizCurrentIndex].topic;
+      }
+      if (secBadge) {
+        secBadge.textContent = `${answeredCount} / ${total} beantwortet`;
+        secBadge.classList.toggle('is-complete', answeredCount === total);
+      }
+      if (prevBtn) prevBtn.disabled = appState.quizCurrentIndex === 0;
+      if (nextBtn) {
+        nextBtn.disabled = appState.quizCurrentIndex >= total - 1;
+        nextBtn.textContent = appState.quizCurrentIndex >= total - 1 ? `Letzte Frage` : `Nächste Frage →`;
+      }
+
+      // Update dots
+      const dots = document.getElementById('quiz-dots');
+      if (dots) {
+        const dotBtns = dots.querySelectorAll('.quiz-dot');
+        dotBtns.forEach((d, idx) => {
+          const saved = appState.quizAnswers[idx];
+          d.className = 'quiz-dot';
+          if (idx === appState.quizCurrentIndex) d.classList.add('is-current');
+          else if (saved) d.classList.add(saved.isCorrect ? 'is-answered-ok' : 'is-answered-err');
+        });
+      }
+
+      if (summary) {
+        if (answeredCount === total) {
+          summary.classList.add('is-visible');
+          if (sumTitle) {
+            sumTitle.textContent = score === total
+              ? `5 von 5 Punkten — echte Teilchenmodell-Profis!`
+              : score >= 3
+              ? `${score} von 5 Punkten — starkes Ergebnis!`
+              : `${score} von 5 Punkten — ein guter Start!`;
+          }
+          if (sumText) {
+            sumText.textContent = `Du hast alle 5 Fragen bearbeitet. Klicke bei Bedarf oben in den Fragen ruhig noch auf die anderen Antwortmöglichkeiten, um jedes einzelne Feedback zu lesen.`;
+          }
+        } else {
+          summary.classList.remove('is-visible');
+        }
+      }
+    }
+
+    function moveQuizSlide(delta) {
+      const next = Math.max(0, Math.min(quizQuestions.length - 1, appState.quizCurrentIndex + delta));
+      jumpToQuizSlide(next);
+    }
+
+    function jumpToQuizSlide(idx) {
+      appState.quizCurrentIndex = idx;
+      const track = document.getElementById('quiz-track');
+      if (track) track.style.transform = `translateX(-${idx * 100}%)`;
+      updateQuizScoreAndNav();
+      saveAppState();
+    }
+
+    function restartQuiz() {
+      appState.quizAnswers = {};
+      appState.quizCurrentIndex = 0;
+      appState.exploredSections[5] = false;
+      updateProgressUI();
+      renderQuizSlides();
+      updateQuizScoreAndNav();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.exploredSections) appState.exploredSections = saved.exploredSections;
+            if (saved.currentStateTab) appState.currentStateTab = saved.currentStateTab;
+            if (typeof saved.simTemp === 'number') appState.simTemp = saved.simTemp;
+            if (saved.selectedTransition) appState.selectedTransition = saved.selectedTransition;
+            if (typeof saved.heatEnergy === 'number') appState.heatEnergy = saved.heatEnergy;
+            if (typeof saved.lakeTemp === 'number') appState.lakeTemp = saved.lakeTemp;
+            if (typeof saved.quizCurrentIndex === 'number') appState.quizCurrentIndex = saved.quizCurrentIndex;
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+          }
+        } catch (e) {
+          // Proceed with fresh default state
+        }
+      }
+
+      // Restore UI controls from state
+      simMode = appState.currentStateTab || 'solid';
+      simTempValue = typeof appState.simTemp === 'number' ? appState.simTemp : -15;
+      const simSlider = document.getElementById('sim-temp-slider');
+      const simDisp = document.getElementById('sim-temp-display');
+      if (simSlider && simMode !== 'plasma') simSlider.value = String(simTempValue);
+      if (simDisp) simDisp.textContent = simMode === 'plasma' ? `> 10.000 °C` : `${simTempValue} °C`;
+      updateStateDetailCard(simMode);
+
+      selectTransition(appState.selectedTransition || 'schmelzen');
+      const heatSlider = document.getElementById('heat-energy-slider');
+      if (heatSlider) heatSlider.value = String(appState.heatEnergy || 0);
+      onHeatSliderChange(appState.heatEnergy || 0);
+
+      const lakeSlider = document.getElementById('lake-season-slider');
+      if (lakeSlider) lakeSlider.value = String(appState.lakeTemp !== undefined ? appState.lakeTemp : 10);
+      onLakeSliderChange(appState.lakeTemp !== undefined ? appState.lakeTemp : 10);
+
+      // Keep progress badge accurate on first load without overwriting fresh false flags
+      updateProgressUI();
+
+      // Render quiz
+      renderQuizSlides();
+      updateQuizScoreAndNav();
+
+      // Start canvas animation
+      resizeAndRestartCanvas();
+      window.addEventListener('resize', resizeAndRestartCanvas);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

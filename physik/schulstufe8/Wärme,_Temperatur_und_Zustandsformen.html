@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Wärme, Temperatur &amp; Wärmetransport — Physik interaktiv</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #FAF5EB;
+      --surface-container-low: #FBF8F1;
+      --surface-container: #E9CD92;
+      --surface-container-high: #E0C07E;
+
+      /* Ink */
+      --on-surface: #222222;
+      --on-surface-variant: #524E46;
+
+      /* Rules */
+      --outline: #222222;
+      --outline-variant: #D6CCB8;
+
+      /* Accents */
+      --primary: #1A6B66;
+      --primary-hover: #13524E;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;
+      --on-primary-container: #144A47;
+      --secondary: #AD431B;
+      --secondary-hover: #8C3413;
+      --tertiary: #E9CD92;
+      --error: #9A1F3A;
+      --error-container: #F6DDE2;
+      --on-error: #FFFFFF;
+
+      /* Semantic */
+      --positive: #1A6B66;
+      --positive-container: #C7DCD7;
+      --warning: #9E680A;
+      --warning-container: #F5E6C4;
+      --focus: #1A6B66;
+
+      /* Data series */
+      --data-1: #1A6B66;
+      --data-2: #AD431B;
+      --data-3: #9E680A;
+      --data-4: #6B4A2E;
+      --data-context: #9E9584;
+
+      /* Fonts */
+      --font-headline: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.4rem + 3.5vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: 0.75rem;
+
+      /* Shape: 2 diagonally opposite rounded corners + 2 sharp 90-degree corners */
+      --rounded: 9999px;
+      --rounded-lg: 1.75rem 0 1.75rem 0;
+      --leaf-mirror: 0 1.75rem 0 1.75rem;
+      --rounded-sm: 0.75rem 0 0.75rem 0;
+      --rounded-full: 9999px;
+
+      /* Hairline borders & zero shadows */
+      --ink-border: 1px solid var(--outline);
+      --soft-border: 1px solid var(--outline-variant);
+      --elevation: none;
+
+      /* Title orbs */
+      --orb-r: 2.3rem;
+      --orb-r-small: 1.75rem;
+      --orb-clearance: 10.5rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.25rem) 4.25rem, color-mix(in srgb, var(--secondary) 85%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.25rem) 3.4rem, color-mix(in srgb, var(--primary) 82%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.75rem) 4.25rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Top Reading Progress Bar */
+    .reading-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background-color: var(--outline-variant);
+      z-index: 60;
+    }
+
+    .reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-micro) linear;
+    }
+
+    /* Layout shell */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      display: grid;
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Top status strip inside static header */
+    .site-header {
+      border-bottom: var(--soft-border);
+      padding-bottom: var(--space-lg);
+    }
+
+    .top-utility-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .micro-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+    }
+
+    /* Title block with Moderne multiplied orbs */
+    .title-block {
+      position: relative;
+      background-color: var(--background);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      padding: var(--space-lg) 0 var(--space-md);
+    }
+
+    .title-block > * {
+      padding-inline-end: var(--orb-clearance);
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+      max-width: 18ch;
+    }
+
+    h1 .accent-word {
+      color: var(--secondary);
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: 0 0 var(--space-lg);
+      line-height: 1.5;
+    }
+
+    /* Titelbild rechts unter den drei Kreisen (außerhalb des Textflusses) */
+    .title-image {
+      position: absolute;
+      right: var(--space-lg);
+      top: 6.5rem;
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Chapter Jump Navigation */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background-color: var(--primary-container);
+    }
+
+    .nav-pill.nav-quiz {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .nav-pill.nav-quiz:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Sections */
+    .chapter-section {
+      display: grid;
+      gap: var(--space-xl);
+      padding-top: var(--space-xl);
+      border-top: var(--soft-border);
+    }
+
+    .chapter-section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+      max-width: 68ch;
+    }
+    /* Quiz-Kopf: Bild rechts, über die Zeilen von h2 und Fließtext hinweg */
+    .quiz-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-md);
+    }
+    .quiz-header > .micro-label {
+      grid-column: 1 / -1;
+    }
+    .quiz-header > h2 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+    }
+    .quiz-header > p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+    }
+    .quiz-header > .quiz-title-img {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      justify-self: end;
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Modular Leaf Cards (2 opposite rounded corners, 2 sharp 90deg corners, 1px hairline border, zero shadows) */
+    .leaf-card {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background-color: var(--surface-container-low);
+      box-shadow: var(--elevation);
+    }
+
+    .leaf-card.ochre {
+      background-color: var(--surface-container);
+    }
+
+    .leaf-card.sage {
+      background-color: var(--primary-container);
+      border-radius: var(--leaf-mirror);
+    }
+
+    .leaf-card.ivory {
+      background-color: var(--surface-container-low);
+    }
+
+    .leaf-card.mirror {
+      border-radius: var(--leaf-mirror);
+    }
+
+    /* Nested Off-White Ivory Callout Box */
+    .callout-ivory {
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .callout-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Interactive Controls & Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      box-shadow: var(--elevation);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--secondary-hover);
+      border-color: var(--secondary-hover);
+    }
+
+    .btn-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+      background-color: var(--surface-container-low);
+    }
+
+    .btn-chip.active {
+      background-color: var(--on-surface);
+      color: var(--background);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    input[type="number"] {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      width: 100%;
+      max-width: 150px;
+    }
+
+    /* Section 1: Particle Simulator */
+    .canvas-stage {
+      width: 100%;
+      min-height: 270px;
+      height: 270px;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      display: block;
+    }
+
+    .readout-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    .stat-tile {
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    /* Section 1B: Everyday Examples */
+    .energy-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      text-align: left;
+      width: 100%;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .energy-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .energy-card[aria-expanded="true"] {
+      background-color: var(--primary-container);
+      border-radius: var(--leaf-mirror);
+    }
+
+    .energy-reveal {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--soft-border);
+      font-size: 0.9375rem;
+      display: none;
+    }
+
+    .energy-card[aria-expanded="true"] .energy-reveal {
+      display: block;
+    }
+
+    /* Section 2: Thermometer & Scale Switcher */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .thermo-layout {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .thermo-svg-box {
+      display: flex;
+      justify-content: center;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md) var(--space-sm);
+    }
+
+    .scale-triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+
+    .scale-box {
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .scale-box.highlighted {
+      background-color: var(--surface-container);
+    }
+
+    .scale-num {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Section 3: Heating Race & Climate Chart */
+    .race-bar-track {
+      height: 24px;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      margin: var(--space-xs) 0;
+    }
+
+    .race-bar-fill {
+      height: 100%;
+      width: 20%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      height: 300px;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+    }
+
+    /* Section 4: Flipcards & Phenomenon Interactive Lab */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .flip-card-btn {
+      width: 100%;
+      min-height: 185px;
+      padding: var(--space-lg);
+      text-align: left;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .flip-card-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .flip-card-btn[data-flipped="true"][data-type="conductor"] {
+      background-color: var(--surface-container);
+      border-radius: var(--leaf-mirror);
+    }
+
+    .flip-card-btn[data-flipped="true"][data-type="insulator"] {
+      background-color: var(--primary-container);
+      border-radius: var(--leaf-mirror);
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: var(--on-surface);
+      color: var(--background);
+    }
+
+    .badge-tag.teal {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .badge-tag.ochre {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    .svg-stage {
+      width: 100%;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      background-color: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline);
+      background-color: var(--surface-container);
+    }
+
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--soft-border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Quiz Section: 5 horizontal multiple-choice questions, one at a time */
+    .quiz-shell {
+      background-color: var(--primary-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--ink-border);
+    }
+
+    .quiz-options-horizontal {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .quiz-option-btn {
+      text-align: left;
+      padding: var(--space-lg);
+      min-height: 110px;
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+
+    .quiz-option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-option-btn.selected-correct {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .quiz-option-btn.selected-correct .option-letter {
+      color: var(--on-primary);
+    }
+
+    .quiz-option-btn.selected-wrong {
+      background-color: var(--error-container);
+      color: var(--on-surface);
+      border-color: var(--error);
+    }
+
+    .quiz-option-btn.reveal-correct {
+      background-color: var(--surface-container-low);
+      border: 2px solid var(--primary);
+    }
+
+    .option-letter {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .quiz-feedback-box {
+      background-color: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+    }
+
+    .quiz-feedback-box.visible {
+      display: block;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .site-footer {
+      border-top: var(--soft-border);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .quiz-options-horizontal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .title-block > * {
+        padding-inline-end: 0;
+      }
+      .title-block {
+        background-image: none;
+      }
+      /* Ohne Kreise kein reservierter Streifen: Bild in den Fluss, rechtsbündig */
+      .title-image {
+        position: static;
+        display: block;
+        margin-left: auto;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
+      .thermo-layout {
+        grid-template-columns: 1fr;
+      }
+      .scale-triple-grid {
+        grid-template-columns: 1fr;
+      }
+      .three-grid {
+        grid-template-columns: 1fr;
+      }
+      .quiz-shell {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-progress-track" aria-hidden="true">
+    <div id="reading-progress-fill" class="reading-progress-fill"></div>
+  </div>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="top-utility-row">
+        <span class="micro-label">Physik · Sekundarstufe 1 (7. / 8. Schulstufe)</span>
+        <div class="progress-pill" aria-live="polite">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="reading-progress-text">Lesefortschritt: 0 %</span>
+          <span>·</span>
+          <span id="quiz-mini-score">Quiz: 0 / 5</span>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <span class="hero-kicker">Interaktives Physik-Labor</span>
+        <h1>Wärme, <span class="accent-word">Temperatur</span> &amp; Wärmetransport</h1>
+        <p class="hero-lede">
+          Warum fühlt sich ein Hammerkopf aus Metall eisig an, obwohl er Zimmertemperatur hat? Weshalb steigt warme Luft nach oben — und wie gelangt Sonnenwärme durch das leere Weltall bis auf deine Haut?
+        </p>
+        <img class="title-image"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795284759/ejasdn9dfgxpgshhtxte.png"
+             alt="Person, die in einem Eisblock eingefroren ist"
+             width="398" height="398" loading="eager" decoding="async">
+
+        <nav class="chapter-nav" aria-label="Kapitel-Navigation">
+          <a class="nav-pill" href="#kapitel-1">1. Teilchenmodell</a>
+          <a class="nav-pill" href="#kapitel-2">2. Temperatur &amp; Skalen</a>
+          <a class="nav-pill" href="#kapitel-3">3. Wärmekapazität</a>
+          <a class="nav-pill" href="#kapitel-4">4. Wärmetransport</a>
+          <a class="nav-pill nav-quiz" href="#quiz-bereich">5. Wissens-Check</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- KAPITEL 1 -->
+      <section id="kapitel-1" class="chapter-section" aria-labelledby="h-kapitel-1">
+        <div class="section-header">
+          <span class="micro-label">Kapitel 01 · Das Teilchenmodell</span>
+          <h2 id="h-kapitel-1">Wärme ist unsichtbare Bewegung</h2>
+          <p>
+            Jeder Stoff um dich herum — ob Eiswürfel, Holztisch oder Luft — besteht aus winzigen, für das Auge unsichtbaren Teilchen (Atomen und Molekülen). Diese Teilchen stehen fast nie still: Sie zittern, schwingen oder flitzen durcheinander.
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <div class="leaf-card ochre">
+            <span class="micro-label">Interaktion 1A · Teilchen-Simulator</span>
+            <h3>Schau den Teilchen beim Zittern zu</h3>
+            <p>
+              Verändere die Temperatur mit dem Schieberegler und beobachte, was mit der ungeordneten Bewegung der Teilchen geschieht.
+            </p>
+
+            <canvas id="particle-canvas" class="canvas-stage" aria-label="Animation der Teilchenbewegung in Abhängigkeit von der Temperatur"></canvas>
+
+            <div class="readout-row">
+              <div class="stat-tile">
+                <span class="micro-label">Temperatur</span>
+                <span id="sim-temp-c" class="stat-value">20 °C</span>
+              </div>
+              <div class="stat-tile">
+                <span class="micro-label">Absolute Temperatur</span>
+                <span id="sim-temp-k" class="stat-value">293,15 K</span>
+              </div>
+              <div class="stat-tile">
+                <span class="micro-label">Bewegung</span>
+                <span id="sim-speed-label" class="stat-value">Mittel</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="particle-slider">Temperatur einstellen (-273,15 °C bis 100 °C)</label>
+              <input type="range" id="particle-slider" min="-273.15" max="100" step="0.05" value="20" oninput="updateParticleTemp(this.value)">
+            </div>
+
+            <div class="btn-row" style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-chip" onclick="setParticlePreset(-273.15)">Nullpunkt (-273,15 °C)</button>
+              <button type="button" class="btn btn-chip" onclick="setParticlePreset(0)">Eis (0 °C)</button>
+              <button type="button" class="btn btn-chip" onclick="setParticlePreset(20)">Zimmer (20 °C)</button>
+              <button type="button" class="btn btn-chip" onclick="setParticlePreset(85)">Heißer Tee (85 °C)</button>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-lg);">
+            <div class="leaf-card sage">
+              <span class="micro-label">Merksatz</span>
+              <h3>Je schneller die Teilchen, desto wärmer der Körper</h3>
+              <p>
+                <strong>Wärme</strong> ist in der Physik nichts Stoffliches, sondern die <strong>ungeordnete Bewegungsenergie</strong> der Teilchen eines Körpers.
+              </p>
+              <p>
+                Führst du einem Körper Energie zu, bewegen sich seine Atome und Moleküle heftiger — die Temperatur steigt. Entziehst du Wärme, werden sie langsamer.
+              </p>
+            </div>
+
+            <div class="callout-ivory">
+              <div class="callout-title">
+                <i data-lucide="zap" width="16" height="16" aria-hidden="true"></i>
+                <span>Wichtige Erkenntnis</span>
+              </div>
+              <p>
+                Dass Wärme keine geheimnisvolle Flüssigkeit ist, sondern eine Form von Energie (gemessen in <strong>Joule</strong>), wurde erst im 19. Jahrhundert endgültig bewiesen. Deshalb kann jede andere Energieform — zum Beispiel Bewegungsenergie oder elektrische Energie — in Wärmeenergie umgewandelt werden.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="micro-label">Interaktion 1B · Alltagswissen aufdecken</span>
+          <h3>Wo aus Bewegung oder Strom plötzlich Wärme entsteht</h3>
+          <p>Klicke auf eines der drei Alltagsbeispiele, um die Energie-Umwandlungskette sichtbar zu machen:</p>
+
+          <div class="three-grid" style="margin-top: var(--space-md);">
+            <button type="button" class="energy-card" aria-expanded="false" onclick="toggleEnergyCard(this)">
+              <span class="badge-tag">Beispiel 1</span>
+              <strong>Kalte Hände aneinanderreiben</strong>
+              <span class="micro-label">Klicken zum Aufdecken</span>
+              <div class="energy-reveal">
+                <strong>Bewegungsenergie → Wärme:</strong> Durch die Reibung werden die Teilchen an der Hautoberfläche angestoßen und beginnen schneller zu schwingen. Deine Hände werden warm.
+              </div>
+            </button>
+
+            <button type="button" class="energy-card" aria-expanded="false" onclick="toggleEnergyCard(this)">
+              <span class="badge-tag teal">Beispiel 2</span>
+              <strong>Laufender Elektromotor</strong>
+              <span class="micro-label">Klicken zum Aufdecken</span>
+              <div class="energy-reveal">
+                <strong>Elektrische Energie → Bewegung + Wärme:</strong> Ein Elektromotor soll zwar etwas antreiben, aber durch Reibung und elektrischen Widerstand entsteht nebenbei auch Wärmeenergie — das Gehäuse wird warm.
+              </div>
+            </button>
+
+            <button type="button" class="energy-card" aria-expanded="false" onclick="toggleEnergyCard(this)">
+              <span class="badge-tag ochre">Beispiel 3</span>
+              <strong>Fahrradbremse &amp; Meteorit</strong>
+              <span class="micro-label">Klicken zum Aufdecken</span>
+              <div class="energy-reveal">
+                <strong>Bewegungsenergie → Wärme:</strong> Beim Bremsen wird die Bewegungsenergie des Fahrrads durch Reibung in Wärme umgewandelt — die Bremsscheibe wird heiß. Genauso verglüht ein schneller Meteorit in der Erdatmosphäre.
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KAPITEL 2 -->
+      <section id="kapitel-2" class="chapter-section" aria-labelledby="h-kapitel-2">
+        <div class="section-header">
+          <span class="micro-label">Kapitel 02 · Temperaturmessung &amp; Skalen</span>
+          <h2 id="h-kapitel-2">Wärme vs. Temperatur — und wie wir genau messen</h2>
+          <p>
+            Im Alltag verwechseln wir „Wärme“ und „Temperatur“ oft. In der Physik bezeichnen beide Wörter aber zwei völlig verschiedene Dinge — und unsere eigene Haut kann uns beim Schätzen gewaltig täuschen.
+          </p>
+        </div>
+
+        <!-- Interaktion 2B: Wärme vs. Temperatur + Keller-Täuschung -->
+        <div class="equal-grid">
+          <div class="leaf-card ochre">
+            <span class="micro-label">Interaktion 2A · Wärme vs. Temperatur</span>
+            <h3>Das Badewannen-Rätsel</h3>
+            <p>
+              Vergleiche eine kleine Tasse heißen Tee (<strong>80 °C</strong>, 0,2 Liter) mit einer großen Badewanne voller Badewasser (<strong>38 °C</strong>, 150 Liter). Was stimmt?
+            </p>
+            <div class="btn-row" style="margin: var(--space-md) 0;">
+              <button type="button" class="btn btn-primary" id="btn-bath-temp" onclick="showBathComparison('temp')">Wo bewegen sich Teilchen schneller?</button>
+              <button type="button" class="btn btn-secondary" id="btn-bath-heat" onclick="showBathComparison('heat')">Wo steckt mehr Wärmeenergie?</button>
+            </div>
+            <div id="bath-result" class="callout-ivory">
+              <div class="callout-title">Wähle eine Frage oben</div>
+              <p>Entdecke den Unterschied zwischen der Temperatur (Geschwindigkeit einzelner Teilchen) und der Wärmeenergie (Gesamtenergie aller Teilchen).</p>
+            </div>
+          </div>
+
+          <div class="leaf-card sage">
+            <span class="micro-label">Wahrnehmung vs. Messung</span>
+            <h3>Warum unser Körper kein Thermometer ist</h3>
+            <p>
+              Stell dir einen Keller vor, in dem das ganze Jahr über exakt <strong>12 °C</strong> herrschen. Kommst du im Hochsommer von 32 °C draußen hinein, fühlt sich der Keller eisig kühl an. Kommst du im Winter von -5 °C Schnee hinein, wirkt derselbe Keller plötzlich wohlig warm!
+            </p>
+            <div class="callout-ivory" style="margin-top: var(--space-md);">
+              <div class="callout-title">Merke</div>
+              <p>
+                Unsere Haut spürt immer nur <strong>Wärmeunterschiede</strong> (ob Wärme zufließt oder abfließt) — für exakte Wissenschaft brauchen wir Messgeräte: <strong>Thermometer</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interaktion 2B: Thermometer & Skalen-Umrechner -->
+        <div class="leaf-card ivory">
+          <span class="micro-label">Interaktion 2B · Temperaturskalen &amp; Flüssigkeitsthermometer</span>
+          <h3>Drei Skalen, eine Physik — interaktiver Umrechner</h3>
+          <p>
+            Wähle oben eine Skala aus, um ihre Geschichte und Fixpunkte zu sehen, und bewege den Regler (oder tippe direkt eine Zahl ein), um zu beobachten, wie sich das Flüssigkeitsthermometer ausdehnt.
+          </p>
+
+          <div class="tab-bar" role="tablist" aria-label="Temperaturskalen">
+            <button type="button" role="tab" class="tab-btn" aria-selected="true" id="tab-celsius" onclick="selectScaleTab('celsius')">Celsius-Skala (°C)</button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" id="tab-kelvin" onclick="selectScaleTab('kelvin')">Kelvin-Skala (K)</button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="false" id="tab-fahrenheit" onclick="selectScaleTab('fahrenheit')">Fahrenheit-Skala (°F)</button>
+          </div>
+
+          <div id="scale-info-box" class="callout-ivory" style="margin-bottom: var(--space-lg);">
+            <div class="callout-title">Celsius-Skala — Alltag &amp; Europa</div>
+            <p>
+              Bei normalem Luftdruck auf Meeresniveau legte man zwei klare Fixpunkte von Wasser fest: Den <strong>Schmelzpunkt</strong> von Eis bei <strong>0 °C</strong> und den <strong>Siedepunkt</strong> von Wasser bei <strong>100 °C</strong>. Der Abstand dazwischen wird in 100 gleiche Grade geteilt.
+            </p>
+          </div>
+
+          <div class="thermo-layout">
+            <div class="thermo-svg-box">
+              <svg width="86" height="260" viewBox="0 0 86 260" aria-label="Schematisches Flüssigkeitsthermometer">
+                <!-- Scale ticks -->
+                <line x1="56" y1="30" x2="68" y2="30" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="71" y="34" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface)">100°</text>
+                <line x1="56" y1="80" x2="64" y2="80" stroke="var(--outline-variant)" stroke-width="1"/>
+                <line x1="56" y1="130" x2="68" y2="130" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="71" y="134" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface)">0°</text>
+                <line x1="56" y1="180" x2="64" y2="180" stroke="var(--outline-variant)" stroke-width="1"/>
+                <!-- Outer glass tube -->
+                <rect x="33" y="16" width="16" height="190" rx="8" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                <circle cx="41" cy="222" r="20" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                <!-- Inner red/terracotta liquid column -->
+                <rect id="thermo-liquid-col" x="37" y="110" width="8" height="104" rx="4" fill="var(--secondary)"/>
+                <circle cx="41" cy="222" r="15" fill="var(--secondary)"/>
+              </svg>
+            </div>
+
+            <div>
+              <div class="scale-triple-grid">
+                <div class="scale-box" id="box-c">
+                  <span class="micro-label">Celsius</span>
+                  <div id="out-c" class="scale-num">20,0 °C</div>
+                </div>
+                <div class="scale-box" id="box-k">
+                  <span class="micro-label">Kelvin (Physik)</span>
+                  <div id="out-k" class="scale-num">293,15 K</div>
+                </div>
+                <div class="scale-box" id="box-f">
+                  <span class="micro-label">Fahrenheit (USA)</span>
+                  <div id="out-f" class="scale-num">68,0 °F</div>
+                </div>
+              </div>
+
+              <div class="split-grid" style="align-items: end; margin-bottom: var(--space-md);">
+                <div class="control-group">
+                  <label class="control-label" for="thermo-slider">Temperatur in °C verschieben</label>
+                  <input type="range" id="thermo-slider" min="-273.15" max="120" step="0.5" value="20" oninput="syncThermoFromSlider(this.value)">
+                </div>
+                <div class="control-group">
+                  <label class="control-label" for="thermo-number">Exakter Wert (°C)</label>
+                  <input type="number" id="thermo-number" min="-273.15" max="120" step="0.5" value="20" oninput="syncThermoFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-chip" onclick="setThermoPreset(-273.15)">Absoluter Nullpunkt (0 K)</button>
+                <button type="button" class="btn btn-chip" onclick="setThermoPreset(0)">Schmelzpunkt (0 °C)</button>
+                <button type="button" class="btn btn-chip" onclick="setThermoPreset(37)">Körpertemperatur (37 °C)</button>
+                <button type="button" class="btn btn-chip" onclick="setThermoPreset(100)">Siedepunkt (100 °C)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-grid" style="margin-top: var(--space-lg);">
+            <div class="callout-ivory">
+              <div class="callout-title">So funktioniert ein Flüssigkeitsthermometer</div>
+              <p>
+                Im Glasröhrchen steckt meist gefärbter Alkohol. Wird das Thermometer wärmer, bewegen sich die Flüssigkeitsteilchen heftiger und brauchen mehr Platz — die Flüssigkeit <strong>dehnt sich aus</strong> und steigt im engen Steigrohr nach oben. Wird es kälter, zieht sie sich zusammen und sinkt.
+              </p>
+            </div>
+            <div class="callout-ivory">
+              <div class="callout-title">Die Logik hinter Kelvin (0 K = -273,15 °C)</div>
+              <p>
+                In der Physik beginnt die Kelvin-Skala beim <strong>absoluten Nullpunkt</strong>: Tiefer als <strong>-273,15 °C (0 K)</strong> geht es im ganzen Universum nicht, weil dort alle Teilchen stillstehen. Darum gibt es bei Kelvin keine Minusgrade. Umrechnung: <strong>T (K) = ϑ (°C) + 273,15</strong> (ohne „Grad“, einfach „Kelvin“!).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KAPITEL 3 -->
+      <section id="kapitel-3" class="chapter-section" aria-labelledby="h-kapitel-3">
+        <div class="section-header">
+          <span class="micro-label">Kapitel 03 · Spezifische Wärmekapazität</span>
+          <h2 id="h-kapitel-3">Warum Wasser Wärme speichert wie ein Riesenschwamm</h2>
+          <p>
+            Stell dir einen heißen Sommertag am Meer vor: Der Sandstrand wird brennend heiß, sodass man kaum barfuß laufen kann. Das Meerwasser direkt daneben bleibt aber angenehm kühl — obwohl beide genau die gleiche Sonnenstrahlung abbekommen!
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <div class="leaf-card ochre">
+            <span class="micro-label">Interaktion 3A · Stoff-Vergleich im Labor</span>
+            <h3>Das Aufheiz- &amp; Abkühl-Rennen</h3>
+            <p>
+              Wir führen exakt gleich viel Wärmeenergie pro Sekunde zu (jeweils 1 Kilogramm <strong>Kupfer</strong>, <strong>Sand</strong> und <strong>Wasser</strong>). Beobachte, welcher Stoff seine Temperatur am schnellsten ändert!
+            </p>
+
+            <div style="display: grid; gap: var(--space-md); margin: var(--space-md) 0;">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                  <span>Kupfer (Metall)</span>
+                  <span id="race-val-copper" class="stat-value" style="font-size: 1rem;">20 °C</span>
+                </div>
+                <div class="race-bar-track">
+                  <div id="race-bar-copper" class="race-bar-fill" style="background-color: var(--secondary); width: 10%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                  <span>Trockener Sand</span>
+                  <span id="race-val-sand" class="stat-value" style="font-size: 1rem;">20 °C</span>
+                </div>
+                <div class="race-bar-track">
+                  <div id="race-bar-sand" class="race-bar-fill" style="background-color: var(--warning); width: 10%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                  <span>Wasser</span>
+                  <span id="race-val-water" class="stat-value" style="font-size: 1rem;">20 °C</span>
+                </div>
+                <div class="race-bar-track">
+                  <div id="race-bar-water" class="race-bar-fill" style="background-color: var(--primary); width: 10%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" onclick="stepHeatingRace(1)">+ Wärme zuführen</button>
+              <button type="button" class="btn btn-primary" onclick="stepHeatingRace(-1)">Abkühlen lassen</button>
+              <button type="button" class="btn" onclick="resetHeatingRace()">Zurücksetzen (20 °C)</button>
+            </div>
+            <p id="race-comment" style="margin-top: var(--space-md); font-size: 0.9375rem;">
+              Startzustand: Alle drei Stoffe haben 20 °C Zimmertemperatur. Klicke auf „+ Wärme zuführen“!
+            </p>
+          </div>
+
+          <div style="display: grid; gap: var(--space-lg);">
+            <div class="leaf-card sage">
+              <span class="micro-label">Physikalisches Konzept</span>
+              <h3>Was bedeutet „Wärmekapazität“?</h3>
+              <p>
+                Verschiedene Stoffe brauchen für die gleiche Temperaturerhöhung unterschiedlich viel Wärmeenergie. Diese Eigenschaft heißt <strong>spezifische Wärmekapazität</strong>.
+              </p>
+              <p>
+                <strong>Wasser</strong> hat eine außergewöhnlich hohe Wärmekapazität: Es braucht etwa fünfmal mehr Energie als Sand und mehr als zehnmal so viel wie Kupfer, um sich um 1 Grad zu erwärmen. Umgekehrt gibt warmes Wasser seine gespeicherte Energie nachts nur sehr langsam wieder ab.
+              </p>
+            </div>
+
+            <div class="callout-ivory">
+              <div class="callout-title">
+                <i data-lucide="fish" width="16" height="16" aria-hidden="true"></i>
+                <span>Überlebenswichtig für Fische &amp; Wasserpflanzen</span>
+              </div>
+              <p>
+                Weil sich Seen, Flüsse und Meere dank der hohen Wärmekapazität des Wassers im Sommer nicht blitzschnell überhitzen und im Winter nicht sofort durchfrieren, haben Fische und Wasserpflanzen genügend Zeit, sich an die Jahreszeiten anzupassen.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interaktion 3B: Ozeanisches vs. Kontinentales Klima (Dublin vs. Wien) -->
+        <div class="leaf-card ivory">
+          <span class="micro-label">Interaktion 3B · Lebenswelt-Beispiel</span>
+          <h3>Warum Dublin milde Winter hat — und Wien heiße Sommer &amp; kalte Winter</h3>
+          <p>
+            Beide Städte liegen auf einem ähnlichen Breitengrad in Europa (Dublin auf ca. 53° N, Wien auf ca. 48° N). Trotzdem ist ihr Klima völlig verschieden. Erkunde die Jahreskurve und klicke auf die Jahreszeiten-Filter!
+          </p>
+
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-chip active" id="climate-all" onclick="highlightClimateSeason('all')">Ganzes Jahr</button>
+            <button type="button" class="btn btn-chip" id="climate-winter" onclick="highlightClimateSeason('winter')">Winter (Jänner)</button>
+            <button type="button" class="btn btn-chip" id="climate-summer" onclick="highlightClimateSeason('summer')">Sommer (Juli)</button>
+          </div>
+
+          <div class="split-grid">
+            <div class="chart-container">
+              <canvas id="climate-chart" aria-label="Vergleich der monatlichen Durchschnittstemperaturen von Dublin und Wien"></canvas>
+            </div>
+
+            <div style="display: grid; gap: var(--space-md);">
+              <div id="climate-explanation" class="callout-ivory">
+                <div class="callout-title">Ozeanisches vs. Kontinentales Klima</div>
+                <p>
+                  <strong>Dublin (Ozeanisches Klima):</strong> Der Atlantik speichert im Sommer riesige Mengen Wärme und gibt sie im Winter langsam an die Luft ab. Ergebnis: <strong>Milde Winter (~5 °C) und kühle Sommer (~16 °C)</strong>.
+                </p>
+                <p>
+                  <strong>Wien (Kontinentales Klima):</strong> Fernab vom Meer erwärmt sich die Landmasse (Boden und Gestein haben eine viel kleinere Wärmekapazität als Wasser) im Sommer rasch und kühlt im Winter stark aus. Ergebnis: <strong>Heiße Sommer (~22 °C) und kalte Winter (~0 °C)</strong>.
+                </p>
+              </div>
+              <div class="readout-row" style="margin: 0;">
+                <div class="stat-tile">
+                  <span class="micro-label">Schwankung Dublin</span>
+                  <span class="stat-value" style="color: var(--primary);">~11 °C</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="micro-label">Schwankung Wien</span>
+                  <span class="stat-value" style="color: var(--secondary);">~22 °C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KAPITEL 4 -->
+      <section id="kapitel-4" class="chapter-section" aria-labelledby="h-kapitel-4">
+        <div class="section-header">
+          <span class="micro-label">Kapitel 04 · Die 3 Arten des Wärmetransports</span>
+          <h2 id="h-kapitel-4">Wie Wärme wandert: Leitung, Strömung und Strahlung</h2>
+          <p>
+            Wärme bleibt selten an einem Ort — sie wandert immer vom wärmeren zum kälteren Körper. Dafür gibt es in der Natur genau drei verschiedene Transportwege.
+          </p>
+        </div>
+
+        <!-- Überblickstabelle -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transportart</th>
+                <th>Wo funktioniert sie?</th>
+                <th>Was passiert mit den Teilchen?</th>
+                <th>Typisches Beispiel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Wärmeleitung</strong> (Konduktion)</td>
+                <td>Vor allem in Festkörpern (Metalle besonders gut)</td>
+                <td>Teilchen stoßen Nachbarn an, bleiben aber am Ort</td>
+                <td>Metalllöffel im heißen Tee, Bratpfanne</td>
+              </tr>
+              <tr>
+                <td><strong>2. Wärmeströmung</strong> (Konvektion)</td>
+                <td>Nur in Flüssigkeiten und Gasen</td>
+                <td>Warme Teilchen strömen als Ganzes nach oben (Dichteunterschied)</td>
+                <td>Heizkörper im Zimmer, Weihnachtspyramide, Lagerfeuer</td>
+              </tr>
+              <tr>
+                <td><strong>3. Wärmestrahlung</strong> (Infrarot)</td>
+                <td>Überall — sogar im leeren Vakuum!</td>
+                <td>Keine Teilchen nötig (elektromagnetische Wellen)</td>
+                <td>Sonnenwärme im All, Thermokamera, Kaminfeuer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4.1 WÄRMELEITUNG -->
+        <div style="display: grid; gap: var(--space-lg);">
+          <div>
+            <span class="micro-label">Transportweg 01 · Wärmeleitung (Konduktion)</span>
+            <h3>Teilchen-Staffellauf ohne Platzwechsel — und das „Elektronengas“</h3>
+            <p>
+              Steckt ein Metalllöffel im heißen Tee, wird auch sein oberes Ende bald heiß. Die Teilchen am heißen Ende zittern heftiger und geben diesen Schwung durch Stöße an ihre Nachbarteilchen weiter — genau wie bei einer Reihe Dominosteine. Die Atome selbst wandern dabei <strong>nicht</strong> durch den Löffel!
+            </p>
+            <p>
+              Warum leiten <strong>Metalle</strong> (Kupfer, Silber, Aluminium, Stahl) Wärme so extrem gut? In Metallen gibt es zusätzlich frei bewegliche Elektronen — das sogenannte <strong>„Elektronengas“</strong>. Diese winzigen Elektronen flitzen zwischen den Metallatomen umher und tragen die Bewegungsenergie blitzschnell weiter. Bei Holz, Kunststoff oder eingeschlossener Luft fehlen solche freien Elektronen: Sie sind <strong>schlechte Wärmeleiter (Wärmeisolatoren)</strong>.
+            </p>
+          </div>
+
+          <!-- Interaktion 4A: Flipcards Leiter vs. Isolator -->
+          <div>
+            <span class="micro-label">Interaktion 4A · Flipcards</span>
+            <h3>Guter Wärmeleiter oder Isolator? Tippe zum Umdrehen!</h3>
+            <div class="flip-grid" style="margin-top: var(--space-md);">
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="conductor" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 1 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Kupferboden einer Bratpfanne</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="insulator" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 2 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Holzlöffel im Kochtopf</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="insulator" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 3 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Eingeschlossene Luft in Daunen &amp; Styropor</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="conductor" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 4 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Aluminium-Kühlkörper im PC</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="insulator" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 5 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Kunststoffgriff am Wasserkocher</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+
+              <button type="button" class="flip-card-btn" data-flipped="false" data-type="insulator" onclick="toggleFlipCard(this)">
+                <span class="micro-label">Karte 6 · Klick zum Umdrehen</span>
+                <strong style="font-size: 1.15rem;">Fensterglas mit Luftzwischenraum</strong>
+                <span class="flip-answer">Was steckt dahinter?</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interaktion 4B: Das Hammer-Rätsel -->
+          <div class="leaf-card ochre">
+            <span class="micro-label">Interaktion 4B · Phänomen-Entdecker</span>
+            <h3>Das Hammer-Rätsel: Warum fühlt sich Metall kälter an als Holz?</h3>
+            <p>
+              Ein Hammer liegt schon seit Stunden in einem <strong>20 °C</strong> warmen Zimmer. Du greifst gleichzeitig links an den <strong>Holzstiel</strong> und rechts an den <strong>Metallkopf</strong>. Beide haben exakt 20 °C — aber was spürst du?
+            </p>
+            <div class="btn-row" style="margin: var(--space-md) 0;">
+              <button type="button" class="btn" onclick="solveHammerRiddle('wood')">Der Holzstiel fühlt sich kälter an</button>
+              <button type="button" class="btn btn-primary" onclick="solveHammerRiddle('metal')">Der Metallkopf fühlt sich kälter an</button>
+              <button type="button" class="btn" onclick="solveHammerRiddle('same')">Beide fühlen sich exakt gleich warm an</button>
+            </div>
+            <div id="hammer-feedback" class="callout-ivory">
+              <div class="callout-title">Tippe auf deine Vermutung</div>
+              <p>Achte darauf, wie viel Wärme deine 37 °C warme Hand pro Sekunde an das Material verliert!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.2 WÄRMESTRÖMUNG -->
+        <div class="split-grid">
+          <div style="display: grid; gap: var(--space-md);">
+            <span class="micro-label">Transportweg 02 · Wärmeströmung (Konvektion)</span>
+            <h3>Warum warme Luft steigt — und Rauch dich verfolgt</h3>
+            <p>
+              In Flüssigkeiten und Gasen sind die Teilchen frei beweglich. Wird Luft (zum Beispiel über einer Kerze oder einem Heizkörper) erwärmt, dehnt sie sich aus. Dadurch enthält ein Kubikmeter warmer Luft weniger Teilchen als kalte Luft: Sie hat eine geringere Dichte, ist also <strong>spezifisch leichter und steigt nach oben</strong>.
+            </p>
+            <p>
+              <strong>Weihnachtspyramide:</strong> Die heiße Luft über den Kerzen strömt nach oben und dreht die Flügelräder. <strong>Heizkörper im Zimmer:</strong> Warme Luft steigt auf, wandert an der Decke entlang, kühlt dort ab und sinkt wieder hinunter — eine stetige Luftzirkulation.
+            </p>
+            <p>
+              <strong>Der Lagerfeuer-Effekt:</strong> Über dem Feuer steigt heiße Luft steil nach oben und saugt von allen Seiten kalte Frischluft nach. Sitzt du nah am Feuer, blockiert dein Körper diese Frischluftzufuhr aus deiner Richtung. Hinter dir entsteht ein kleiner Unterdruck — und die Luft drückt Rauch und Hitze genau zu dir!
+            </p>
+          </div>
+
+          <div class="leaf-card sage">
+            <span class="micro-label">Interaktion 4C · Konvektions-Labor</span>
+            <h3>Wärmeströmung umschalten</h3>
+            <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+              <button type="button" class="btn btn-chip active" id="conv-room-btn" onclick="setConvectionScene('room')">Zimmerheizung</button>
+              <button type="button" class="btn btn-chip" id="conv-fire-btn" onclick="setConvectionScene('fire')">Lagerfeuer-Effekt</button>
+            </div>
+
+            <div class="svg-stage">
+              <svg id="convection-svg" viewBox="0 0 360 220" width="100%" aria-label="Schematische Darstellung der Wärmeströmung"></svg>
+            </div>
+
+            <p id="convection-caption" style="margin-top: var(--space-md); font-size: 0.9375rem;">
+              <strong>Zimmerheizung:</strong> Warme Luft (terrakotta) steigt über dem Heizkörper auf, kühlt an der kalten Fensterwand ab und sinkt (petrol) wieder zum Boden zurück.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4.3 WÄRMESTRAHLUNG -->
+        <div class="leaf-card ivory">
+          <span class="micro-label">Transportweg 03 · Wärmestrahlung (Infrarotstrahlung)</span>
+          <h3>Ohne ein einziges Teilchen durch das Weltall</h3>
+          <p>
+            Zwischen der Sonne und der Erde liegen rund <strong>150 Millionen Kilometer</strong> fast völlig leeres Vakuum. Weder Wärmeleitung noch Wärmeströmung können diesen leeren Raum überbrücken. Trotzdem wärmt uns die Sonne jeden Tag — durch <strong>Wärmestrahlung</strong>. Sie besteht aus elektromagnetischen Wellen (vor allem <strong>Infrarotstrahlung</strong>), die sich mit Lichtgeschwindigkeit ausbreiten.
+          </p>
+
+          <div class="split-grid" style="margin-top: var(--space-lg);">
+            <!-- Interaktion 4D: Absorption vs. Reflexion -->
+            <div class="callout-ivory">
+              <span class="micro-label">Interaktion 4D · Oberflächentest</span>
+              <h3>Dunkel vs. Hell in der Sonne</h3>
+              <p>Schalte die Oberfläche unter der prallen Sonne um:</p>
+              <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+                <button type="button" class="btn btn-chip active" id="surf-dark-btn" onclick="setSurfaceMode('dark')">Schwarzes, mattes T-Shirt</button>
+                <button type="button" class="btn btn-chip" id="surf-light-btn" onclick="setSurfaceMode('light')">Weißes, glänzendes T-Shirt</button>
+              </div>
+              <div id="surface-result" style="display: grid; gap: var(--space-sm);">
+                <svg id="surface-svg" viewBox="0 0 320 130" width="100%" aria-label="Absorption und Reflexion von Wärmestrahlung"></svg>
+                <p id="surface-text" style="font-size: 0.9375rem;">
+                  <strong>Starke Absorption:</strong> Dunkle, matte Flächen schlucken (absorbieren) einen Großteil der Wärmestrahlung und heizen sich sehr schnell auf.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interaktion 4E: Thermokamera & Tierwelt -->
+            <div class="callout-ivory">
+              <span class="micro-label">Interaktion 4E · Infrarot-Blick</span>
+              <h3>Thermokamera &amp; tierische Wärmesensoren</h3>
+              <p>Jeder warme Körper sendet Infrarotstrahlung aus — für unsere Augen unsichtbar, aber für Technik und manche Tiere klar erkennbar:</p>
+              <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+                <button type="button" class="btn btn-chip active" id="ir-normal-btn" onclick="setIrMode('normal')">Menschliches Auge</button>
+                <button type="button" class="btn btn-chip" id="ir-thermo-btn" onclick="setIrMode('thermo')">Thermokamera / Grubenotter</button>
+              </div>
+              <svg id="ir-svg" viewBox="0 0 320 130" width="100%" aria-label="Vergleich zwischen normaler Sicht und Wärmebildkamera"></svg>
+              <p id="ir-text" style="font-size: 0.9375rem; margin-top: var(--space-sm);">
+                <strong>Normalansicht:</strong> Ohne spezielles Gerät siehst du eine Person mit einer heißen Tasse Tee einfach in ihren normalen Farben.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WISSENS-CHECK / QUIZ -->
+      <section id="quiz-bereich" class="chapter-section" aria-labelledby="h-quiz">
+        <div class="section-header quiz-header">
+          <span class="micro-label">Wissens-Check · 5 Fragen</span>
+          <h2 id="h-quiz">Teste dein Physik-Wissen!</h2>
+          <p>
+            Beantworte die fünf Fragen Schritt für Schritt. Zu jeder Antwortmöglichkeit bekommst du sofort eine individuelle Rückmeldung.
+          </p>
+          <img class="quiz-title-img"
+               src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795285035/f5fq6ppirpggk0w1mxsw.png"
+               alt="Person mit fragendem Blick und Fragezeichen"
+               width="398" height="398" loading="eager" decoding="async">
+        </div>
+
+        <div class="quiz-shell" id="quiz-container">
+          <div class="quiz-topbar">
+            <span id="quiz-step-label" class="micro-label" style="color: var(--on-primary-container);">Frage 1 von 5</span>
+            <span id="quiz-score-label" class="progress-pill">Punkte: 0 / 5</span>
+          </div>
+
+          <div id="quiz-body">
+            <h3 id="quiz-question-text" style="font-size: 1.35rem; margin-bottom: var(--space-lg);">Lade Frage …</h3>
+            <div id="quiz-options-grid" class="quiz-options-horizontal" role="radiogroup" aria-labelledby="quiz-question-text"></div>
+          </div>
+
+          <div id="quiz-feedback" class="quiz-feedback-box" aria-live="polite">
+            <div id="quiz-feedback-title" class="callout-title">Rückmeldung</div>
+            <p id="quiz-feedback-text"></p>
+          </div>
+
+          <div class="quiz-footer">
+            <button type="button" class="btn" id="quiz-restart-btn" onclick="restartQuiz()" style="display: none;">Quiz neu starten</button>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuizQuestion()" disabled>Nächste Frage →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Inhalte erstellt nach Grundlagen aus SchuBu Physik 4, „Wärme und Wärmetransport“ sowie „Temperaturmessung“.</span>
+      <span>Physik Sekundarstufe 1 · Interaktives Lernmodul</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // ---------- GLOBAL STATE ----------
+    let appState = {
+      currentQuestion: 0,
+      score: 0,
+      answeredQuestions: {},
+      climateSeason: 'all',
+      convectionScene: 'room',
+      surfaceMode: 'dark',
+      irMode: 'normal',
+      thermoC: 20,
+      particleC: 20
+    };
+
+    // ---------- COLOR TOKENS FOR CANVAS / CHARTS ----------
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // ---------- READING PROGRESS BAR ----------
+    function updateReadingProgress() {
+      const docEl = document.documentElement;
+      const scrollTop = window.scrollY || docEl.scrollTop;
+      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+
+      const fill = document.getElementById('reading-progress-fill');
+      const text = document.getElementById('reading-progress-text');
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = `Lesefortschritt: ${pct} %`;
+    }
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
+    // ---------- PERSISTENCE HELPERS ----------
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore persistence failure silently in standalone view
+        }
+      }
+    }
+
+    // ---------- 1A: PARTICLE CANVAS SIMULATOR ----------
+    let particles = [];
+    let particleAnimId = null;
+
+    function initParticles(canvas) {
+      const w = canvas.width;
+      const h = canvas.height;
+      particles = [];
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        particles.push({
+          x: 20 + Math.random() * (w - 40),
+          y: 20 + Math.random() * (h - 40),
+          vx: Math.cos(angle),
+          vy: Math.sin(angle),
+          r: 7 + (i % 3) * 1.5,
+          hot: i % 4 === 0
+        });
+      }
+    }
+
+    function renderParticleLoop() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.max(240, canvas.clientWidth);
+      const targetH = Math.max(220, canvas.clientHeight);
+      if (canvas.width !== Math.round(targetW * dpr) || canvas.height !== Math.round(targetH * dpr)) {
+        canvas.width = Math.round(targetW * dpr);
+        canvas.height = Math.round(targetH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (particles.length === 0) initParticles(canvas);
+      }
+
+      const w = targetW;
+      const h = targetH;
+      const bg = getToken('--surface-container-low');
+      const primary = getToken('--primary');
+      const secondary = getToken('--secondary');
+      const outline = getToken('--outline');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const kelvin = Math.max(0, appState.particleC + 273.15);
+      // Speed proportional to sqrt(kelvin) for realistic kinetic feel
+      const speedFactor = kelvin <= 0.05 ? 0 : (Math.sqrt(kelvin) / 5.2);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx * speedFactor;
+        p.y += p.vy * speedFactor;
+
+        if (p.x - p.r < 4) { p.x = 4 + p.r; p.vx = Math.abs(p.vx); }
+        if (p.x + p.r > w - 4) { p.x = w - 4 - p.r; p.vx = -Math.abs(p.vx); }
+        if (p.y - p.r < 4) { p.y = 4 + p.r; p.vy = Math.abs(p.vy); }
+        if (p.y + p.r > h - 4) { p.y = h - 4 - p.r; p.vy = -Math.abs(p.vy); }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.hot ? secondary : primary;
+        ctx.fill();
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = outline;
+        ctx.stroke();
+      }
+
+      particleAnimId = requestAnimationFrame(renderParticleLoop);
+    }
+
+    function updateParticleTemp(val) {
+      const c = parseFloat(val);
+      if (Number.isNaN(c)) return;
+      appState.particleC = Math.max(-273.15, Math.min(100, c));
+      const k = Math.max(0, appState.particleC + 273.15);
+
+      const cEl = document.getElementById('sim-temp-c');
+      const kEl = document.getElementById('sim-temp-k');
+      const sEl = document.getElementById('sim-speed-label');
+      if (cEl) cEl.textContent = `${appState.particleC.toFixed(1).replace('.', ',')} °C`;
+      if (kEl) kEl.textContent = `${k.toFixed(2).replace('.', ',')} K`;
+
+      let speedText = `Mittel`;
+      if (k <= 0.1) speedText = `Stillstand (0 K)`;
+      else if (appState.particleC < -50) speedText = `Sehr langsam`;
+      else if (appState.particleC < 10) speedText = `Langsam`;
+      else if (appState.particleC < 45) speedText = `Mittel`;
+      else speedText = `Sehr schnell`;
+      if (sEl) sEl.textContent = speedText;
+
+      persistState();
+    }
+
+    function setParticlePreset(val) {
+      const slider = document.getElementById('particle-slider');
+      if (slider) slider.value = val;
+      updateParticleTemp(val);
+    }
+
+    // ---------- 1B: ENERGY TRANSFORMATION CARDS ----------
+    function toggleEnergyCard(btn) {
+      if (!btn) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    }
+
+    // ---------- 2A: BATH VS TEA COMPARISON ----------
+    function showBathComparison(mode) {
+      const box = document.getElementById('bath-result');
+      if (!box) return;
+      if (mode === 'temp') {
+        box.innerHTML = `
+          <div class="callout-title">Höhere Temperatur = der heiße Tee (80 °C)</div>
+          <p>Im heißen Tee bewegen sich die einzelnen Wassermoleküle im Durchschnitt viel heftiger und schneller als im 38 °C warmen Badewasser. Deshalb zeigt das Thermometer beim Tee den höheren Wert.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="callout-title">Mehr Wärmeenergie = die Badewanne (150 Liter)</div>
+          <p>In der Badewanne stecken 750-mal so viele Wasserteilchen wie in der kleinen Teetasse! Zählt man die Bewegungsenergie <strong>aller</strong> Teilchen zusammen, enthält die Badewanne viel mehr gesamte Wärmeenergie als der heiße Tee.</p>
+        `;
+      }
+    }
+
+    // ---------- 2B: SCALE TABS & THERMOMETER ----------
+    const scaleDetails = {
+      celsius: {
+        title: `Celsius-Skala — Alltag &amp; Europa`,
+        body: `Bei normalem Luftdruck auf Meeresniveau legte man zwei klare Fixpunkte von Wasser fest: Den <strong>Schmelzpunkt</strong> von Eis bei <strong>0 °C</strong> und den <strong>Siedepunkt</strong> von Wasser bei <strong>100 °C</strong>. Der Abstand dazwischen wird in 100 gleiche Grade geteilt.`
+      },
+      kelvin: {
+        title: `Kelvin-Skala — die absolute Skala der Physik`,
+        body: `Die Kelvin-Skala beginnt beim tiefstmöglichen Punkt im Universum: dem <strong>absoluten Nullpunkt (0 K = -273,15 °C)</strong>, bei dem jede Teilchenbewegung aufhört. Es gibt keine Minusgrade. Schmelzpunkt von Wasser: <strong>273,15 K</strong>, Siedepunkt: <strong>373,15 K</strong>.`
+      },
+      fahrenheit: {
+        title: `Fahrenheit-Skala — gebräuchlich in den USA`,
+        body: `In den USA nutzt man im Alltag die Fahrenheit-Skala. Auf dieser Skala liegt der <strong>Schmelzpunkt</strong> von Wasser bei <strong>32 °F</strong> und der <strong>Siedepunkt</strong> von Wasser bei <strong>212 °F</strong>. Ein warmer Sommertag von 25 °C entspricht 77 °F.`
+      }
+    };
+
+    function selectScaleTab(tabKey) {
+      const tabs = ['celsius', 'kelvin', 'fahrenheit'];
+      tabs.forEach(function(k) {
+        const el = document.getElementById('tab-' + k);
+        if (el) el.setAttribute('aria-selected', k === tabKey ? 'true' : 'false');
+      });
+
+      const info = scaleDetails[tabKey];
+      const box = document.getElementById('scale-info-box');
+      if (box && info) {
+        box.innerHTML = `<div class="callout-title">${info.title}</div><p>${info.body}</p>`;
+      }
+
+      const boxC = document.getElementById('box-c');
+      const boxK = document.getElementById('box-k');
+      const boxF = document.getElementById('box-f');
+      if (boxC) boxC.classList.toggle('highlighted', tabKey === 'celsius');
+      if (boxK) boxK.classList.toggle('highlighted', tabKey === 'kelvin');
+      if (boxF) boxF.classList.toggle('highlighted', tabKey === 'fahrenheit');
+    }
+
+    function updateThermometerDisplay(cVal) {
+      const clamped = Math.max(-273.15, Math.min(120, cVal));
+      appState.thermoC = clamped;
+
+      const kVal = Math.max(0, clamped + 273.15);
+      const fVal = (clamped * 9 / 5) + 32;
+
+      const outC = document.getElementById('out-c');
+      const outK = document.getElementById('out-k');
+      const outF = document.getElementById('out-f');
+      if (outC) outC.textContent = `${clamped.toFixed(1).replace('.', ',')} °C`;
+      if (outK) outK.textContent = `${kVal.toFixed(2).replace('.', ',')} K`;
+      if (outF) outF.textContent = `${fVal.toFixed(1).replace('.', ',')} °F`;
+
+      // Map -273.15..120 to liquid height inside SVG tube (y=24..204)
+      const col = document.getElementById('thermo-liquid-col');
+      if (col) {
+        const ratio = (clamped - (-273.15)) / (120 - (-273.15));
+        const colHeight = Math.max(12, Math.round(12 + ratio * 172));
+        const colY = 214 - colHeight;
+        col.setAttribute('y', String(colY));
+        col.setAttribute('height', String(colHeight));
+      }
+      persistState();
+    }
+
+    function syncThermoFromSlider(val) {
+      const c = parseFloat(val);
+      if (Number.isNaN(c)) return;
+      const numEl = document.getElementById('thermo-number');
+      if (numEl) numEl.value = c;
+      updateThermometerDisplay(c);
+    }
+
+    function syncThermoFromNumber(val) {
+      const c = parseFloat(val);
+      if (Number.isNaN(c)) return;
+      const clamped = Math.max(-273.15, Math.min(120, c));
+      const sliderEl = document.getElementById('thermo-slider');
+      if (sliderEl) sliderEl.value = clamped;
+      updateThermometerDisplay(clamped);
+    }
+
+    function setThermoPreset(cVal) {
+      const sliderEl = document.getElementById('thermo-slider');
+      const numEl = document.getElementById('thermo-number');
+      if (sliderEl) sliderEl.value = cVal;
+      if (numEl) numEl.value = cVal;
+      updateThermometerDisplay(cVal);
+    }
+
+    // ---------- 3A: HEATING RACE (COPPER VS SAND VS WATER) ----------
+    let raceStep = 0; // 0 to 8
+
+    function renderHeatingRace() {
+      const copperT = 20 + raceStep * 11;
+      const sandT = 20 + raceStep * 5.2;
+      const waterT = 20 + raceStep * 1.1;
+
+      const maxT = 110;
+      const copperPct = Math.min(100, Math.round((copperT / maxT) * 100));
+      const sandPct = Math.min(100, Math.round((sandT / maxT) * 100));
+      const waterPct = Math.min(100, Math.round((waterT / maxT) * 100));
+
+      const bC = document.getElementById('race-bar-copper');
+      const bS = document.getElementById('race-bar-sand');
+      const bW = document.getElementById('race-bar-water');
+      if (bC) bC.style.width = copperPct + '%';
+      if (bS) bS.style.width = sandPct + '%';
+      if (bW) bW.style.width = waterPct + '%';
+
+      const vC = document.getElementById('race-val-copper');
+      const vS = document.getElementById('race-val-sand');
+      const vW = document.getElementById('race-val-water');
+      if (vC) vC.textContent = `${copperT.toFixed(1).replace('.', ',')} °C`;
+      if (vS) vS.textContent = `${sandT.toFixed(1).replace('.', ',')} °C`;
+      if (vW) vW.textContent = `${waterT.toFixed(1).replace('.', ',')} °C`;
+
+      const comment = document.getElementById('race-comment');
+      if (comment) {
+        if (raceStep === 0) {
+          comment.textContent = `Startzustand: Alle drei Stoffe haben 20 °C. Klicke auf „+ Wärme zuführen“!`;
+        } else if (raceStep >= 6) {
+          comment.textContent = `Deutlicher Unterschied! Kupfer ist schon glühend heiß (${copperT.toFixed(0)} °C), der Sand deutlich warm, während Wasser erst bei ${waterT.toFixed(1).replace('.', ',')} °C liegt — es speichert enorm viel Energie.`;
+        } else {
+          comment.textContent = `Bei gleicher Wärmezufuhr steigt die Temperatur von Kupfer rund 10-mal so schnell wie die von Wasser.`;
+        }
+      }
+    }
+
+    function stepHeatingRace(delta) {
+      raceStep = Math.max(0, Math.min(8, raceStep + delta));
+      renderHeatingRace();
+    }
+
+    function resetHeatingRace() {
+      raceStep = 0;
+      renderHeatingRace();
+    }
+
+    // ---------- 3B: DUBLIN VS VIENNA CHART ----------
+    let climateChartInstance = null;
+    const months = ['Jän', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const dublinTemps = [5.3, 5.4, 6.8, 8.4, 11.1, 13.8, 15.6, 15.4, 13.3, 10.4, 7.5, 5.7];
+    const viennaTemps = [0.3, 1.8, 5.9, 10.9, 15.6, 18.8, 21.0, 20.6, 15.9, 10.6, 5.1, 1.3];
+
+    function buildClimateChart() {
+      const canvas = document.getElementById('climate-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const primary = getToken('--data-1');
+      const secondary = getToken('--data-2');
+      const textCol = getToken('--on-surface');
+      const gridCol = getToken('--outline-variant');
+
+      if (climateChartInstance) {
+        climateChartInstance.destroy();
+      }
+
+      climateChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: `Dublin (ozeanisch)`,
+              data: dublinTemps,
+              borderColor: primary,
+              backgroundColor: primary,
+              borderWidth: 3,
+              pointRadius: dublinTemps.map(function(_, idx) { return 4; }),
+              tension: 0.28
+            },
+            {
+              label: `Wien (kontinental)`,
+              data: viennaTemps,
+              borderColor: secondary,
+              backgroundColor: secondary,
+              borderWidth: 3,
+              pointRadius: viennaTemps.map(function(_, idx) { return 4; }),
+              tension: 0.28
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: textCol,
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 12 }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: -2,
+              max: 25,
+              ticks: {
+                color: textCol,
+                callback: function(v) { return v + ' °C'; }
+              },
+              grid: { color: gridCol }
+            },
+            x: {
+              ticks: { color: textCol },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function highlightClimateSeason(season) {
+      appState.climateSeason = season;
+      ['all', 'winter', 'summer'].forEach(function(s) {
+        const btn = document.getElementById('climate-' + s);
+        if (btn) btn.classList.toggle('active', s === season);
+      });
+
+      const exp = document.getElementById('climate-explanation');
+      if (exp) {
+        if (season === 'winter') {
+          exp.innerHTML = `
+            <div class="callout-title">Winter-Vergleich (Jänner)</div>
+            <p>In <strong>Wien</strong> liegt das Mittel im Jänner um <strong>0,3 °C</strong> — der Boden gibt wenig Wärme ab, es wird frostig. In <strong>Dublin</strong> hält der riesige, im Sommer aufgewärmte Atlantik die Luft bei milden <strong>5,3 °C</strong>.</p>
+          `;
+        } else if (season === 'summer') {
+          exp.innerHTML = `
+            <div class="callout-title">Sommer-Vergleich (Juli)</div>
+            <p>In <strong>Wien</strong> heizen sich Land und Gestein rasch auf durchschnittlich <strong>21,0 °C</strong> (Spitzen über 30 °C) auf. In <strong>Dublin</strong> schluckt der kühle Atlantik viel Sonnenenergie und hält den Sommer bei frischen <strong>15,6 °C</strong>.</p>
+          `;
+        } else {
+          exp.innerHTML = `
+            <div class="callout-title">Ozeanisches vs. Kontinentales Klima</div>
+            <p><strong>Dublin (Ozeanisches Klima):</strong> Der Atlantik speichert im Sommer riesige Mengen Wärme und gibt sie im Winter langsam an die Luft ab. Ergebnis: <strong>Milde Winter (~5 °C) und kühle Sommer (~16 °C)</strong>.</p>
+            <p><strong>Wien (Kontinentales Klima):</strong> Fernab vom Meer erwärmt sich die Landmasse im Sommer rasch und kühlt im Winter stark aus. Ergebnis: <strong>Heiße Sommer (~21 °C) und kalte Winter (~0 °C)</strong>.</p>
+          `;
+        }
+      }
+
+      if (climateChartInstance) {
+        const focusIdx = season === 'winter' ? 0 : (season === 'summer' ? 6 : -1);
+        climateChartInstance.data.datasets.forEach(function(ds) {
+          ds.pointRadius = ds.data.map(function(_, i) {
+            if (focusIdx === -1) return 4;
+            return i === focusIdx ? 8 : 2.5;
+          });
+        });
+        climateChartInstance.update();
+      }
+      persistState();
+    }
+
+    // ---------- 4A: FLIPCARDS ----------
+    const flipCardAnswers = [
+      `<strong>Guter Wärmeleiter (Metall):</strong> Kupfer besitzt freie Elektronen („Elektronengas“), die Wärme extrem schnell von der Herdplatte zum Essen leiten.`,
+      `<strong>Schlechter Wärmeleiter (Isolator):</strong> Holz hat keine freien Elektronen und leitet kaum Wärme — so verbrennst du dir beim Umrühren nicht die Finger.`,
+      `<strong>Sehr guter Isolator:</strong> Eingeschlossene Luft leitet Wärme äußerst schlecht, weil Gasmoleküle weit auseinanderliegen. Perfekt für Winterjacken und Hausdämmung!`,
+      `<strong>Guter Wärmeleiter (Metall):</strong> Aluminium transportiert die Wärme vom heißen Computerprozessor blitzschnell weg in die Kühlrippen.`,
+      `<strong>Isolator (Kunststoff):</strong> Kunststoffe leiten Wärme sehr schlecht und schützen deine Hand zuverlässig vor kochendem Wasser im Inneren.`,
+      `<strong>Isolator (Doppelverglasung):</strong> Zwischen zwei Glasscheiben steckt eine dünne Luft- oder Gasschicht, die den Wärmeverlust nach draußen stark bremst.`
+    ];
+
+    function toggleFlipCard(btn) {
+      if (!btn) return;
+      const cards = Array.from(document.querySelectorAll('.flip-card-btn'));
+      const idx = cards.indexOf(btn);
+      const isFlipped = btn.getAttribute('data-flipped') === 'true';
+      const ansEl = btn.querySelector('.flip-answer');
+      if (!ansEl) return;
+
+      if (isFlipped) {
+        btn.setAttribute('data-flipped', 'false');
+        ansEl.innerHTML = `Was steckt dahinter?`;
+      } else {
+        btn.setAttribute('data-flipped', 'true');
+        ansEl.innerHTML = flipCardAnswers[idx] || `Wärmeleitfähigkeit geprüft.`;
+      }
+    }
+
+    // ---------- 4B: HAMMER RIDDLE ----------
+    function solveHammerRiddle(choice) {
+      const box = document.getElementById('hammer-feedback');
+      if (!box) return;
+      if (choice === 'metal') {
+        box.innerHTML = `
+          <div class="callout-title" style="color: var(--primary);">Genau richtig beobachtet!</div>
+          <p><strong>Der Metallkopf fühlt sich deutlich kälter an — obwohl beide 20 °C haben!</strong> Da Metall ein sehr guter Wärmeleiter ist (Elektronengas!), entzieht es deiner 37 °C warmen Hand blitzschnell Wärmeenergie. Deine Hautnerven melden „starker Wärmeverlust = kalt“. Holz leitet die Wärme kaum weg, darum staut sich deine Handwärme am Griff.</p>
+        `;
+      } else if (choice === 'wood') {
+        box.innerHTML = `
+          <div class="callout-title" style="color: var(--secondary);">Täuschung! Probier es im Alltag aus</div>
+          <p>Holz ist ein schlechter Wärmeleiter (Isolator): Es nimmt deiner 37 °C warmen Hand kaum Wärme ab, deshalb fühlt es sich fast lauwarm an. Der <strong>Metallkopf</strong> hingegen leitet die Handwärme blitzschnell weg und fühlt sich daher eiskalt an — obwohl beide 20 °C haben!</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="callout-title" style="color: var(--secondary);">Objektiv haben beide 20 °C — aber gefühlt nicht!</div>
+          <p>Ein Thermometer zeigt bei beiden 20 °C. Deine Hand spürt aber nicht die Temperatur, sondern wie schnell Wärme abfließt! Weil der <strong>Metallkopf</strong> ein viel besserer Wärmeleiter als Holz ist, zieht er viel schneller Wärme aus deiner Hand — er fühlt sich eiskalt an.</p>
+        `;
+      }
+    }
+
+    // ---------- 4C: CONVECTION SCENE ----------
+    function setConvectionScene(scene) {
+      appState.convectionScene = scene;
+      const roomBtn = document.getElementById('conv-room-btn');
+      const fireBtn = document.getElementById('conv-fire-btn');
+      if (roomBtn) roomBtn.classList.toggle('active', scene === 'room');
+      if (fireBtn) fireBtn.classList.toggle('active', scene === 'fire');
+
+      const svg = document.getElementById('convection-svg');
+      const cap = document.getElementById('convection-caption');
+      if (!svg || !cap) return;
+
+      if (scene === 'room') {
+        svg.innerHTML = `
+          <rect x="16" y="16" width="328" height="188" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+          <!-- Window right -->
+          <rect x="336" y="45" width="8" height="80" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <!-- Radiator left -->
+          <rect x="28" y="135" width="44" height="58" rx="4" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="50" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-primary)">Heizung</text>
+          <!-- Warm rising arrow -->
+          <path d="M 52 125 L 52 46 L 265 46" fill="none" stroke="var(--secondary)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="265,39 280,46 265,53" fill="var(--secondary)"/>
+          <text x="155" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">Warme Luft steigt auf (leichter)</text>
+          <!-- Cool sinking arrow -->
+          <path d="M 305 60 L 305 175 L 92 175" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="92,168 77,175 92,182" fill="var(--primary)"/>
+          <text x="195" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Abgekühlte Luft sinkt ab (schwerer)</text>
+        `;
+        cap.innerHTML = `<strong>Zimmerheizung:</strong> Warme Luft (terrakotta) dehnt sich aus, steigt über dem Heizkörper auf, wandert an der Decke entlang, kühlt am Fenster ab und sinkt (petrol) zurück zum Boden.`;
+      } else {
+        svg.innerHTML = `
+          <rect x="16" y="16" width="328" height="188" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+          <!-- Ground -->
+          <line x1="20" y1="184" x2="340" y2="184" stroke="var(--outline)" stroke-width="2"/>
+          <!-- Campfire center -->
+          <polygon points="155,184 175,130 195,184" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <polygon points="165,184 175,148 185,184" fill="var(--tertiary)"/>
+          <!-- Person blocking right airflow -->
+          <circle cx="280" cy="128" r="14" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="266" y="144" width="28" height="40" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="280" y="199" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-surface)">Du blockierst Luft</text>
+          <!-- Cold air sucked from left -->
+          <path d="M 40 164 L 130 164" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="130,158 143,164 130,170" fill="var(--primary)"/>
+          <text x="82" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="var(--primary)">Frischluft zieht nach</text>
+          <!-- Rising smoke pushed right toward person -->
+          <path d="M 175 120 Q 190 70 258 95" fill="none" stroke="var(--secondary)" stroke-width="4" stroke-dasharray="6 4"/>
+          <polygon points="256,88 268,99 252,101" fill="var(--secondary)"/>
+          <text x="175" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">Unterdruck zieht Rauch zu dir!</text>
+        `;
+        cap.innerHTML = `<strong>Lagerfeuer-Effekt:</strong> Aufsteigende Heißluft saugt kalte Luft von den Seiten an. Sitzt du im Weg, blockierst du den Luftzufluss — vor dir entsteht Unterdruck, der Rauch zieht genau zu dir!`;
+      }
+      persistState();
+    }
+
+    // ---------- 4D: SURFACE ABSORPTION VS REFLECTION ----------
+    function setSurfaceMode(mode) {
+      appState.surfaceMode = mode;
+      const dBtn = document.getElementById('surf-dark-btn');
+      const lBtn = document.getElementById('surf-light-btn');
+      if (dBtn) dBtn.classList.toggle('active', mode === 'dark');
+      if (lBtn) lBtn.classList.toggle('active', mode === 'light');
+
+      const svg = document.getElementById('surface-svg');
+      const txt = document.getElementById('surface-text');
+      if (!svg || !txt) return;
+
+      if (mode === 'dark') {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="320" height="130" fill="var(--background)"/>
+          <circle cx="48" cy="34" r="18" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="130" y="74" width="140" height="36" rx="6" fill="var(--on-surface)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="200" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="var(--background)">Dunkel &amp; Matt: wird HEISS</text>
+          <path d="M 75 40 L 155 72" stroke="var(--secondary)" stroke-width="3"/>
+          <path d="M 70 48 L 185 72" stroke="var(--secondary)" stroke-width="3"/>
+          <path d="M 65 56 L 215 72" stroke="var(--secondary)" stroke-width="3"/>
+        `;
+        txt.innerHTML = `<strong>Starke Absorption:</strong> Dunkle, matte Oberflächen schlucken (absorbieren) fast die gesamte Infrarotstrahlung und heizen sich im Sommer rasch auf.`;
+      } else {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="320" height="130" fill="var(--background)"/>
+          <circle cx="48" cy="34" r="18" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="130" y="74" width="140" height="36" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="200" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">Hell &amp; Glänzend: bleibt KÜHLER</text>
+          <path d="M 75 40 L 165 72 L 255 28" fill="none" stroke="var(--primary)" stroke-width="3"/>
+          <polygon points="251,22 264,23 257,34" fill="var(--primary)"/>
+          <path d="M 70 48 L 200 72 L 285 40" fill="none" stroke="var(--primary)" stroke-width="3"/>
+          <polygon points="281,34 294,36 286,46" fill="var(--primary)"/>
+        `;
+        txt.innerHTML = `<strong>Hohe Reflexion:</strong> Helle, glänzende Flächen werfen (reflektieren) den Großteil der Wärmestrahlung zurück — genau wie weiße Häuser im Süden oder gold-silberne Rettungsdecken.`;
+      }
+      persistState();
+    }
+
+    // ---------- 4E: INFRARED THERMOGRAM MODE ----------
+    function setIrMode(mode) {
+      appState.irMode = mode;
+      const nBtn = document.getElementById('ir-normal-btn');
+      const tBtn = document.getElementById('ir-thermo-btn');
+      if (nBtn) nBtn.classList.toggle('active', mode === 'normal');
+      if (tBtn) tBtn.classList.toggle('active', mode === 'thermo');
+
+      const svg = document.getElementById('ir-svg');
+      const txt = document.getElementById('ir-text');
+      if (!svg || !txt) return;
+
+      if (mode === 'normal') {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="320" height="130" fill="var(--background)"/>
+          <circle cx="95" cy="46" r="18" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="70" y="68" width="50" height="50" rx="8" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <rect x="190" y="72" width="44" height="40" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="95" y="126" text-anchor="middle" font-size="10" fill="var(--on-surface)">Mensch (37 °C)</text>
+          <text x="212" y="126" text-anchor="middle" font-size="10" fill="var(--on-surface)">Heißer Tee (80 °C)</text>
+        `;
+        txt.innerHTML = `<strong>Normalansicht:</strong> Mit unseren Augen sehen wir nur sichtbares Licht. Die abgestrahlte Wärme bleibt unsichtbar.`;
+      } else {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="320" height="130" fill="var(--on-surface)"/>
+          <circle cx="95" cy="46" r="22" fill="var(--tertiary)" opacity="0.35"/>
+          <circle cx="95" cy="46" r="18" fill="var(--secondary)"/>
+          <rect x="70" y="68" width="50" height="50" rx="8" fill="var(--tertiary)"/>
+          <rect x="184" y="66" width="56" height="52" rx="8" fill="var(--secondary)" opacity="0.35"/>
+          <rect x="190" y="72" width="44" height="40" rx="4" fill="var(--secondary)"/>
+          <text x="95" y="126" text-anchor="middle" font-size="10" fill="var(--background)">Gesicht stark warm</text>
+          <text x="212" y="126" text-anchor="middle" font-size="10" fill="var(--tertiary)">Tee strahlt maximal</text>
+        `;
+        txt.innerHTML = `<strong>Thermogramm / Grubenotter:</strong> Eine Thermokamera macht Infrarotstrahlung farbig sichtbar (heiß = leuchtend). Auch Stechmücken und Grubenottern spüren so im Dunkeln warmblütige Beute auf!`;
+      }
+      persistState();
+    }
+
+    // ---------- 5: WISSENS-CHECK QUIZ WIZARD (5 FRAGEN, 3 OPTIONEN, INDIVIDUELLES FEEDBACK) ----------
+    const quizQuestions = [
+      {
+        question: `1. Was passiert mit den Atomen und Molekülen eines Stücks Eisen, wenn man es von 20 °C auf 80 °C erwärmt?`,
+        options: [
+          {
+            letter: `A`,
+            text: `Sie zittern und bewegen sich im Durchschnitt deutlich heftiger und schneller.`,
+            correct: true,
+            feedback: `Richtig! Wärme ist die ungeordnete Bewegungsenergie der Teilchen. Je höher die Temperatur, desto schneller schwingen und bewegen sich die Teilchen.`
+          },
+          {
+            letter: `B`,
+            text: `Die Teilchen werden selbst größer und schwellen auf das Vierfache an.`,
+            correct: false,
+            feedback: `Fast richtig gedacht, aber ein häufiger Irrtum: Der Körper dehnt sich zwar leicht aus, weil die Teilchen mehr Platz brauchen — die einzelnen Atome selbst bleiben aber gleich groß und bewegen sich nur schneller.`
+          },
+          {
+            letter: `C`,
+            text: `Sie wandern als geordneter Strom von einem Ende des Eisens zum anderen.`,
+            correct: false,
+            feedback: `Nicht ganz! Bei Wärme handelt es sich um eine ungeordnete Zitterbewegung rund um den festen Platz. Einen geordneten Strom gibt es eher bei Flüssigkeiten und Gasen (Konvektion).`
+          }
+        ]
+      },
+      {
+        question: `2. Warum benutzt man in der Physik oft die Kelvin-Skala statt Grad Celsius?`,
+        options: [
+          {
+            letter: `A`,
+            text: `Weil 1 Kelvin genau 10-mal größer ist als 1 °C und sich runder rechnet.`,
+            correct: false,
+            feedback: `Nicht richtig: Ein Temperaturschritt von 1 Kelvin ist exakt gleich groß wie ein Schritt von 1 °C! Nur der Startpunkt der Skala liegt woanders.`
+          },
+          {
+            letter: `B`,
+            text: `Weil sie bei 0 K (-273,15 °C) startet — dem absoluten Nullpunkt ohne Minusgrade.`,
+            correct: true,
+            feedback: `Perfekt! Bei 0 K (-273,15 °C) stehen alle Teilchen still. Da es nicht kälter werden kann, kennt die Kelvin-Skala keine negativen Zahlen.`
+          },
+          {
+            letter: `C`,
+            text: `Weil 0 K beim Schmelzpunkt von Salzwasser liegt und für Meere praktisch ist.`,
+            correct: false,
+            feedback: `Verwechslungsgefahr: Der Gefrierpunkt einer Salzlösung diente früher Daniel Fahrenheit als Orientierung (0 °F) — bei Kelvin liegt 0 K am absoluten Nullpunkt (-273,15 °C).`
+          }
+        ]
+      },
+      {
+        question: `3. Warum hat Dublin (am Atlantik) viel mildere Winter und kühlere Sommer als Wien (im Landesinneren)?`,
+        options: [
+          {
+            letter: `A`,
+            text: `Weil Wasser eine sehr hohe Wärmekapazität hat und die Temperatur wie ein Puffer ausgleicht.`,
+            correct: true,
+            feedback: `Ganz genau! Der Atlantik speichert im Sommer enorm viel Wärmeenergie, erwärmt sich aber nur langsam und gibt diese Wärme im Winter langsam an Dublin ab.`
+          },
+          {
+            letter: `B`,
+            text: `Weil Landflächen und Felsen in Wien mehr Wärme speichern können als Ozeanwasser.`,
+            correct: false,
+            feedback: `Genau umgekehrt! Gestein und Sand haben eine viel kleinere Wärmekapazität als Wasser — deshalb heizt sich das Festland im Sommer blitzschnell auf und kühlt im Winter schnell aus.`
+          },
+          {
+            letter: `C`,
+            text: `Weil Dublin näher am Äquator liegt als Wien und dort immer mehr Sonne scheint.`,
+            correct: false,
+            feedback: `Stimmt geografisch nicht: Dublin liegt sogar etwas nördlicher (53° N) als Wien (48° N). Das milde Klima verdankt Dublin allein dem riesigen Wärmespeicher Meer.`
+          }
+        ]
+      },
+      {
+        question: `4. Ein Hammer liegt im 20 °C warmen Zimmer. Warum fühlt sich sein Metallkopf kälter an als der Holzstiel?`,
+        options: [
+          {
+            letter: `A`,
+            text: `Weil Metall im Zimmer automatisch auf etwa 12 °C abkühlt, Holz aber bei 20 °C bleibt.`,
+            correct: false,
+            feedback: `Ein beliebter Trugschluss! Nach längerer Zeit im selben Raum haben beide Teile exakt dieselben 20 °C — ein Thermometer würde keinen Unterschied zeigen.`
+          },
+          {
+            letter: `B`,
+            text: `Weil Metall ein hervorragender Wärmeleiter ist und deiner Hand sehr schnell Wärme entzieht.`,
+            correct: true,
+            feedback: `Treffer! Durch das bewegliche „Elektronengas“ leitet Metall die Wärme deiner 37 °C warmen Hand blitzschnell ab — deine Haut meldet „kalt“. Holz isoliert und staut deine Handwärme.`
+          },
+          {
+            letter: `C`,
+            text: `Weil Holz selbst Wärme erzeugt, sobald man es fest in der Hand hält.`,
+            correct: false,
+            feedback: `Nicht ganz: Holz erzeugt keine eigene Wärme. Es ist nur ein sehr schlechter Wärmeleiter, sodass die Wärme deiner eigenen Hand an der Oberfläche bleibt.`
+          }
+        ]
+      },
+      {
+        question: `5. Wie schafft es die Wärme der Sonne durch das leere Weltall (Vakuum) bis zur Erde?`,
+        options: [
+          {
+            letter: `A`,
+            text: `Durch Wärmeleitung von einem Stern zum nächsten bis in unsere Atmosphäre.`,
+            correct: false,
+            feedback: `Leider unmöglich: Für Wärmeleitung bräuchte es dicht gepackte Teilchen, die aneinanderstoßen. Im Vakuum des Alls gibt es aber so gut wie keine Materie.`
+          },
+          {
+            letter: `B`,
+            text: `Durch Wärmeströmung (Konvektion), weil heiße Sonnenluft nach oben zur Erde strömt.`,
+            correct: false,
+            feedback: `Knapp daneben: Für Wärmeströmung braucht man strömende Gase oder Flüssigkeiten — im fast leeren Weltall kann keine Luftströmung zur Erde wandern.`
+          },
+          {
+            letter: `C`,
+            text: `Durch Wärmestrahlung (elektromagnetische Wellen), die ganz ohne Teilchen auskommt.`,
+            correct: true,
+            feedback: `Exakt! Wärmestrahlung (Infrarotstrahlung und Licht) reist als elektromagnetische Welle mit Lichtgeschwindigkeit durch das leere Vakuum bis auf deine Haut.`
+          }
+        ]
+      }
+    ];
+
+    function renderQuiz() {
+      const stepLabel = document.getElementById('quiz-step-label');
+      const scoreLabel = document.getElementById('quiz-score-label');
+      const miniScore = document.getElementById('quiz-mini-score');
+      const qText = document.getElementById('quiz-question-text');
+      const grid = document.getElementById('quiz-options-grid');
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const feedbackTitle = document.getElementById('quiz-feedback-title');
+      const feedbackText = document.getElementById('quiz-feedback-text');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const restartBtn = document.getElementById('quiz-restart-btn');
+
+      if (!qText || !grid || !feedbackBox || !nextBtn || !restartBtn) return;
+
+      if (scoreLabel) scoreLabel.textContent = `Punkte: ${appState.score} / 5`;
+      if (miniScore) miniScore.textContent = `Quiz: ${appState.score} / 5`;
+
+      if (appState.currentQuestion >= quizQuestions.length) {
+        if (stepLabel) stepLabel.textContent = `Auswertung abgeschlossen`;
+        let summaryMsg = `Starke Leistung! Du beherrschst Teilchenmodell, Skalen, Wärmekapazität und die 3 Transportwege sicher.`;
+        if (appState.score <= 2) {
+          summaryMsg = `Guter Anfang! Schau dir die interaktiven Karten oben noch einmal an und probiere das Quiz gleich noch einmal.`;
+        } else if (appState.score <= 4) {
+          summaryMsg = `Super gemacht! Fast alles richtig — nur bei einem Detail lohnt sich noch ein kurzer Blick nach oben.`;
+        }
+        qText.textContent = `Du hast ${appState.score} von 5 Fragen richtig beantwortet!`;
+        grid.innerHTML = `<div class="callout-ivory" style="grid-column: 1 / -1;"><div class="callout-title">Dein Ergebnis</div><p>${summaryMsg}</p></div>`;
+        feedbackBox.classList.remove('visible');
+        nextBtn.style.display = 'none';
+        restartBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      const q = quizQuestions[appState.currentQuestion];
+      if (stepLabel) stepLabel.textContent = `Frage ${appState.currentQuestion + 1} von ${quizQuestions.length}`;
+      qText.textContent = q.question;
+      restartBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = appState.currentQuestion === quizQuestions.length - 1 ? `Ergebnis anzeigen →` : `Nächste Frage →`;
+
+      const chosenIdx = appState.answeredQuestions[appState.currentQuestion];
+      const alreadyAnswered = typeof chosenIdx === 'number';
+      nextBtn.disabled = !alreadyAnswered;
+
+      grid.innerHTML = '';
+      q.options.forEach(function(opt, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-option-btn';
+        if (alreadyAnswered) {
+          btn.disabled = true;
+          if (idx === chosenIdx) {
+            btn.classList.add(opt.correct ? 'selected-correct' : 'selected-wrong');
+          } else if (opt.correct) {
+            btn.classList.add('reveal-correct');
+          }
+        }
+        btn.innerHTML = `<span class="option-letter">Antwort ${opt.letter}</span><span>${opt.text}</span>`;
+        btn.onclick = function() { selectQuizOption(idx); };
+        grid.appendChild(btn);
+      });
+
+      if (alreadyAnswered && q.options[chosenIdx]) {
+        const chosenOpt = q.options[chosenIdx];
+        feedbackBox.classList.add('visible');
+        if (feedbackTitle) {
+          feedbackTitle.textContent = chosenOpt.correct ? `Richtig beantwortet!` : `Nicht ganz — schau genau hin:`;
+          feedbackTitle.style.color = chosenOpt.correct ? getToken('--primary') : getToken('--error');
+        }
+        if (feedbackText) feedbackText.textContent = chosenOpt.feedback;
+      } else {
+        feedbackBox.classList.remove('visible');
+      }
+    }
+
+    function selectQuizOption(optIdx) {
+      if (typeof appState.answeredQuestions[appState.currentQuestion] === 'number') return;
+      const q = quizQuestions[appState.currentQuestion];
+      if (!q || !q.options[optIdx]) return;
+
+      appState.answeredQuestions[appState.currentQuestion] = optIdx;
+      if (q.options[optIdx].correct) {
+        appState.score += 1;
+      }
+      renderQuiz();
+      persistState();
+    }
+
+    function nextQuizQuestion() {
+      if (typeof appState.answeredQuestions[appState.currentQuestion] !== 'number') return;
+      appState.currentQuestion += 1;
+      renderQuiz();
+      persistState();
+    }
+
+    function restartQuiz() {
+      appState.currentQuestion = 0;
+      appState.score = 0;
+      appState.answeredQuestions = {};
+      renderQuiz();
+      persistState();
+    }
+
+    // ---------- INITIALIZATION ----------
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign(appState, saved);
+          }
+        } catch (e) {
+          // Use defaults
+        }
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      // Restore UI from state
+      setParticlePreset(appState.particleC);
+      setThermoPreset(appState.thermoC);
+      selectScaleTab('celsius');
+      renderHeatingRace();
+      buildClimateChart();
+      highlightClimateSeason(appState.climateSeason || 'all');
+      setConvectionScene(appState.convectionScene || 'room');
+      setSurfaceMode(appState.surfaceMode || 'dark');
+      setIrMode(appState.irMode || 'normal');
+      renderQuiz();
+      updateReadingProgress();
+
+      if (particleAnimId) cancelAnimationFrame(particleAnimId);
+      renderParticleLoop();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
