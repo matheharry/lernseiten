@@ -511,7 +511,8 @@
         physik: 'Physik',
         informatik: 'Informatik',
         deutsch: 'Deutsch',
-        englisch: 'Englisch'
+        englisch: 'Englisch',
+        'digitale grundbildung': 'Digitale Grundbildung'
       };
 
       var FACH_FARBEN = {
@@ -542,7 +543,9 @@
       };
 
       function capitalize(text) {
-        return text.charAt(0).toUpperCase() + text.slice(1);
+        return text.replace(/\S+/g, function (word) {
+          return word.charAt(0).toUpperCase() + word.slice(1);
+        });
       }
 
       function fachName(slug) {
