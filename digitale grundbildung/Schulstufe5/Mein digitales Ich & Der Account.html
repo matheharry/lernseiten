@@ -873,6 +873,12 @@
         background-image: none;
         padding: var(--space-lg);
       }
+      /* Bild in den Fluss, rechtsbündig unter dem Text, statt über ihm zu liegen */
+      .title-image {
+        position: static;
+        align-self: flex-end;
+        width: clamp(4.5rem, 20vw, 7rem);
+      }
     }
     @media (max-width: 640px) {
       .page-grid {

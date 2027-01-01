@@ -938,10 +938,12 @@
       }
       .title-head {
         padding-inline-end: 0;
-        padding-bottom: calc(clamp(5rem, 13vw, 12rem) * 0.65);
       }
+      /* Bild in den Fluss, rechtsbündig unter dem Text, statt über ihm zu liegen */
       .title-image {
-        width: clamp(5rem, 13vw, 7.5rem);
+        position: static;
+        justify-self: end;
+        width: clamp(4.5rem, 20vw, 7rem);
       }
     }
 
