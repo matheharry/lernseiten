@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>Kopfrechnen mit System — Rechentricks &amp; Komma-Training (5.–6. Schulstufe)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette: Warmes Creme-Pergament, Gold-Ocker, Muted Sage-Teal, Elfenbein, Kiefer-Teal, Kohle */
+      --background: #FAF5EB;
+      --surface-container-low: #FBF8F1;
+      --surface-container: #EFE6D2;
+      --surface-container-high: #E5D9BF;
+      --surface-gold: #E9CD92;
+      --surface-gold-soft: #F3E2BA;
+      --surface-sage: #C7DCD7;
+      --surface-sage-soft: #DCEBE7;
+
+      /* Ink */
+      --on-surface: #2B2A26;
+      --on-surface-variant: #545149;
+
+      /* Borders & Dividers */
+      --outline: #2B2A26;
+      --outline-variant: #D3C7AE;
+
+      /* Accents */
+      --primary: #1A6B66;
+      --primary-hover: #145551;
+      --on-primary: #FFFFFF;
+      --primary-container: #C7DCD7;
+      --on-primary-container: #114541;
+      --secondary: #A6441E;
+      --secondary-hover: #8B3717;
+      --tertiary: #E9CD92;
+      --error: #A12536;
+      --error-bg: #F9E5E8;
+      --on-error: #FFFFFF;
+
+      /* Data & Graphic Series */
+      --data-1: #1A6B66;
+      --data-2: #D9572B;
+      --data-3: #E9CD92;
+      --data-context: #9E9480;
+
+      /* Semantic */
+      --positive: #1A6B66;
+      --positive-bg: #E1F0EC;
+      --warning: #8F530B;
+      --warning-bg: #FBF0D9;
+      --focus: #1A6B66;
+
+      /* Fonts */
+      --font-headline: 'Poppins', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type Scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.45rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Shape: zwei diagonal abgerundete und zwei schnittige 90-Grad-Ecken */
+      --rounded: 9999px;
+      --rounded-lg: 1.75rem 0 1.75rem 0;
+      --leaf-mirror: 0 1.75rem 0 1.75rem;
+      --rounded-callout: 1.125rem 0 1.125rem 0;
+      --rounded-sm: 0.625rem 0 0.625rem 0;
+      --rounded-full: 9999px;
+
+      /* Borders & Effects */
+      --hairline: 1px solid var(--outline);
+      --hairline-soft: 1px solid var(--outline-variant);
+      --orb-r: 2.4rem;
+      --orb-r-small: 1.85rem;
+      --orb-clearance: 9.5rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.25rem) 4.25rem, color-mix(in srgb, var(--data-2) 85%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.15rem) 3.45rem, color-mix(in srgb, var(--primary) 82%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.55rem) 4.25rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.08;
+      max-width: 18ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-primary);
+      background: var(--secondary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-md);
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero / Title Block */
+    .hero-block {
+      background-color: var(--surface-container-low);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-header-copy {
+      position: relative;
+      padding-inline-end: var(--orb-clearance);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title-image {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: clamp(5rem, 13vw, 12rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      padding: 0;
+      margin: 0;
+    }
+    .hero-subtitle {
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      font-weight: 600;
+      max-width: 58ch;
+      line-height: 1.45;
+    }
+
+    /* Pill Nav */
+    .pill-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--on-surface);
+      color: var(--background);
+      transform: translateY(-1px);
+    }
+    .nav-pill.is-accent {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .nav-pill.is-accent:hover {
+      background: var(--primary-hover);
+      color: var(--on-primary);
+    }
+
+    /* Progress Bar Card */
+    .progress-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--surface-gold-soft);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .progress-meta {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .progress-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      height: 12px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Section Headers */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+    .section-lead {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .section-head.quiz-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-head-copy {
+      display: grid;
+      gap: var(--space-sm);
+      min-width: 0;
+      flex: 1 1 20rem;
+    }
+    .quiz-title-img {
+      width: clamp(4.5rem, 7vw, 6.75rem);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    /* Modular Leaf Cards (2 diagonal rounded, 2 sharp 90-deg) */
+    .leaf-card {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background: var(--surface-gold);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .leaf-card.is-sage {
+      background: var(--surface-sage);
+      border-radius: var(--leaf-mirror);
+    }
+    .leaf-card.is-ivory {
+      background: var(--surface-container-low);
+    }
+    .leaf-card.is-ivory-mirror {
+      background: var(--surface-container-low);
+      border-radius: var(--leaf-mirror);
+    }
+    .leaf-card.is-gold-soft {
+      background: var(--surface-gold-soft);
+    }
+
+    /* Nested Callout Boxes */
+    .callout-nested {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-callout);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-nested.has-accent-spine {
+      border-left-width: 4px;
+      border-left-color: var(--primary);
+    }
+    .callout-nested.is-warning {
+      background: var(--warning-bg);
+      border-left-width: 4px;
+      border-left-color: var(--warning);
+    }
+
+    /* Grids */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .split-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Buttons & Pill Tabs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+    .btn-ivory {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-ivory:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn-mastered {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-mastered[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pill-tab:hover {
+      background: var(--surface-container);
+    }
+    .pill-tab[aria-selected="true"],
+    .pill-tab.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    /* Interactive Flip / Reveal Cards */
+    .flip-card {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-gold-soft);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .flip-card:nth-child(even) {
+      background: var(--surface-sage);
+      border-radius: var(--leaf-mirror);
+    }
+    .flip-card:hover {
+      transform: translateY(-2px);
+    }
+    .flip-card.is-flipped {
+      background: var(--surface-container-low);
+    }
+    .flip-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .chip-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      background: var(--on-surface);
+      color: var(--background);
+      white-space: nowrap;
+    }
+    .chip-tag.is-teal {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .chip-tag.is-gold {
+      background: var(--surface-gold);
+      color: var(--on-surface);
+      border: var(--hairline);
+    }
+    .flip-back {
+      display: none;
+      border-top: var(--hairline-soft);
+      padding-top: var(--space-md);
+      gap: var(--space-sm);
+    }
+    .flip-card.is-flipped .flip-back {
+      display: grid;
+    }
+    .flip-toggle-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Slider & Inputs */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+    .input-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      width: 100%;
+    }
+    select.input-pill {
+      padding-right: 2.25rem;
+    }
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 36px;
+      cursor: pointer;
+    }
+
+    /* Step-by-Step Interactive Table */
+    .step-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .step-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .step-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-soft);
+      vertical-align: middle;
+    }
+    .step-row {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .step-row.is-hidden-step {
+      opacity: 0.16;
+      filter: blur(3px);
+      user-select: none;
+    }
+    .step-math {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .trick-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .trick-example-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .trick-equation {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .trick-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Operation Section Group */
+    .op-group {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .op-group.is-filtered-out {
+      display: none;
+    }
+    .op-group-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline-soft);
+    }
+    .op-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    /* Blitz Check Quiz */
+    .option-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .feedback-box {
+      border-radius: var(--rounded-sm);
+      border: var(--hairline);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      display: none;
+      gap: var(--space-xs);
+    }
+    .feedback-box.is-visible { display: grid; }
+    .feedback-box.is-ok {
+      background: var(--positive-bg);
+      color: var(--on-primary-container);
+      border-color: var(--positive);
+    }
+    .feedback-box.is-err {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Comma Hopper Visualizer */
+    .hopper-controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .hopper-stage {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .digit-track-wrap {
+      overflow-x: auto;
+      padding: var(--space-sm) 0;
+    }
+    .hopper-result-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline-soft);
+    }
+    .hopper-big-eq {
+      font-family: var(--font-label);
+      font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Challenge Arena */
+    .challenge-arena {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .challenge-hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .hud-tile {
+      background: var(--surface-gold-soft);
+      border: var(--hairline);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .hud-tile.is-sage {
+      background: var(--surface-sage-soft);
+    }
+    .hud-tile.is-urgent {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .hud-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .challenge-problem-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .problem-display {
+      font-family: var(--font-label);
+      font-size: clamp(1.85rem, 1.35rem + 2vw, 2.75rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      letter-spacing: -0.02em;
+    }
+    .answer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .hint-drawer {
+      display: none;
+      background: var(--surface-sage-soft);
+      border: var(--hairline);
+      border-radius: var(--rounded-callout);
+      padding: var(--space-md);
+      gap: var(--space-xs);
+    }
+    .hint-drawer.is-visible { display: grid; }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Container Queries & Responsive */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .trick-example-banner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 820px) {
+      .split-asymmetric { grid-template-columns: minmax(0, 1fr); }
+      .hopper-controls-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .answer-row { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-xl); }
+      .hero-block { padding: var(--space-lg); background-image: none; }
+      .hero-header-copy {
+        padding-inline-end: 0;
+        padding-bottom: calc(clamp(5rem, 13vw, 12rem) * 0.65);
+      }
+      .title-image { width: clamp(5rem, 13vw, 7.5rem); }
+      .progress-strip { grid-template-columns: minmax(0, 1fr); }
+      .hopper-controls-row { grid-template-columns: minmax(0, 1fr); }
+      .challenge-arena { padding: var(--space-lg); }
+      .challenge-problem-box { padding: var(--space-lg); }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HERO & FORTSCHRITT -->
+    <header class="hero-block">
+      <div class="hero-header-copy">
+        <div>
+          <span class="eyebrow">Unterstufe · 5. &amp; 6. Schulstufe</span>
+          <h1>Kopfrechnen mit System: Clever umformen statt mühsam raten</h1>
+        </div>
+        <p class="hero-subtitle">
+          Schnelle Kopfrechner rechnen schwere Aufgaben nicht schneller — sie verwandeln sie in leichte. Entdecke die besten Strategien für alle vier Grundrechnungsarten, das Kommaverschieben und teste dich in der 3-Minuten-Challenge.
+        </p>
+        <img class="title-image"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798818398/xmbw16kyr3givtvt6qlq.png"
+             alt=""Lachende Person mit Brille und zwei Daumen hoch"
+             width="398" height="398" loading="eager" decoding="async">
+      </div>
+
+      <nav class="pill-nav" aria-label="Bereiche dieser Lernseite">
+        <a class="nav-pill" href="#sektion-lerntipps">1. Lerntipps &amp; Blitz-Check</a>
+        <a class="nav-pill" href="#sektion-grundrechnen">2. Die 10 Rechentricks</a>
+        <a class="nav-pill" href="#sektion-komma">3. Kommaverschieben</a>
+        <a class="nav-pill is-accent" href="#sektion-challenge">4. 3-Minuten-Challenge</a>
+      </nav>
+
+      <div class="progress-strip" aria-live="polite">
+        <div class="progress-meta">
+          <div class="progress-top-row">
+            <span class="label-voice">Dein Lernfortschritt</span>
+            <span class="mono-num" id="progress-counter-text">0 von 12 Strategien abgehakt (0 %)</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="global-progress-bar">
+            <div class="progress-fill" id="global-progress-fill"></div>
+          </div>
+        </div>
+        <div class="progress-stats">
+          <span class="chip-tag is-gold" id="best-score-badge">Bestleistung: noch kein Lauf</span>
+          <button type="button" class="btn btn-ivory btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEKTION 1: LERNTIPPS & BLITZ-CHECK -->
+    <section class="section-block" id="sektion-lerntipps">
+      <div class="section-head">
+        <span class="section-kicker">Teil 1 · Grundlagen &amp; Kontrolle</span>
+        <h2>Erst verstehen, dann beschleunigen: Drei Regeln und der Blitz-Check</h2>
+        <p class="section-lead">
+          Kopfrechnen ist wie ein Sport: Nicht stures Auswendiglernen unter Stress macht dich stark, sondern sichere Muster und ein wacher Kontrollblick. Klicke auf die Karten, um zu entdecken, warum jede Regel funktioniert.
+        </p>
+      </div>
+
+      <!-- Interaktiv 1: Flipcards für die 3 Lerntipps -->
+      <div class="card-grid-3">
+        <button type="button" class="flip-card" aria-expanded="false" onclick="toggleFlipCard(this)">
+          <div class="flip-card-header">
+            <span class="chip-tag">Regel 1</span>
+            <span class="flip-toggle-hint">Aufklappen</span>
+          </div>
+          <h3>Sicherheit vor Tempo</h3>
+          <p>Kurze, tägliche Einheiten von 10 bis 15 Minuten ohne Zeitdruck schlagen jedes stundenlange Pauken.</p>
+          <div class="flip-back">
+            <span class="label-voice">Warum es funktioniert</span>
+            <p>Ohne Zeitdruck arbeitet dein Gehirn ruhig und merkt sich Rechenmuster dauerhaft. Sobald ein Trick sicher sitzt, wirst du ganz von allein schneller.</p>
+          </div>
+        </button>
+
+        <button type="button" class="flip-card" aria-expanded="false" onclick="toggleFlipCard(this)">
+          <div class="flip-card-header">
+            <span class="chip-tag is-teal">Regel 2</span>
+            <span class="flip-toggle-hint">Aufklappen</span>
+          </div>
+          <h3>Die 10 als zentraler Anker</h3>
+          <p>Die Zahlzerlegungen bis 10 (etwa 8 + 2 oder 7 + 3) sind das Fundament für Hunderter, Tausender und Kommazahlen.</p>
+          <div class="flip-back">
+            <span class="label-voice">Beispiel-Anker</span>
+            <p>Wer weiß, dass <strong>6 + 4 = 10</strong> ist, rechnet sofort <strong>46 + 4 = 50</strong> und erkennt bei <strong>100 − 37</strong> sofort die Ergänzung <strong>63</strong>.</p>
+          </div>
+        </button>
+
+        <button type="button" class="flip-card" aria-expanded="false" onclick="toggleFlipCard(this)">
+          <div class="flip-card-header">
+            <span class="chip-tag">Regel 3</span>
+            <span class="flip-toggle-hint">Aufklappen</span>
+          </div>
+          <h3>Strategie verstehen statt raten</h3>
+          <p>Stelle dir selbst die Frage: „Wie habe ich gedacht?“ Wer einen Rechenweg erklären kann, wendet ihn sicher an.</p>
+          <div class="flip-back">
+            <span class="label-voice">Vom Rechnen zum Wissen</span>
+            <p>Erst wendest du eine Strategie bewusst an (z. B. erst zur 10 ergänzen). Durch regelmäßiges Üben wandert das Ergebnis direkt ins Langzeitgedächtnis.</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Interaktiv 2 & 3: Trainings-Regler + 1-Sekunden-Blitz-Check -->
+      <div class="split-asymmetric">
+        <!-- Trainingszeit-Planer -->
+        <div class="leaf-card is-sage">
+          <div>
+            <span class="chip-tag is-teal">Trainings-Planer</span>
+            <h3 style="margin-top: var(--space-sm);">Dein 4-Wochen-Kopfrechenplan</h3>
+          </div>
+          <p>Probiere am Schieberegler aus, wie viel Übungszeit in vier Wochen zusammenkommt, wenn du täglich kurz trainierst.</p>
+
+          <div class="control-group">
+            <label class="control-label" for="plan-minutes-slider">Tägliche Trainingszeit (Minuten ohne Zeitdruck):</label>
+            <input type="range" id="plan-minutes-slider" class="range-slider" min="5" max="20" step="1" value="12" oninput="syncPlanFromSlider(this.value)">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="plan-minutes-number">Oder genau eingeben (5–20 Min.):</label>
+            <input type="number" id="plan-minutes-number" class="input-pill" min="5" max="20" step="1" value="12" oninput="syncPlanFromNumber(this.value)">
+          </div>
+
+          <div class="callout-nested has-accent-spine">
+            <span class="label-voice">Ergebnis nach 4 Wochen (28 Tage)</span>
+            <div class="mono-num" style="font-size: 1.35rem; font-weight: 700;" id="plan-total-output">336 Minuten = 5 Std. 36 Min.</div>
+            <p id="plan-recommendation-text">Ideal! 10 bis 15 Minuten am Tag sind der empfohlene Rhythmus, um Muster stressfrei zu festigen.</p>
+          </div>
+        </div>
+
+        <!-- Blitz-Check Plausibilitätsprüfung -->
+        <div class="leaf-card is-gold-soft">
+          <div>
+            <span class="chip-tag">Blitz-Check</span>
+            <h3 style="margin-top: var(--space-sm);">Ergebnis in 1 Sekunde prüfen</h3>
+          </div>
+
+          <div class="pill-tabs" role="tablist" aria-label="Blitz-Check-Methoden">
+            <button type="button" class="pill-tab" role="tab" aria-selected="true" id="tab-blitz-endziffer" onclick="selectBlitzMode('endziffer')">Endziffern</button>
+            <button type="button" class="pill-tab" role="tab" aria-selected="false" id="tab-blitz-ueberschlag" onclick="selectBlitzMode('ueberschlag')">Überschlag</button>
+            <button type="button" class="pill-tab" role="tab" aria-selected="false" id="tab-blitz-klapustri" onclick="selectBlitzMode('klapustri')">KlaPuStri</button>
+          </div>
+
+          <div class="callout-nested" id="blitz-rule-callout">
+            <span class="label-voice" id="blitz-rule-label">Endziffern-Kontrolle</span>
+            <p id="blitz-rule-desc">Prüfe nur die letzte Ziffer: Bei <strong>47 + 38</strong> ergibt <strong>7 + 8 = 15</strong>. Das Ergebnis muss also auf <strong>5</strong> enden.</p>
+          </div>
+
+          <div class="callout-nested has-accent-spine">
+            <div class="trick-card-top">
+              <span class="label-voice">Fehler-Detektiv: Welches Ergebnis stimmt?</span>
+              <button type="button" class="btn btn-ivory btn-sm" onclick="nextBlitzQuestion()">Neue Aufgabe</button>
+            </div>
+            <div class="trick-equation" id="blitz-quiz-eq">47 + 38 = ?</div>
+            <div class="option-row" id="blitz-options-row"></div>
+            <div class="feedback-box" id="blitz-feedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTION 2: TRICKS FÜR ALLE VIER GRUNDRECHNUNGSARTEN -->
+    <section class="section-block" id="sektion-grundrechnen">
+      <div class="section-head">
+        <span class="section-kicker">Teil 2 · Die 10 wichtigsten Strategien</span>
+        <h2>Zehn Kopfrechentricks für alle vier Grundrechnungsarten</h2>
+        <p class="section-lead">
+          Wähle unten eine Rechenart aus oder bleibe bei der Gesamtübersicht. Bei jedem Trick kannst du die Rechenschritte einzeln aufdecken, neue Zufallszahlen erzeugen und den Trick abhaken, sobald du ihn sicher erklären kannst.
+        </p>
+      </div>
+
+      <div class="pill-tabs" role="tablist" aria-label="Rechenarten filtern">
+        <button type="button" class="pill-tab" role="tab" aria-selected="true" id="filter-all" onclick="filterOperation('all')">Alle 10 Tricks</button>
+        <button type="button" class="pill-tab" role="tab" aria-selected="false" id="filter-add" onclick="filterOperation('add')">Addition (+)</button>
+        <button type="button" class="pill-tab" role="tab" aria-selected="false" id="filter-sub" onclick="filterOperation('sub')">Subtraktion (−)</button>
+        <button type="button" class="pill-tab" role="tab" aria-selected="false" id="filter-mul" onclick="filterOperation('mul')">Multiplikation (·)</button>
+        <button type="button" class="pill-tab" role="tab" aria-selected="false" id="filter-div" onclick="filterOperation('div')">Division (:)</button>
+      </div>
+
+      <!-- Addition -->
+      <div class="op-group" id="group-add">
+        <div class="op-group-title">
+          <span class="op-badge" aria-hidden="true">+</span>
+          <h3>Addition: Zahlen glätten oder sauber aufteilen</h3>
+        </div>
+        <div class="card-grid-2" id="grid-add"></div>
+      </div>
+
+      <!-- Subtraktion -->
+      <div class="op-group" id="group-sub">
+        <div class="op-group-title">
+          <span class="op-badge" aria-hidden="true">−</span>
+          <h3>Subtraktion: Hochzählen oder gemeinsam verschieben</h3>
+        </div>
+        <div class="card-grid-2" id="grid-sub"></div>
+      </div>
+
+      <!-- Multiplikation -->
+      <div class="op-group" id="group-mul">
+        <div class="op-group-title">
+          <span class="op-badge" aria-hidden="true">·</span>
+          <h3>Multiplikation: Spezialfaktoren und geschicktes Umformen</h3>
+        </div>
+        <div class="card-grid-2" id="grid-mul"></div>
+      </div>
+
+      <!-- Division -->
+      <div class="op-group" id="group-div">
+        <div class="op-group-title">
+          <span class="op-badge" aria-hidden="true">:</span>
+          <h3>Division: Halbieren und in vertraute Stücke teilen</h3>
+        </div>
+        <div class="card-grid-2" id="grid-div"></div>
+      </div>
+    </section>
+
+    <!-- SEKTION 3: KOMMAVERSCHIEBEN -->
+    <section class="section-block" id="sektion-komma">
+      <div class="section-head">
+        <span class="section-kicker">Teil 3 · Dekadische Einheiten</span>
+        <h2>Das Kommaverschieben: Multiplizieren und Dividieren mit 10, 100, 1000 &amp; 0,1 usw.</h2>
+        <p class="section-lead">
+          Bei dekadischen Einheiten ("10er-Zahlen") brauchst du nichts schriftlich rechnen — die Ziffern bleiben gleich, nur das Komma wandert! Merke dir einfach die Richtung: Wird die Zahl größer oder kleiner?
+        </p>
+      </div>
+
+      <!-- Erklärkarten Rechts vs Links -->
+      <div class="card-grid-2">
+        <div class="leaf-card">
+          <div class="trick-card-top">
+            <div>
+              <span class="chip-tag">Richtung: Rechts</span>
+              <h3 style="margin-top: var(--space-sm);">Mal 10, 100, 1000, 10 000</h3>
+            </div>
+            <button type="button" class="btn btn-mastered btn-sm" id="master-btn-comma-right" aria-pressed="false" onclick="toggleMastery('comma-right')">Verstanden</button>
+          </div>
+          <p>Die Zahl wird <strong>größer</strong>. Das Komma wandert um so viele Stellen nach <strong>rechts</strong>, wie die dekadische Einheit Nullen hat.</p>
+          <div class="callout-nested has-accent-spine">
+            <span class="label-voice">Beispiel: 3,5 · 100 = 350</span>
+            <p>Die <strong>100</strong> hat <strong>2 Nullen</strong> → 2 Schritte nach rechts: aus <strong>3,5</strong> wird erst <strong>35,</strong> und für den zweiten Schritt füllst du eine Null auf → <strong>350</strong>.</p>
+          </div>
+        </div>
+
+        <div class="leaf-card is-sage">
+          <div class="trick-card-top">
+            <div>
+              <span class="chip-tag is-teal">Richtung: Links</span>
+              <h3 style="margin-top: var(--space-sm);">Geteilt durch 10… oder Mal 0,1 / 0,01 / 0,001</h3>
+            </div>
+            <button type="button" class="btn btn-mastered btn-sm" id="master-btn-comma-left" aria-pressed="false" onclick="toggleMastery('comma-left')">Verstanden</button>
+          </div>
+          <p>Die Zahl wird <strong>kleiner</strong>. Das Komma wandert nach <strong>links</strong>! Mit <strong>0,1</strong> multiplizieren ist dasselbe wie <strong>: 10</strong>, mit <strong>0,01</strong> dasselbe wie <strong>: 100</strong>.</p>
+          <div class="callout-nested has-accent-spine">
+            <span class="label-voice">Beispiele: 42,8 : 10 = 4,28 &amp; 15 · 0,01 = 0,15</span>
+            <p>Bei <strong>15 · 0,01</strong> steht das unsichtbare Komma hinter der 5 (<strong>15,</strong>). Zwei Schritte nach links ergeben <strong>0,15</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv 1: Der Kommaverschiebungssimulator -->
+      <div class="hopper-stage">
+        <div class="trick-card-top">
+          <div>
+            <span class="label-voice">Interaktiver Kommaverschieber</span>
+            <h3>Sieh dem Komma beim Wandern zu</h3>
+          </div>
+          <div class="pill-tabs" aria-label="Beispiel-Presets für das Kommaverschieben">
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('3,5', '*', '100')">3,5 · 100</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('42,8', '/', '10')">42,8 : 10</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('15', '*', '0,01')">15 · 0,01</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('0,48', '*', '1000')">0,48 · 1000</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('7,2', '/', '100')">7,2 : 100</button>
+          </div>
+        </div>
+
+        <div class="hopper-controls-row">
+          <div class="control-group">
+            <label class="control-label" for="hopper-number-input">Startzahl (z. B. 3,5 oder 15):</label>
+            <input type="text" id="hopper-number-input" class="input-pill" value="3,5" oninput="updateHopperFromControls()">
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="hopper-op-select">Rechenart:</label>
+            <select id="hopper-op-select" class="input-pill" onchange="handleHopperOpChange()">
+              <option value="*">Mal (·)</option>
+              <option value="/">Geteilt (:)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="hopper-unit-select">Dekadische Zahl:</label>
+            <select id="hopper-unit-select" class="input-pill" onchange="updateHopperFromControls()">
+              <option value="10">10 (1 Stelle)</option>
+              <option value="100" selected>100 (2 Stellen)</option>
+              <option value="1000">1000 (3 Stellen)</option>
+              <option value="10000">10 000 (4 Stellen)</option>
+              <option value="0,1">0,1 (1 Stelle links)</option>
+              <option value="0,01">0,01 (2 Stellen links)</option>
+              <option value="0,001">0,001 (3 Stellen links)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="hopper-step-btn" onclick="advanceHopperStep()">Nächster Schritt</button>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="hopper-step-slider" id="hopper-step-label">Schritt: 2 von 2 Schritten</label>
+          <input type="range" id="hopper-step-slider" class="range-slider" min="0" max="2" step="1" value="2" oninput="syncHopperStepSlider(this.value)">
+        </div>
+
+        <div class="digit-track-wrap" id="hopper-svg-container" style="min-height: 170px;"></div>
+
+        <div class="hopper-result-line">
+          <div class="hopper-big-eq" id="hopper-result-eq">3,5 · 100 = 350</div>
+          <p id="hopper-explanation">Das Komma wandert 2 Stellen nach rechts (Zahl wird größer). Die leere Stelle wird mit 0 aufgefüllt.</p>
+        </div>
+      </div>
+
+      <!-- Interaktiv 2: Komma-Richtungs-Check -->
+      <div class="leaf-card is-ivory-mirror">
+        <div class="trick-card-top">
+          <div>
+            <span class="chip-tag is-gold">Richtungs-Check</span>
+            <h3 style="margin-top: var(--space-sm);">Wohin wandert das Komma — und wie weit?</h3>
+          </div>
+          <button type="button" class="btn btn-ivory btn-sm" onclick="nextDirectionQuestion()">Nächste Frage</button>
+        </div>
+        <div class="trick-example-banner">
+          <span class="trick-equation" id="dir-quiz-eq">15 · 0,01</span>
+          <span class="label-voice" id="dir-quiz-streak">Serie: 0 richtig</span>
+        </div>
+        <div class="option-row" id="dir-quiz-options"></div>
+        <div class="feedback-box" id="dir-quiz-feedback"></div>
+      </div>
+    </section>
+
+    <!-- SEKTION 4: 3-MINUTEN-KOPFRECHEN-CHALLENGE -->
+    <section class="section-block" id="sektion-challenge">
+      <div class="section-head quiz-head">
+        <div class="section-head-copy">
+          <span class="section-kicker">Teil 4 · Training im Kopf</span>
+          <h2>Die 3-Minuten-Kopfrechen-Challenge</h2>
+          <p class="section-lead">
+            Jetzt bist du dran! Stelle dir die Tricks im Kopf vor, tippe dein Ergebnis ein und nutze bei kniffligen Aufgaben jederzeit den Tipp-Button. Es zählt jedes sichere Ergebnis.
+          </p>
+        </div>
+        <img class="quiz-title-img"
+             src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798818398/xmbw16kyr3givtvt6qlq.png"
+             alt=""Lachende Person mit Brille und zwei Daumen hoch"
+             width="398" height="398" loading="eager" decoding="async">
+      </div>
+
+      <div class="challenge-arena">
+        <div class="trick-card-top">
+          <div class="pill-tabs" role="radiogroup" aria-label="Aufgabenmix für die Challenge">
+            <button type="button" class="pill-tab is-active" id="mix-all" onclick="setChallengeMix('all')">Alle Themen gemischt</button>
+            <button type="button" class="pill-tab" id="mix-tricks" onclick="setChallengeMix('tricks')">Nur Rechentricks</button>
+            <button type="button" class="pill-tab" id="mix-comma" onclick="setChallengeMix('comma')">Nur Kommaverschieben</button>
+          </div>
+          <div class="trick-actions-row">
+            <button type="button" class="btn btn-primary" id="challenge-start-btn" onclick="startChallenge()">3-Minuten-Challenge starten</button>
+            <button type="button" class="btn btn-ivory btn-sm" id="challenge-stop-btn" onclick="handleStopChallenge(this)" disabled>Beenden</button>
+          </div>
+        </div>
+
+        <div class="challenge-hud">
+          <div class="hud-tile" id="hud-timer-tile">
+            <span class="label-voice">Restzeit</span>
+            <div class="hud-value" id="hud-timer">03:00</div>
+          </div>
+          <div class="hud-tile is-sage">
+            <span class="label-voice">Richtig gelöst</span>
+            <div class="hud-value" id="hud-correct">0</div>
+          </div>
+          <div class="hud-tile">
+            <span class="label-voice">Punktestand</span>
+            <div class="hud-value" id="hud-score">0 Pkt.</div>
+          </div>
+          <div class="hud-tile is-sage">
+            <span class="label-voice">Serie</span>
+            <div class="hud-value" id="hud-streak">0</div>
+          </div>
+        </div>
+
+        <div class="challenge-problem-box" id="challenge-problem-box">
+          <div class="trick-card-top">
+            <span class="chip-tag is-teal" id="challenge-topic-badge">Bereit zum Start</span>
+            <span class="label-voice" id="challenge-points-info">+10 Pkt. ohne Tipp · +5 Pkt. mit Tipp</span>
+          </div>
+
+          <div class="problem-display" id="challenge-question-text">Klicke auf „3-Minuten-Challenge starten“</div>
+
+          <form class="answer-row" onsubmit="submitChallengeAnswer(event)">
+            <div class="control-group">
+              <label class="control-label" for="challenge-answer-input">Deine Lösung im Kopf (Komma oder Punkt möglich):</label>
+              <input type="text" id="challenge-answer-input" class="input-pill" inputmode="decimal" autocomplete="off" disabled>
+            </div>
+            <button type="submit" class="btn btn-primary" id="challenge-submit-btn" disabled>Antwort prüfen</button>
+            <button type="button" class="btn btn-secondary" id="challenge-hint-btn" onclick="toggleChallengeHint()" disabled>Tipp einblenden</button>
+            <button type="button" class="btn btn-ivory" id="challenge-skip-btn" onclick="skipChallengeQuestion()" disabled>Überspringen</button>
+          </form>
+
+          <div class="hint-drawer" id="challenge-hint-drawer" aria-live="polite">
+            <span class="label-voice">Strategie-Tipp</span>
+            <p id="challenge-hint-text"></p>
+          </div>
+
+          <div class="feedback-box" id="challenge-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="callout-nested has-accent-spine" id="challenge-summary-box" style="display: none;">
+          <span class="label-voice">Auswertung deiner Runde</span>
+          <h3 id="summary-headline">Stark gerechnet!</h3>
+          <p id="summary-details"></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span class="label-voice">Quellen &amp; Didaktische Grundlagen</span>
+      <p>
+        Aufbereitet für die 5. und 6. Schulstufe (Unterstufe) auf Basis der Materialien von Tiny Hands Play / Math Ninja (20 Kopfrechentricks), Matheretter (Kopfrechenstrategien), Extensive Harmony (Plausibilitätsprüfung &amp; KlaPuStri) sowie den Grundlagen zum Rechnen mit dekadischen Einheiten.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==========================================================================
+       STATE & PERSISTENCE
+       ========================================================================== */
+    const TOTAL_MASTERY_ITEMS = 12;
+    let appState = {
+      masteredIds: [],
+      dailyMinutes: 12,
+      bestScore: 0,
+      bestCorrect: 0
+    };
+
+    const TRICKS = [
+      {
+        id: `add-comp`,
+        op: `add`,
+        opLabel: `Addition`,
+        title: `1. Kompensation (Runden & Korrigieren)`,
+        summary: `Eine krumme Zahl auf einen glatten Zehner aufrunden, addieren und das Geliehene am Ende wieder abziehen.`,
+        why: `Wenn du zuerst 2 dazuzählst und am Schluss 2 wegnimmst, bleibt das Ergebnis exakt gleich — nur der Rechenweg wird viel bequemer.`,
+        tone: `gold`,
+        generate: function() {
+          const bases = [28, 29, 38, 39, 48, 49, 58, 59, 68, 69, 78, 79];
+          const a = bases[Math.floor(Math.random() * bases.length)];
+          const b = 13 + Math.floor(Math.random() * 34);
+          const diff = 10 - (a % 10);
+          const rounded = a + diff;
+          const mid = rounded + b;
+          const ans = mid - diff;
+          return {
+            eq: `${a} + ${b}`,
+            answer: ans,
+            steps: [
+              { label: `Auf nächsten Zehner runden`, math: `${a} + ${diff} = ${rounded}` },
+              { label: `Mit glattem Zehner addieren`, math: `${rounded} + ${b} = ${mid}` },
+              { label: `Geliehene ${diff} wieder abziehen`, math: `${mid} − ${diff} = ${ans}` }
+            ],
+            hint: `Runde ${a} um ${diff} auf ${rounded} auf, addiere ${b} (${mid}) und ziehe ${diff} wieder ab.`
+          };
+        },
+        initial: {
+          eq: `48 + 35`,
+          answer: 83,
+          steps: [
+            { label: `48 ist nah an 50: um 2 aufrunden`, math: `48 + 2 = 50` },
+            { label: `Mit glattem Zehner addieren`, math: `50 + 35 = 85` },
+            { label: `Geliehene 2 wieder abgeben`, math: `85 − 2 = 83` }
+          ]
+        }
+      },
+      {
+        id: `add-ltr`,
+        op: `add`,
+        opLabel: `Addition`,
+        title: `2. Stellenwertzerlegung (Links nach rechts)`,
+        summary: `Erst die Zehner addieren, dann die Einer, und am Schluss beide Teilergebnisse zusammensetzen.`,
+        why: `Beim Plusrechnen ist die Reihenfolge egal. Wenn du mit den großen Stellen beginnst, kennst du die ungefähre Größe schon nach Schritt 1.`,
+        tone: `sage`,
+        generate: function() {
+          const t1 = (2 + Math.floor(Math.random() * 5)) * 10;
+          const o1 = 2 + Math.floor(Math.random() * 7);
+          const t2 = (1 + Math.floor(Math.random() * 4)) * 10;
+          const o2 = 2 + Math.floor(Math.random() * 7);
+          const a = t1 + o1;
+          const b = t2 + o2;
+          const sumT = t1 + t2;
+          const sumO = o1 + o2;
+          const ans = sumT + sumO;
+          return {
+            eq: `${a} + ${b}`,
+            answer: ans,
+            steps: [
+              { label: `Zuerst die Zehner addieren`, math: `${t1} + ${t2} = ${sumT}` },
+              { label: `Danach die Einer addieren`, math: `${o1} + ${o2} = ${sumO}` },
+              { label: `Beides zusammensetzen`, math: `${sumT} + ${sumO} = ${ans}` }
+            ],
+            hint: `Rechne zuerst die Zehner (${t1} + ${t2} = ${sumT}) und dann die Einer (${o1} + ${o2} = ${sumO}).`
+          };
+        },
+        initial: {
+          eq: `53 + 36`,
+          answer: 89,
+          steps: [
+            { label: `Zuerst die Zehner`, math: `50 + 30 = 80` },
+            { label: `Dann die Einer`, math: `3 + 6 = 9` },
+            { label: `Beides zusammensetzen`, math: `80 + 9 = 89` }
+          ]
+        }
+      },
+      {
+        id: `sub-countup`,
+        op: `sub`,
+        opLabel: `Subtraktion`,
+        title: `3. Subtrahieren durch Hochzählen (Differenzmethode)`,
+        summary: `Von der kleineren Zahl in bequemen Sprüngen zur größeren hochzählen — genau wie beim Wechselgeld an der Kasse.`,
+        why: `Der Abstand zwischen zwei Zahlen ist immer gleich, egal ob du rückwärts abziehst oder vorwärts hochzählst. So vermeidest du jeden Übertrag.`,
+        tone: `sage`,
+        generate: function() {
+          const small = 24 + Math.floor(Math.random() * 45);
+          const smallOnes = small % 10 === 0 ? 4 : small % 10;
+          const s = small - (small % 10) + smallOnes;
+          const nextTen = s + (10 - smallOnes);
+          const big = nextTen + 10 + Math.floor(Math.random() * 35);
+          const jump1 = nextTen - s;
+          const jump2 = big - nextTen;
+          const ans = jump1 + jump2;
+          return {
+            eq: `${big} − ${s}`,
+            answer: ans,
+            steps: [
+              { label: `Von ${s} zum nächsten Zehner (${nextTen})`, math: `${s} + ${jump1} = ${nextTen}` },
+              { label: `Von ${nextTen} weiter bis ${big}`, math: `${nextTen} + ${jump2} = ${big}` },
+              { label: `Beide Sprünge zusammenzählen`, math: `${jump1} + ${jump2} = ${ans}` }
+            ],
+            hint: `Zähle von ${s} bis ${nextTen} (+${jump1}) und dann bis ${big} (+${jump2}).`
+          };
+        },
+        initial: {
+          eq: `92 − 48`,
+          answer: 44,
+          steps: [
+            { label: `Von 48 zum nächsten Zehner (50)`, math: `50 − 48 = +2` },
+            { label: `Von 50 bis zum Ziel 92`, math: `92 − 50 = +42` },
+            { label: `Beide Sprünge addieren`, math: `2 + 42 = 44` }
+          ]
+        }
+      },
+      {
+        id: `sub-shift`,
+        op: `sub`,
+        opLabel: `Subtraktion`,
+        title: `4. Gleichsinniges Verschieben`,
+        summary: `Beide Zahlen um genau denselben Betrag verschieben, bis die zweite Zahl ein glatter Zehner ist.`,
+        why: `Wenn zwei Personen gleich schnell einen Schritt nach vorne oder hinten gehen, bleibt der Abstand zwischen ihnen exakt gleich.`,
+        tone: `gold`,
+        generate: function() {
+          const shiftChoices = [1, 2, -1, -2];
+          const shift = shiftChoices[Math.floor(Math.random() * shiftChoices.length)];
+          const smoothSub = (2 + Math.floor(Math.random() * 5)) * 10;
+          const b = smoothSub - shift;
+          const a = smoothSub + 12 + Math.floor(Math.random() * 35);
+          const a2 = a + shift;
+          const ans = a2 - smoothSub;
+          const opSign = shift > 0 ? `+ ${shift}` : `− ${Math.abs(shift)}`;
+          return {
+            eq: `${a} − ${b}`,
+            answer: ans,
+            steps: [
+              { label: `Erste Zahl um ${opSign} verschieben`, math: `${a} ${opSign} = ${a2}` },
+              { label: `Zweite Zahl genauso verschieben`, math: `${b} ${opSign} = ${smoothSub}` },
+              { label: `Leichtere Aufgabe ausrechnen`, math: `${a2} − ${smoothSub} = ${ans}` }
+            ],
+            hint: `Verschiebe beide Zahlen mit ${opSign}: aus ${a} − ${b} wird ${a2} − ${smoothSub}.`
+          };
+        },
+        initial: {
+          eq: `72 − 39`,
+          answer: 33,
+          steps: [
+            { label: `Zu 72 eins dazuzählen`, math: `72 + 1 = 73` },
+            { label: `Auch zu 39 eins dazuzählen`, math: `39 + 1 = 40` },
+            { label: `Mit glattem Zehner abziehen`, math: `73 − 40 = 33` }
+          ]
+        }
+      },
+      {
+        id: `mul-5`,
+        op: `mul`,
+        opLabel: `Multiplikation`,
+        title: `5. Mal 5 (Mal 10 und halbieren)`,
+        summary: `Statt mit 5 malzunehmen, nimmst du die Zahl zuerst mal 10 (Null anhängen) und halbierst danach.`,
+        why: `5 ist genau die Hälfte von 10. Bei geraden Zahlen kannst du auch erst halbieren und dann eine Null anhängen.`,
+        tone: `gold`,
+        generate: function() {
+          const n = 12 + Math.floor(Math.random() * 36) * 2;
+          const half = n / 2;
+          const ans = half * 10;
+          return {
+            eq: `${n} · 5`,
+            answer: ans,
+            steps: [
+              { label: `Die Zahl zuerst halbieren`, math: `${n} : 2 = ${half}` },
+              { label: `Danach mal 10 (Null anhängen)`, math: `${half} · 10 = ${ans}` }
+            ],
+            hint: `Halbiere ${n} (= ${half}) und hänge eine 0 an (oder rechne ${n}0 : 2).`
+          };
+        },
+        initial: {
+          eq: `24 · 5`,
+          answer: 120,
+          steps: [
+            { label: `Zuerst halbieren`, math: `24 : 2 = 12` },
+            { label: `Dann mal 10 (Null anhängen)`, math: `12 · 10 = 120` }
+          ]
+        }
+      },
+      {
+        id: `mul-9`,
+        op: `mul`,
+        opLabel: `Multiplikation`,
+        title: `6. Mal 9 (Mal 10 minus Grundzahl)`,
+        summary: `Zuerst mal 10 rechnen und danach ein Päckchen (die Grundzahl selbst) wieder abziehen.`,
+        why: `9 Päckchen sind genau 10 Päckchen minus 1 Päckchen. Mal 10 ist kinderleicht, danach fehlt nur ein Minus-Schritt.`,
+        tone: `sage`,
+        generate: function() {
+          const n = 7 + Math.floor(Math.random() * 21);
+          const times10 = n * 10;
+          const ans = times10 - n;
+          return {
+            eq: `${n} · 9`,
+            answer: ans,
+            steps: [
+              { label: `Zuerst mit 10 multiplizieren`, math: `${n} · 10 = ${times10}` },
+              { label: `Einmal ${n} wieder abziehen`, math: `${times10} − ${n} = ${ans}` }
+            ],
+            hint: `Rechne ${n} · 10 = ${times10} und ziehe dann ${n} wieder ab.`
+          };
+        },
+        initial: {
+          eq: `13 · 9`,
+          answer: 117,
+          steps: [
+            { label: `Zuerst mal 10`, math: `13 · 10 = 130` },
+            { label: `Einmal 13 wieder wegnehmen`, math: `130 − 13 = 117` }
+          ]
+        }
+      },
+      {
+        id: `mul-11`,
+        op: `mul`,
+        opLabel: `Multiplikation`,
+        title: `7. Mal 11 (Ziffern-Summe in die Mitte)`,
+        summary: `Bei einer zweistelligen Zahl mal 11 addierst du beide Ziffern und setzt diese Summe genau in die Mitte.`,
+        why: `35 · 11 = 350 + 35. Dadurch bleibt 3 bei den Hundertern, 5 bei den Einern und in die Zehner-Mitte rutscht 3 + 5 = 8. (Ist die Summe ≥ 10, wandert 1 als Übertrag nach links.)`,
+        tone: `sage`,
+        generate: function() {
+          const d1 = 1 + Math.floor(Math.random() * 6);
+          const d2 = 1 + Math.floor(Math.random() * (9 - d1));
+          const n = d1 * 10 + d2;
+          const mid = d1 + d2;
+          const ans = n * 11;
+          return {
+            eq: `${n} · 11`,
+            answer: ans,
+            steps: [
+              { label: `Beide Ziffern addieren`, math: `${d1} + ${d2} = ${mid}` },
+              { label: `Summe in die Mitte setzen: ${d1} _ ${d2}`, math: `${d1} ${mid} ${d2} = ${ans}` }
+            ],
+            hint: `Nimm die Ziffern ${d1} und ${d2}, addiere sie (${d1} + ${d2} = ${mid}) und schiebe ${mid} in die Mitte.`
+          };
+        },
+        initial: {
+          eq: `35 · 11`,
+          answer: 385,
+          steps: [
+            { label: `Die beiden Ziffern addieren`, math: `3 + 5 = 8` },
+            { label: `Die 8 in die Mitte setzen: 3 _ 5`, math: `3 8 5 = 385` }
+          ]
+        }
+      },
+      {
+        id: `mul-dh`,
+        op: `mul`,
+        opLabel: `Multiplikation`,
+        title: `8. Verdoppeln und Halbieren`,
+        summary: `Einen Faktor halbieren und den anderen gleichzeitig verdoppeln — so entsteht eine Aufgabe mit glattem Zehner.`,
+        why: `Wenn ein Faktor halb so groß und der andere doppelt so groß wird, gleichen sich : 2 und · 2 exakt aus — das Produkt bleibt unverändert.`,
+        tone: `gold`,
+        generate: function() {
+          const pairs = [
+            [14, 15], [16, 25], [12, 35], [18, 15], [24, 25], [22, 15], [14, 25], [18, 5]
+          ];
+          const pair = pairs[Math.floor(Math.random() * pairs.length)];
+          const a = pair[0];
+          const b = pair[1];
+          const halfA = a / 2;
+          const dblB = b * 2;
+          const ans = halfA * dblB;
+          return {
+            eq: `${a} · ${b}`,
+            answer: ans,
+            steps: [
+              { label: `Ersten Faktor halbieren`, math: `${a} : 2 = ${halfA}` },
+              { label: `Zweiten Faktor verdoppeln`, math: `${b} · 2 = ${dblB}` },
+              { label: `Das leichte Paar malnehmen`, math: `${halfA} · ${dblB} = ${ans}` }
+            ],
+            hint: `Halbiere ${a} (= ${halfA}) und verdopple ${b} (= ${dblB}). Dann rechnest du ${halfA} · ${dblB}.`
+          };
+        },
+        initial: {
+          eq: `14 · 15`,
+          answer: 210,
+          steps: [
+            { label: `14 halbieren`, math: `14 : 2 = 7` },
+            { label: `15 verdoppeln`, math: `15 · 2 = 30` },
+            { label: `Das leichte Paar malnehmen`, math: `7 · 30 = 210` }
+          ]
+        }
+      },
+      {
+        id: `div-4`,
+        op: `div`,
+        opLabel: `Division`,
+        title: `9. Zweimal halbieren (: 4)`,
+        summary: `Durch 4 zu teilen heißt ganz einfach: zweimal hintereinander durch 2 teilen.`,
+        why: `Weil 4 = 2 · 2 ist, ersetzt du eine unbequeme Division durch zwei schnelle Halbierungen, die auch bei großen Zahlen leicht gelingen.`,
+        tone: `gold`,
+        generate: function() {
+          const q = 14 + Math.floor(Math.random() * 25);
+          const n = q * 4;
+          const half = n / 2;
+          return {
+            eq: `${n} : 4`,
+            answer: q,
+            steps: [
+              { label: `Erstes Mal halbieren`, math: `${n} : 2 = ${half}` },
+              { label: `Noch einmal halbieren`, math: `${half} : 2 = ${q}` }
+            ],
+            hint: `Halbiere ${n} zweimal: zuerst ${n} : 2 = ${half}, dann ${half} : 2.`
+          };
+        },
+        initial: {
+          eq: `112 : 4`,
+          answer: 28,
+          steps: [
+            { label: `Erstes Mal halbieren`, math: `112 : 2 = 56` },
+            { label: `Noch einmal halbieren`, math: `56 : 2 = 28` }
+          ]
+        }
+      },
+      {
+        id: `div-chunk`,
+        op: `div`,
+        opLabel: `Division`,
+        title: `10. Stellenwert-Chunking (In Stücke teilen)`,
+        summary: `Zerlege eine große Zahl in zwei vertraute Vielfache des Teilers, teile jedes Stück einzeln und addiere die Ergebnisse.`,
+        why: `Eine Gesamtmenge darfst du vor dem Verteilen in beliebige praktische Pakete zerlegen. Nimm zuerst ein großes Zehner-Vielfaches und teile danach den kleinen Rest.`,
+        tone: `sage`,
+        generate: function() {
+          const divisors = [4, 5, 6, 7, 8, 9, 12, 15];
+          const d = divisors[Math.floor(Math.random() * divisors.length)];
+          const bigMult = d >= 10 ? d * 10 : d * 20;
+          const smallFactor = 2 + Math.floor(Math.random() * 6);
+          const smallMult = d * smallFactor;
+          const total = bigMult + smallMult;
+          const q1 = bigMult / d;
+          const q2 = smallFactor;
+          const ans = q1 + q2;
+          return {
+            eq: `${total} : ${d}`,
+            answer: ans,
+            steps: [
+              { label: `${total} zerlegen in ${bigMult} + ${smallMult}`, math: `${bigMult} : ${d} = ${q1}` },
+              { label: `Jetzt das kleine Stück teilen`, math: `${smallMult} : ${d} = ${q2}` },
+              { label: `Beide Ergebnisse addieren`, math: `${q1} + ${q2} = ${ans}` }
+            ],
+            hint: `Zerlege ${total} in ${bigMult} und ${smallMult}, teile beide durch ${d} (${q1} + ${q2}).`
+          };
+        },
+        initial: {
+          eq: `132 : 6`,
+          answer: 22,
+          steps: [
+            { label: `132 zerlegen in 120 + 12 (großes Stück)`, math: `120 : 6 = 20` },
+            { label: `Jetzt das kleine Stück teilen`, math: `12 : 6 = 2` },
+            { label: `Beide Teilergebnisse addieren`, math: `20 + 2 = 22` }
+          ]
+        }
+      }
+    ];
+
+    const trickLiveData = {};
+    const trickRevealCount = {};
+
+    /* ==========================================================================
+       BLITZ-CHECK DATA & INTERACTION
+       ========================================================================== */
+    const BLITZ_MODES = {
+      endziffer: {
+        label: `Endziffern-Kontrolle`,
+        desc: `Prüfe nur die letzte Ziffer: Bei <strong>47 + 38</strong> ergibt <strong>7 + 8 = 15</strong>. Das richtige Ergebnis muss also auf <strong>5</strong> enden!`,
+        questions: [
+          { eq: `47 + 38 = ?`, options: [83, 85, 89], correct: 85, why: `7 + 8 = 15, also muss die Endziffer eine 5 sein (85).` },
+          { eq: `64 + 29 = ?`, options: [91, 93, 96], correct: 93, why: `4 + 9 = 13, die Endziffer muss 3 sein (93).` },
+          { eq: `18 · 6 = ?`, options: [104, 108, 112], correct: 108, why: `8 · 6 = 48, also endet das Ergebnis auf 8 (108).` },
+          { eq: `83 − 27 = ?`, options: [54, 56, 58], correct: 56, why: `Von 7 bis 13 sind es 6, die Endziffer ist 6 (56).` }
+        ]
+      },
+      ueberschlag: {
+        label: `Überschlag (Größenordnung)`,
+        desc: `Schätze grob vorab: <strong>24 · 7</strong> liegt knapp unter <strong>25 · 7 = 175</strong>. Damit fällt jede viel zu große oder zu kleine Zahl sofort raus.`,
+        questions: [
+          { eq: `24 · 7 = ?`, options: [118, 168, 238], correct: 168, why: `25 · 7 = 175, also muss 24 · 7 knapp darunter liegen (168).` },
+          { eq: `39 + 52 = ?`, options: [71, 91, 111], correct: 91, why: `Ungefähr 40 + 50 = 90 — nur 91 liegt in dieser Größenordnung.` },
+          { eq: `198 · 4 = ?`, options: [492, 792, 992], correct: 792, why: `Fast 200 · 4 = 800, also genau 8 weniger: 792.` },
+          { eq: `412 : 4 = ?`, options: [53, 103, 143], correct: 103, why: `400 : 4 = 100, also liegt das Ergebnis knapp über 100 (103).` }
+        ]
+      },
+      klapustri: {
+        label: `KlaPuStri-Vorrangregeln`,
+        desc: `<strong>Kla</strong>mmer vor <strong>Pu</strong>nkt (·, :) vor <strong>Stri</strong>ch (+, −), zum Schluss von links nach rechts! Bei <strong>6 · 8 + 15</strong> kommt zuerst <strong>6 · 8 = 48</strong>, dann <strong>+ 15 = 63</strong>.`,
+        questions: [
+          { eq: `6 · 8 + 15 = ?`, options: [63, 138, 98], correct: 63, why: `Punkt vor Strich: Erst 6 · 8 = 48, dann 48 + 15 = 63 (nicht 6 · 23!).` },
+          { eq: `20 − 3 · 4 = ?`, options: [68, 8, 14], correct: 8, why: `Erst Punkt: 3 · 4 = 12, danach 20 − 12 = 8.` },
+          { eq: `(5 + 3) · 7 = ?`, options: [26, 56, 38], correct: 56, why: `Klammer zuerst: 5 + 3 = 8, dann 8 · 7 = 56.` },
+          { eq: `30 − 10 + 5 = ?`, options: [15, 25, 35], correct: 25, why: `Nur Strichrechnungen → von links nach rechts: 30 − 10 = 20, dann 20 + 5 = 25.` }
+        ]
+      }
+    };
+
+    let currentBlitzMode = `endziffer`;
+    let currentBlitzIndex = 0;
+
+    function toggleFlipCard(cardEl) {
+      if (!cardEl) return;
+      const isFlipped = cardEl.classList.toggle(`is-flipped`);
+      cardEl.setAttribute(`aria-expanded`, isFlipped ? `true` : `false`);
+      const hint = cardEl.querySelector(`.flip-toggle-hint`);
+      if (hint) hint.textContent = isFlipped ? `Zuklappen` : `Aufklappen`;
+    }
+
+    function syncPlanFromSlider(val) {
+      const numEl = document.getElementById(`plan-minutes-number`);
+      if (numEl) numEl.value = val;
+      updatePlanOutput(val);
+    }
+
+    function syncPlanFromNumber(val) {
+      let n = parseInt(val, 10);
+      if (isNaN(n)) return;
+      if (n < 5) n = 5;
+      if (n > 20) n = 20;
+      const sliderEl = document.getElementById(`plan-minutes-slider`);
+      if (sliderEl) sliderEl.value = n;
+      updatePlanOutput(n);
+    }
+
+    function updatePlanOutput(minsRaw) {
+      const mins = Math.max(5, Math.min(20, parseInt(minsRaw, 10) || 12));
+      appState.dailyMinutes = mins;
+      saveState();
+      const total = mins * 28;
+      const hrs = Math.floor(total / 60);
+      const rem = total % 60;
+      const outEl = document.getElementById(`plan-total-output`);
+      const recEl = document.getElementById(`plan-recommendation-text`);
+      if (outEl) outEl.textContent = `${total} Minuten = ${hrs} Std. ${rem} Min.`;
+      if (recEl) {
+        if (mins < 10) {
+          recEl.textContent = `Guter Einstieg! Mit ${mins} Min. täglich bleibst du im Rhythmus — ideal wären 10–15 Min.`;
+        } else if (mins <= 15) {
+          recEl.textContent = `Ideal! 10 bis 15 Minuten am Tag sind der empfohlene Rhythmus, um Muster stressfrei zu festigen.`;
+        } else {
+          recEl.textContent = `Sehr fleißig! Achte darauf, dass es sich wie ein Spiel anfühlt und kein Zeitdruck entsteht.`;
+        }
+      }
+    }
+
+    function selectBlitzMode(mode) {
+      if (!BLITZ_MODES[mode]) return;
+      currentBlitzMode = mode;
+      currentBlitzIndex = 0;
+      const tabs = [`endziffer`, `ueberschlag`, `klapustri`];
+      tabs.forEach(function(t) {
+        const btn = document.getElementById(`tab-blitz-${t}`);
+        if (btn) btn.setAttribute(`aria-selected`, t === mode ? `true` : `false`);
+      });
+      const labelEl = document.getElementById(`blitz-rule-label`);
+      const descEl = document.getElementById(`blitz-rule-desc`);
+      if (labelEl) labelEl.textContent = BLITZ_MODES[mode].label;
+      if (descEl) descEl.innerHTML = BLITZ_MODES[mode].desc;
+      renderBlitzQuestion();
+    }
+
+    function nextBlitzQuestion() {
+      const list = BLITZ_MODES[currentBlitzMode].questions;
+      currentBlitzIndex = (currentBlitzIndex + 1) % list.length;
+      renderBlitzQuestion();
+    }
+
+    function renderBlitzQuestion() {
+      const q = BLITZ_MODES[currentBlitzMode].questions[currentBlitzIndex];
+      const eqEl = document.getElementById(`blitz-quiz-eq`);
+      const rowEl = document.getElementById(`blitz-options-row`);
+      const fbEl = document.getElementById(`blitz-feedback`);
+      if (eqEl) eqEl.textContent = q.eq;
+      if (fbEl) {
+        fbEl.className = `feedback-box`;
+        fbEl.textContent = ``;
+      }
+      if (!rowEl) return;
+      rowEl.innerHTML = ``;
+      q.options.forEach(function(opt) {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `btn btn-ivory`;
+        btn.textContent = String(opt);
+        btn.onclick = function() { checkBlitzAnswer(opt); };
+        rowEl.appendChild(btn);
+      });
+    }
+
+    function checkBlitzAnswer(choice) {
+      const q = BLITZ_MODES[currentBlitzMode].questions[currentBlitzIndex];
+      const fbEl = document.getElementById(`blitz-feedback`);
+      if (!fbEl) return;
+      if (choice === q.correct) {
+        fbEl.className = `feedback-box is-visible is-ok`;
+        fbEl.textContent = `Richtig erkannt! ${q.why}`;
+      } else {
+        fbEl.className = `feedback-box is-visible is-err`;
+        fbEl.textContent = `Nicht ganz (${choice}). Tipp: ${q.why}`;
+      }
+    }
+
+    /* ==========================================================================
+       TRICK CARDS RENDERING & STEPPER
+       ========================================================================== */
+    function filterOperation(op) {
+      const ops = [`all`, `add`, `sub`, `mul`, `div`];
+      ops.forEach(function(o) {
+        const tab = document.getElementById(`filter-${o}`);
+        if (tab) tab.setAttribute(`aria-selected`, o === op ? `true` : `false`);
+      });
+      [`add`, `sub`, `mul`, `div`].forEach(function(groupOp) {
+        const grp = document.getElementById(`group-${groupOp}`);
+        if (!grp) return;
+        if (op === `all` || op === groupOp) {
+          grp.classList.remove(`is-filtered-out`);
+        } else {
+          grp.classList.add(`is-filtered-out`);
+        }
+      });
+    }
+
+    function buildTrickCards() {
+      TRICKS.forEach(function(trick) {
+        trickLiveData[trick.id] = trick.initial;
+        trickRevealCount[trick.id] = 1;
+        const grid = document.getElementById(`grid-${trick.op}`);
+        if (!grid) return;
+
+        const wrapper = document.createElement(`div`);
+        wrapper.className = `card-wrapper`;
+        const toneClass = trick.tone === `sage` ? ` is-sage` : ``;
+        wrapper.innerHTML = `
+          <article class="leaf-card${toneClass}" id="card-${trick.id}">
+            <div class="trick-card-top">
+              <div>
+                <span class="chip-tag ${trick.tone === `sage` ? `is-teal` : ``}">${trick.opLabel}</span>
+                <h3 style="margin-top: var(--space-sm);">${trick.title}</h3>
+              </div>
+              <button type="button" class="btn btn-mastered btn-sm" id="master-btn-${trick.id}" aria-pressed="false" onclick="toggleMastery('${trick.id}')">Verstanden</button>
+            </div>
+            <p>${trick.summary}</p>
+            <div class="trick-example-banner">
+              <div>
+                <span class="label-voice">Rechenbeispiel</span>
+                <div class="trick-equation" id="eq-${trick.id}">${trick.initial.eq} = ${trick.initial.answer}</div>
+              </div>
+              <div class="trick-actions-row">
+                <button type="button" class="btn btn-ivory btn-sm" onclick="newTrickExample('${trick.id}')">Neues Beispiel</button>
+              </div>
+            </div>
+            <div class="callout-nested">
+              <table class="step-table" aria-label="Rechenschritte für ${trick.title}">
+                <thead>
+                  <tr>
+                    <th>Schritt</th>
+                    <th>Rechnung</th>
+                  </tr>
+                </thead>
+                <tbody id="steps-body-${trick.id}"></tbody>
+              </table>
+              <div class="trick-actions-row" style="margin-top: var(--space-xs);">
+                <button type="button" class="btn btn-primary btn-sm" id="next-step-btn-${trick.id}" onclick="revealNextTrickStep('${trick.id}')">Nächster Schritt</button>
+                <button type="button" class="btn btn-ivory btn-sm" onclick="revealAllTrickSteps('${trick.id}')">Alle zeigen</button>
+              </div>
+            </div>
+            <div class="callout-nested has-accent-spine">
+              <span class="label-voice">Warum funktioniert das?</span>
+              <p>${trick.why}</p>
+            </div>
+          </article>
+        `;
+        grid.appendChild(wrapper);
+        renderTrickSteps(trick.id);
+      });
+    }
+
+    function renderTrickSteps(trickId) {
+      const data = trickLiveData[trickId];
+      const count = trickRevealCount[trickId] || 1;
+      const eqEl = document.getElementById(`eq-${trickId}`);
+      const tbody = document.getElementById(`steps-body-${trickId}`);
+      const nextBtn = document.getElementById(`next-step-btn-${trickId}`);
+      if (!data || !tbody) return;
+
+      const allVisible = count >= data.steps.length;
+      if (eqEl) {
+        eqEl.textContent = allVisible ? `${data.eq} = ${data.answer}` : `${data.eq} = ?`;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = allVisible;
+        nextBtn.textContent = allVisible ? `Alle Schritte sichtbar` : `Nächster Schritt (${count}/${data.steps.length})`;
+      }
+
+      tbody.innerHTML = ``;
+      data.steps.forEach(function(step, idx) {
+        const tr = document.createElement(`tr`);
+        tr.className = idx < count ? `step-row` : `step-row is-hidden-step`;
+        tr.innerHTML = `
+          <td>${idx + 1}. ${step.label}</td>
+          <td class="step-math">${step.math}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function revealNextTrickStep(trickId) {
+      const data = trickLiveData[trickId];
+      if (!data) return;
+      if (trickRevealCount[trickId] < data.steps.length) {
+        trickRevealCount[trickId] += 1;
+        renderTrickSteps(trickId);
+      }
+    }
+
+    function revealAllTrickSteps(trickId) {
+      const data = trickLiveData[trickId];
+      if (!data) return;
+      trickRevealCount[trickId] = data.steps.length;
+      renderTrickSteps(trickId);
+    }
+
+    function newTrickExample(trickId) {
+      const trick = TRICKS.find(function(t) { return t.id === trickId; });
+      if (!trick) return;
+      trickLiveData[trickId] = trick.generate();
+      trickRevealCount[trickId] = 1;
+      renderTrickSteps(trickId);
+    }
+
+    /* ==========================================================================
+       MASTERY & PROGRESS BAR
+       ========================================================================== */
+    function toggleMastery(id) {
+      const idx = appState.masteredIds.indexOf(id);
+      if (idx === -1) {
+        appState.masteredIds.push(id);
+      } else {
+        appState.masteredIds.splice(idx, 1);
+      }
+      updateMasteryUI();
+      saveState();
+    }
+
+    function updateMasteryUI() {
+      const allIds = TRICKS.map(function(t) { return t.id; }).concat([`comma-right`, `comma-left`]);
+      allIds.forEach(function(id) {
+        const btn = document.getElementById(`master-btn-${id}`);
+        if (!btn) return;
+        const done = appState.masteredIds.indexOf(id) !== -1;
+        btn.setAttribute(`aria-pressed`, done ? `true` : `false`);
+        btn.textContent = done ? `Verstanden ✓` : `Verstanden`;
+      });
+
+      const count = appState.masteredIds.length;
+      const pct = Math.round((count / TOTAL_MASTERY_ITEMS) * 100);
+      const txtEl = document.getElementById(`progress-counter-text`);
+      const fillEl = document.getElementById(`global-progress-fill`);
+      const barEl = document.getElementById(`global-progress-bar`);
+      const badgeEl = document.getElementById(`best-score-badge`);
+
+      if (txtEl) txtEl.textContent = `${count} von ${TOTAL_MASTERY_ITEMS} Strategien abgehakt (${pct} %)`;
+      if (fillEl) fillEl.style.transform = `scaleX(${count / TOTAL_MASTERY_ITEMS})`;
+      if (barEl) barEl.setAttribute(`aria-valuenow`, String(count));
+      if (badgeEl) {
+        badgeEl.textContent = appState.bestScore > 0
+          ? `Bestleistung: ${appState.bestScore} Pkt. (${appState.bestCorrect} richtig)`
+          : `Bestleistung: noch kein Lauf`;
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Wirklich zurücksetzen?`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Fortschritt zurücksetzen`;
+      appState.masteredIds = [];
+      appState.bestScore = 0;
+      appState.bestCorrect = 0;
+      updateMasteryUI();
+      saveState();
+    }
+
+    /* ==========================================================================
+       KOMMAVERSCHIEBUNGS-VISUALIZER
+       ========================================================================== */
+    let hopperConfig = {
+      numStr: `3,5`,
+      op: `*`,
+      unit: `100`,
+      step: 2,
+      maxSteps: 2
+    };
+
+    function parseGermanNumberStr(raw) {
+      const cleaned = String(raw || ``).trim().replace(/\s+/g, ``).replace(`.`, `,`);
+      if (!/^\d+(,\d+)?$/.test(cleaned)) return null;
+      return cleaned;
+    }
+
+    function formatGermanNumber(num) {
+      if (!isFinite(num)) return `0`;
+      const rounded = Number(num.toPrecision(12));
+      return String(rounded).replace(`.`, `,`);
+    }
+
+    function getShiftParams(op, unit) {
+      const mapRight = { '10': 1, '100': 2, '1000': 3, '10000': 4 };
+      const mapLeftDec = { '0,1': 1, '0,01': 2, '0,001': 3 };
+      if (op === `*`) {
+        if (mapRight[unit]) return { dir: 1, steps: mapRight[unit] };
+        if (mapLeftDec[unit]) return { dir: -1, steps: mapLeftDec[unit] };
+      } else {
+        if (mapRight[unit]) return { dir: -1, steps: mapRight[unit] };
+      }
+      return { dir: 1, steps: 1 };
+    }
+
+    function handleHopperOpChange() {
+      const opEl = document.getElementById(`hopper-op-select`);
+      const unitEl = document.getElementById(`hopper-unit-select`);
+      if (!opEl || !unitEl) return;
+      const isDiv = opEl.value === `/`;
+      Array.from(unitEl.options).forEach(function(opt) {
+        if (opt.value.indexOf(`,`) !== -1) {
+          opt.disabled = isDiv;
+        }
+      });
+      if (isDiv && unitEl.value.indexOf(`,`) !== -1) {
+        unitEl.value = `10`;
+      }
+      updateHopperFromControls();
+    }
+
+    function loadHopperPreset(numStr, op, unit) {
+      const numEl = document.getElementById(`hopper-number-input`);
+      const opEl = document.getElementById(`hopper-op-select`);
+      const unitEl = document.getElementById(`hopper-unit-select`);
+      if (numEl) numEl.value = numStr;
+      if (opEl) opEl.value = op;
+      handleHopperOpChange();
+      if (unitEl) unitEl.value = unit;
+      const params = getShiftParams(op, unit);
+      hopperConfig = { numStr: numStr, op: op, unit: unit, step: params.steps, maxSteps: params.steps };
+      renderHopper();
+    }
+
+    function updateHopperFromControls() {
+      const numEl = document.getElementById(`hopper-number-input`);
+      const opEl = document.getElementById(`hopper-op-select`);
+      const unitEl = document.getElementById(`hopper-unit-select`);
+      if (!numEl || !opEl || !unitEl) return;
+      const valid = parseGermanNumberStr(numEl.value);
+      const numStr = valid || `3,5`;
+      const op = opEl.value;
+      const unit = unitEl.value;
+      const params = getShiftParams(op, unit);
+      hopperConfig = {
+        numStr: numStr,
+        op: op,
+        unit: unit,
+        step: params.steps,
+        maxSteps: params.steps
+      };
+      renderHopper();
+    }
+
+    function syncHopperStepSlider(val) {
+      hopperConfig.step = parseInt(val, 10) || 0;
+      renderHopper();
+    }
+
+    function advanceHopperStep() {
+      if (hopperConfig.step < hopperConfig.maxSteps) {
+        hopperConfig.step += 1;
+      } else {
+        hopperConfig.step = 0;
+      }
+      renderHopper();
+    }
+
+    function computeShiftedDigits(numStr, dir, currentStep, maxSteps) {
+      const parts = numStr.split(`,`);
+      let intPart = parts[0] || `0`;
+      let decPart = parts[1] || ``;
+      const startCommaIndex = intPart.length;
+
+      let digits = (intPart + decPart).split(``);
+      const leftPad = dir === -1 ? Math.max(0, maxSteps - startCommaIndex + 1) : 0;
+      const rightPad = dir === 1 ? Math.max(0, maxSteps - decPart.length) : 0;
+
+      for (let i = 0; i < leftPad; i++) digits.unshift(`0`);
+      for (let j = 0; j < rightPad; j++) digits.push(`0`);
+
+      const initialSlot = startCommaIndex + leftPad;
+      const currentSlot = initialSlot + (dir * currentStep);
+
+      /* Build readable result at currentStep */
+      const leftDigits = digits.slice(0, currentSlot).join(``).replace(/^0+(?=\d)/, ``) || `0`;
+      const rightDigits = digits.slice(currentSlot).join(``);
+      let trimmedRight = rightDigits.replace(/0+$/, ``);
+      const formatted = trimmedRight.length > 0 ? `${leftDigits},${trimmedRight}` : leftDigits;
+
+      return {
+        digits: digits,
+        initialSlot: initialSlot,
+        currentSlot: currentSlot,
+        formatted: formatted,
+        leftPad: leftPad,
+        rightPad: rightPad
+      };
+    }
+
+    function renderHopper() {
+      const sliderEl = document.getElementById(`hopper-step-slider`);
+      const labelEl = document.getElementById(`hopper-step-label`);
+      const stepBtn = document.getElementById(`hopper-step-btn`);
+      const svgHost = document.getElementById(`hopper-svg-container`);
+      const eqEl = document.getElementById(`hopper-result-eq`);
+      const expEl = document.getElementById(`hopper-explanation`);
+      if (!svgHost) return;
+
+      const params = getShiftParams(hopperConfig.op, hopperConfig.unit);
+      hopperConfig.maxSteps = params.steps;
+      if (hopperConfig.step > params.steps) hopperConfig.step = params.steps;
+
+      if (sliderEl) {
+        sliderEl.max = String(params.steps);
+        sliderEl.value = String(hopperConfig.step);
+      }
+      if (labelEl) {
+        labelEl.textContent = `Schritt: ${hopperConfig.step} von ${params.steps} Schritten`;
+      }
+      if (stepBtn) {
+        stepBtn.textContent = hopperConfig.step < params.steps ? `Nächster Schritt` : `Von vorn starten`;
+      }
+
+      const sim = computeShiftedDigits(hopperConfig.numStr, params.dir, hopperConfig.step, params.steps);
+      const boxW = 46;
+      const gap = 8;
+      const padX = 24;
+      const totalW = Math.max(360, padX * 2 + sim.digits.length * (boxW + gap));
+      const baseY = 74;
+
+      let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} 165" width="100%" height="165" role="img" aria-label="Kommaverschiebungsvisualisierung">`;
+
+      /* Digit tiles */
+      sim.digits.forEach(function(d, idx) {
+        const x = padX + idx * (boxW + gap);
+        const isAddedZero = (idx < sim.leftPad) || (idx >= sim.digits.length - sim.rightPad);
+        const fillTok = isAddedZero ? `var(--surface-gold-soft)` : `var(--surface-sage-soft)`;
+        svgContent += `<rect x="${x}" y="${baseY}" width="${boxW}" height="52" rx="8" fill="${fillTok}" stroke="var(--outline)" stroke-width="1.5"/>`;
+        svgContent += `<text x="${x + boxW / 2}" y="${baseY + 34}" text-anchor="middle" font-family="var(--font-label)" font-size="24" font-weight="700" fill="var(--on-surface)">${d}</text>`;
+        if (isAddedZero) {
+          svgContent += `<text x="${x + boxW / 2}" y="${baseY + 68}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--secondary)">aufgefüllt</text>`;
+        }
+      });
+
+      /* Slot x coordinate helper */
+      function slotX(slotIdx) {
+        return padX + slotIdx * (boxW + gap) - gap / 2;
+      }
+
+      /* Draw jump arcs for steps 1..hopperConfig.step */
+      for (let s = 1; s <= hopperConfig.step; s++) {
+        const fromIdx = sim.initialSlot + params.dir * (s - 1);
+        const toIdx = sim.initialSlot + params.dir * s;
+        const x1 = slotX(fromIdx);
+        const x2 = slotX(toIdx);
+        const midX = (x1 + x2) / 2;
+        const arcY = baseY - 46;
+        svgContent += `<path d="M ${x1} ${baseY - 4} Q ${midX} ${arcY} ${x2} ${baseY - 4}" fill="none" stroke="var(--secondary)" stroke-width="2.5" stroke-linecap="round"/>`;
+        svgContent += `<circle cx="${midX}" cy="${arcY + 12}" r="10" fill="var(--secondary)"/>`;
+        svgContent += `<text x="${midX}" y="${arcY + 16}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary)">${s}</text>`;
+      }
+
+      /* Start comma ghost marker */
+      const startX = slotX(sim.initialSlot);
+      svgContent += `<circle cx="${startX}" cy="${baseY + 26}" r="5" fill="var(--data-context)"/>`;
+
+      /* Active comma badge */
+      const curX = slotX(sim.currentSlot);
+      svgContent += `<rect x="${curX - 11}" y="${baseY + 34}" width="22" height="28" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5"/>`;
+      svgContent += `<text x="${curX}" y="${baseY + 55}" text-anchor="middle" font-family="var(--font-label)" font-size="22" font-weight="700" fill="var(--on-primary)">,</text>`;
+      svgContent += `</svg>`;
+
+      svgHost.innerHTML = svgContent;
+
+      const opSymbol = hopperConfig.op === `*` ? `·` : `:`;
+      const finalSim = computeShiftedDigits(hopperConfig.numStr, params.dir, params.steps, params.steps);
+      if (eqEl) {
+        eqEl.textContent = hopperConfig.step === params.steps
+          ? `${hopperConfig.numStr} ${opSymbol} ${hopperConfig.unit} = ${finalSim.formatted}`
+          : `${hopperConfig.numStr} ${opSymbol} ${hopperConfig.unit} → Zwischenstand: ${sim.formatted}`;
+      }
+      if (expEl) {
+        const dirWord = params.dir === 1 ? `rechts (Zahl wird größer)` : `links (Zahl wird kleiner)`;
+        expEl.textContent = `Das Komma wandert ${params.steps} ${params.steps === 1 ? `Stelle` : `Stellen`} nach ${dirWord}.`;
+      }
+    }
+
+    /* Komma-Richtungs-Check */
+    const DIR_QUESTIONS = [
+      { eq: `15 · 0,01`, ans: `links-2`, label: `2 Stellen nach links` },
+      { eq: `3,5 · 100`, ans: `rechts-2`, label: `2 Stellen nach rechts` },
+      { eq: `42,8 : 10`, ans: `links-1`, label: `1 Stelle nach links` },
+      { eq: `0,48 · 1000`, ans: `rechts-3`, label: `3 Stellen nach rechts` },
+      { eq: `6,2 · 0,1`, ans: `links-1`, label: `1 Stelle nach links` },
+      { eq: `850 : 1000`, ans: `links-3`, label: `3 Stellen nach links` },
+      { eq: `0,07 · 10000`, ans: `rechts-4`, label: `4 Stellen nach rechts` }
+    ];
+    let dirQuizIndex = 0;
+    let dirStreak = 0;
+
+    function renderDirectionQuestion() {
+      const q = DIR_QUESTIONS[dirQuizIndex];
+      const eqEl = document.getElementById(`dir-quiz-eq`);
+      const optEl = document.getElementById(`dir-quiz-options`);
+      const fbEl = document.getElementById(`dir-quiz-feedback`);
+      const stEl = document.getElementById(`dir-quiz-streak`);
+      if (eqEl) eqEl.textContent = q.eq;
+      if (stEl) stEl.textContent = `Serie: ${dirStreak} richtig`;
+      if (fbEl) {
+        fbEl.className = `feedback-box`;
+        fbEl.textContent = ``;
+      }
+      if (!optEl) return;
+
+      const choices = [
+        { key: `links-1`, text: `1 Stelle links` },
+        { key: `links-2`, text: `2 Stellen links` },
+        { key: `links-3`, text: `3 Stellen links` },
+        { key: `rechts-2`, text: `2 Stellen rechts` },
+        { key: `rechts-3`, text: `3 Stellen rechts` },
+        { key: `rechts-4`, text: `4 Stellen rechts` }
+      ];
+      const shown = choices.filter(function(c) { return c.key === q.ans; });
+      choices.forEach(function(c) {
+        if (shown.length < 3 && c.key !== q.ans) shown.push(c);
+      });
+      shown.sort(function(a, b) { return a.text.localeCompare(b.text); });
+
+      optEl.innerHTML = ``;
+      shown.forEach(function(ch) {
+        const b = document.createElement(`button`);
+        b.type = `button`;
+        b.className = `btn btn-ivory`;
+        b.textContent = ch.text;
+        b.onclick = function() {
+          if (!fbEl) return;
+          if (ch.key === q.ans) {
+            dirStreak += 1;
+            fbEl.className = `feedback-box is-visible is-ok`;
+            fbEl.textContent = `Genau richtig! Bei ${q.eq} wandert das Komma ${q.label}.`;
+          } else {
+            dirStreak = 0;
+            fbEl.className = `feedback-box is-visible is-err`;
+            fbEl.textContent = `Fast! Richtig ist: ${q.label}.`;
+          }
+          if (stEl) stEl.textContent = `Serie: ${dirStreak} richtig`;
+        };
+        optEl.appendChild(b);
+      });
+    }
+
+    function nextDirectionQuestion() {
+      dirQuizIndex = (dirQuizIndex + 1) % DIR_QUESTIONS.length;
+      renderDirectionQuestion();
+    }
+
+    /* ==========================================================================
+       3-MINUTEN-KOPFRECHEN-CHALLENGE
+       ========================================================================== */
+    let challenge = {
+      active: false,
+      mix: `all`,
+      secondsLeft: 180,
+      timerId: null,
+      correct: 0,
+      attempted: 0,
+      score: 0,
+      streak: 0,
+      hintUsed: false,
+      currentQ: null
+    };
+
+    function setChallengeMix(mix) {
+      challenge.mix = mix;
+      [`all`, `tricks`, `comma`].forEach(function(m) {
+        const btn = document.getElementById(`mix-${m}`);
+        if (btn) btn.classList.toggle(`is-active`, m === mix);
+      });
+    }
+
+    function generateCommaQuestion() {
+      const patterns = [
+        function() {
+          const base = Number((1.2 + Math.random() * 8.5).toFixed(1));
+          const units = [10, 100, 1000];
+          const u = units[Math.floor(Math.random() * units.length)];
+          const bStr = formatGermanNumber(base);
+          const ans = Number((base * u).toPrecision(10));
+          const zeros = String(u).length - 1;
+          return {
+            topic: `Kommaverschieben · Nach rechts`,
+            eq: `${bStr} · ${u} = ?`,
+            answerNum: ans,
+            answerDisplay: formatGermanNumber(ans),
+            hint: `Die Zahl ${u} hat ${zeros} ${zeros === 1 ? `Null` : `Nullen`}: Wandere mit dem Komma ${zeros} ${zeros === 1 ? `Stelle` : `Stellen`} nach rechts!`
+          };
+        },
+        function() {
+          const base = Number((12.4 + Math.random() * 75).toFixed(1));
+          const units = [10, 100, 1000];
+          const u = units[Math.floor(Math.random() * units.length)];
+          const bStr = formatGermanNumber(base);
+          const ans = Number((base / u).toPrecision(10));
+          const zeros = String(u).length - 1;
+          return {
+            topic: `Kommaverschieben · Nach links`,
+            eq: `${bStr} : ${u} = ?`,
+            answerNum: ans,
+            answerDisplay: formatGermanNumber(ans),
+            hint: `Beim Teilen durch ${u} wird die Zahl kleiner: Wandere ${zeros} ${zeros === 1 ? `Stelle` : `Stellen`} nach links!`
+          };
+        },
+        function() {
+          const base = 10 + Math.floor(Math.random() * 85);
+          const decUnits = [
+            { str: `0,1`, factor: 0.1, steps: 1 },
+            { str: `0,01`, factor: 0.01, steps: 2 },
+            { str: `0,001`, factor: 0.001, steps: 3 }
+          ];
+          const du = decUnits[Math.floor(Math.random() * decUnits.length)];
+          const ans = Number((base * du.factor).toPrecision(10));
+          return {
+            topic: `Kommaverschieben · Mal ${du.str}`,
+            eq: `${base} · ${du.str} = ?`,
+            answerNum: ans,
+            answerDisplay: formatGermanNumber(ans),
+            hint: `Mal ${du.str} ist wie geteilt durch ${Math.round(1 / du.factor)}: Wandere ${du.steps} ${du.steps === 1 ? `Stelle` : `Stellen`} nach links!`
+          };
+        },
+        function() {
+          const base = Number((0.04 + Math.random() * 0.9).toFixed(2));
+          const bStr = formatGermanNumber(base);
+          const ans = Number((base * 10000).toPrecision(10));
+          return {
+            topic: `Kommaverschieben · 10 000`,
+            eq: `${bStr} · 10000 = ?`,
+            answerNum: ans,
+            answerDisplay: formatGermanNumber(ans),
+            hint: `10 000 hat 4 Nullen → wandere mit dem Komma 4 Stellen nach rechts und fülle leere Stellen mit 0 auf.`
+          };
+        }
+      ];
+      return patterns[Math.floor(Math.random() * patterns.length)]();
+    }
+
+    function generateChallengeQuestion() {
+      let useComma = false;
+      if (challenge.mix === `comma`) {
+        useComma = true;
+      } else if (challenge.mix === `all`) {
+        useComma = Math.random() < 0.34;
+      }
+
+      if (useComma) {
+        return generateCommaQuestion();
+      }
+      const t = TRICKS[Math.floor(Math.random() * TRICKS.length)];
+      const g = t.generate();
+      return {
+        topic: `${t.opLabel} · ${t.title.replace(/^\d+\.\s*/, ``)}`,
+        eq: `${g.eq} = ?`,
+        answerNum: g.answer,
+        answerDisplay: String(g.answer),
+        hint: g.hint
+      };
+    }
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const mStr = m < 10 ? `0${m}` : String(m);
+      const sStr = s < 10 ? `0${s}` : String(s);
+      return `${mStr}:${sStr}`;
+    }
+
+    function updateChallengeHUD() {
+      const timerEl = document.getElementById(`hud-timer`);
+      const tileEl = document.getElementById(`hud-timer-tile`);
+      const corrEl = document.getElementById(`hud-correct`);
+      const scoreEl = document.getElementById(`hud-score`);
+      const streakEl = document.getElementById(`hud-streak`);
+      if (timerEl) timerEl.textContent = formatTimer(challenge.secondsLeft);
+      if (tileEl) tileEl.classList.toggle(`is-urgent`, challenge.active && challenge.secondsLeft <= 30);
+      if (corrEl) corrEl.textContent = String(challenge.correct);
+      if (scoreEl) scoreEl.textContent = `${challenge.score} Pkt.`;
+      if (streakEl) streakEl.textContent = String(challenge.streak);
+    }
+
+    function loadNextChallengeQuestion() {
+      challenge.currentQ = generateChallengeQuestion();
+      challenge.hintUsed = false;
+
+      const badge = document.getElementById(`challenge-topic-badge`);
+      const qEl = document.getElementById(`challenge-question-text`);
+      const inp = document.getElementById(`challenge-answer-input`);
+      const hintDrawer = document.getElementById(`challenge-hint-drawer`);
+      const hintBtn = document.getElementById(`challenge-hint-btn`);
+
+      if (badge) badge.textContent = challenge.currentQ.topic;
+      if (qEl) qEl.textContent = challenge.currentQ.eq;
+      if (hintDrawer) hintDrawer.classList.remove(`is-visible`);
+      if (hintBtn) {
+        hintBtn.disabled = false;
+        hintBtn.textContent = `Tipp einblenden`;
+      }
+      if (inp) {
+        inp.value = ``;
+        inp.focus();
+      }
+    }
+
+    function startChallenge() {
+      if (challenge.timerId) clearInterval(challenge.timerId);
+      challenge.active = true;
+      challenge.secondsLeft = 180;
+      challenge.correct = 0;
+      challenge.attempted = 0;
+      challenge.score = 0;
+      challenge.streak = 0;
+
+      const startBtn = document.getElementById(`challenge-start-btn`);
+      const stopBtn = document.getElementById(`challenge-stop-btn`);
+      const inp = document.getElementById(`challenge-answer-input`);
+      const subBtn = document.getElementById(`challenge-submit-btn`);
+      const hintBtn = document.getElementById(`challenge-hint-btn`);
+      const skipBtn = document.getElementById(`challenge-skip-btn`);
+      const fbEl = document.getElementById(`challenge-feedback`);
+      const sumBox = document.getElementById(`challenge-summary-box`);
+
+      if (startBtn) startBtn.textContent = `Runde neu starten`;
+      if (stopBtn) {
+        stopBtn.disabled = false;
+        stopBtn.dataset.armed = `false`;
+        stopBtn.textContent = `Beenden`;
+      }
+      if (inp) inp.disabled = false;
+      if (subBtn) subBtn.disabled = false;
+      if (hintBtn) hintBtn.disabled = false;
+      if (skipBtn) skipBtn.disabled = false;
+      if (fbEl) {
+        fbEl.className = `feedback-box`;
+        fbEl.textContent = ``;
+      }
+      if (sumBox) sumBox.style.display = `none`;
+
+      updateChallengeHUD();
+      loadNextChallengeQuestion();
+
+      challenge.timerId = setInterval(function() {
+        challenge.secondsLeft -= 1;
+        updateChallengeHUD();
+        if (challenge.secondsLeft <= 0) {
+          finishChallenge();
+        }
+      }, 1000);
+    }
+
+    function handleStopChallenge(btn) {
+      if (!challenge.active) return;
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Wirklich beenden?`;
+        return;
+      }
+      finishChallenge();
+    }
+
+    function finishChallenge() {
+      if (challenge.timerId) {
+        clearInterval(challenge.timerId);
+        challenge.timerId = null;
+      }
+      challenge.active = false;
+
+      const startBtn = document.getElementById(`challenge-start-btn`);
+      const stopBtn = document.getElementById(`challenge-stop-btn`);
+      const inp = document.getElementById(`challenge-answer-input`);
+      const subBtn = document.getElementById(`challenge-submit-btn`);
+      const hintBtn = document.getElementById(`challenge-hint-btn`);
+      const skipBtn = document.getElementById(`challenge-skip-btn`);
+      const badge = document.getElementById(`challenge-topic-badge`);
+      const qEl = document.getElementById(`challenge-question-text`);
+      const sumBox = document.getElementById(`challenge-summary-box`);
+      const sumHead = document.getElementById(`summary-headline`);
+      const sumDet = document.getElementById(`summary-details`);
+
+      if (startBtn) startBtn.textContent = `Noch eine Runde starten`;
+      if (stopBtn) {
+        stopBtn.disabled = true;
+        stopBtn.dataset.armed = `false`;
+        stopBtn.textContent = `Beenden`;
+      }
+      if (inp) inp.disabled = true;
+      if (subBtn) subBtn.disabled = true;
+      if (hintBtn) hintBtn.disabled = true;
+      if (skipBtn) skipBtn.disabled = true;
+      if (badge) badge.textContent = `Runde beendet`;
+      if (qEl) qEl.textContent = `Geschafft: ${challenge.correct} richtige Lösungen!`;
+
+      let newRecord = false;
+      if (challenge.score > appState.bestScore) {
+        appState.bestScore = challenge.score;
+        appState.bestCorrect = challenge.correct;
+        newRecord = true;
+        updateMasteryUI();
+        saveState();
+      }
+
+      const acc = challenge.attempted > 0 ? Math.round((challenge.correct / challenge.attempted) * 100) : 0;
+      if (sumBox) sumBox.style.display = `grid`;
+      if (sumHead) {
+        sumHead.textContent = newRecord
+          ? `Neue Bestleistung: ${challenge.score} Punkte!`
+          : `Starke Leistung: ${challenge.score} Punkte!`;
+      }
+      if (sumDet) {
+        sumDet.textContent = `Du hast ${challenge.correct} von ${challenge.attempted} Aufgaben richtig gelöst (${acc} % Trefferquote). ${challenge.score > 0 ? `Jede geübte Strategie sitzt beim nächsten Mal noch schneller.` : `Probiere gleich die nächste Runde!`}`;
+      }
+      updateChallengeHUD();
+    }
+
+    function toggleChallengeHint() {
+      if (!challenge.active || !challenge.currentQ) return;
+      challenge.hintUsed = true;
+      const drawer = document.getElementById(`challenge-hint-drawer`);
+      const txt = document.getElementById(`challenge-hint-text`);
+      const btn = document.getElementById(`challenge-hint-btn`);
+      if (txt) txt.textContent = challenge.currentQ.hint;
+      if (drawer) drawer.classList.add(`is-visible`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `Tipp angezeigt`;
+      }
+      const inp = document.getElementById(`challenge-answer-input`);
+      if (inp) inp.focus();
+    }
+
+    function skipChallengeQuestion() {
+      if (!challenge.active || !challenge.currentQ) return;
+      challenge.attempted += 1;
+      challenge.streak = 0;
+      const fbEl = document.getElementById(`challenge-feedback`);
+      if (fbEl) {
+        fbEl.className = `feedback-box is-visible is-err`;
+        fbEl.textContent = `Übersprungen — die Lösung war ${challenge.currentQ.answerDisplay}. (${challenge.currentQ.hint})`;
+      }
+      updateChallengeHUD();
+      loadNextChallengeQuestion();
+    }
+
+    function submitChallengeAnswer(event) {
+      if (event) event.preventDefault();
+      if (!challenge.active || !challenge.currentQ) return;
+      const inp = document.getElementById(`challenge-answer-input`);
+      const fbEl = document.getElementById(`challenge-feedback`);
+      if (!inp || !fbEl) return;
+
+      const raw = inp.value.trim().replace(/\s+/g, ``).replace(`,`, `.`);
+      if (raw === `` || isNaN(Number(raw))) {
+        fbEl.className = `feedback-box is-visible is-err`;
+        fbEl.textContent = `Bitte gib eine Zahl ein (bei Kommazahlen z. B. 4,28).`;
+        inp.focus();
+        return;
+      }
+
+      const userNum = Number(raw);
+      const target = challenge.currentQ.answerNum;
+      const isCorrect = Math.abs(userNum - target) < 0.00001;
+
+      challenge.attempted += 1;
+      if (isCorrect) {
+        const pts = challenge.hintUsed ? 5 : 10;
+        challenge.correct += 1;
+        challenge.streak += 1;
+        challenge.score += pts;
+        fbEl.className = `feedback-box is-visible is-ok`;
+        fbEl.textContent = `Richtig! ${challenge.currentQ.eq.replace(`?`, challenge.currentQ.answerDisplay)} (+${pts} Punkte)`;
+      } else {
+        challenge.streak = 0;
+        fbEl.className = `feedback-box is-visible is-err`;
+        fbEl.textContent = `Knapp daneben (${inp.value.trim()}). Richtig ist ${challenge.currentQ.answerDisplay}. Tipp: ${challenge.currentQ.hint}`;
+      }
+
+      updateChallengeHUD();
+      loadNextChallengeQuestion();
+    }
+
+    /* ==========================================================================
+       APP INIT & SHIM SYNC
+       ========================================================================== */
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        await window.notebookAppApi.setAppState({
+          masteredIds: appState.masteredIds,
+          dailyMinutes: appState.dailyMinutes,
+          bestScore: appState.bestScore,
+          bestCorrect: appState.bestCorrect
+        });
+      }
+    }
+
+    async function initApp() {
+      buildTrickCards();
+      renderBlitzQuestion();
+      renderHopper();
+      renderDirectionQuestion();
+      updateChallengeHUD();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === `object`) {
+          if (Array.isArray(saved.masteredIds)) appState.masteredIds = saved.masteredIds;
+          if (typeof saved.dailyMinutes === `number`) appState.dailyMinutes = saved.dailyMinutes;
+          if (typeof saved.bestScore === `number`) appState.bestScore = saved.bestScore;
+          if (typeof saved.bestCorrect === `number`) appState.bestCorrect = saved.bestCorrect;
+        }
+      }
+
+      const sliderEl = document.getElementById(`plan-minutes-slider`);
+      const numEl = document.getElementById(`plan-minutes-number`);
+      if (sliderEl) sliderEl.value = String(appState.dailyMinutes);
+      if (numEl) numEl.value = String(appState.dailyMinutes);
+      updatePlanOutput(appState.dailyMinutes);
+      updateMasteryUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
