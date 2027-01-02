@@ -250,6 +250,12 @@
       gap: var(--space-md);
       flex-wrap: wrap;
     }
+    .progress-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
     .progress-track {
       width: 100%;
       height: 8px;
@@ -1186,9 +1192,14 @@
           <span class="label-voice">Dein Lernfortschritt</span>
           <span id="progress-label" class="mono" style="font-weight:700;">0 von 6 Etappen abgeschlossen</span>
         </div>
-        <button type="button" id="reset-progress-btn" class="pill-tab" onclick="handleResetProgress(this)">
-          Fortschritt zurücksetzen
-        </button>
+        <div class="progress-actions">
+          <button type="button" id="urkunde-btn" class="btn btn-primary" onclick="openLernUrkunde()">
+            Urkunde herunterladen
+          </button>
+          <button type="button" id="reset-progress-btn" class="pill-tab" onclick="handleResetProgress(this)">
+            Fortschritt zurücksetzen
+          </button>
+        </div>
       </div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
         <div class="progress-fill" id="progress-bar-fill"></div>
@@ -1885,6 +1896,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     /* =====================================================================
        1. STATE & PERSISTENCE (notebookAppApi)
@@ -3003,6 +3015,46 @@
       renderQuiz();
       updateProgressUI();
       saveState();
+    }
+
+    /* =====================================================================
+       URKUNDE
+       ===================================================================== */
+    function openLernUrkunde() {
+      const erfolge = [];
+      const totalQuestions = 5;
+      let answered = 0;
+      let correct = 0;
+      QUIZ_DATA.forEach((q, i) => {
+        const chosen = appState.quizAnswers[i];
+        if (typeof chosen === 'number' && q.options[chosen]) {
+          answered += 1;
+          if (q.options[chosen].correct) correct += 1;
+        }
+      });
+      const doneCount = Object.keys(appState.completedSections).filter((k) => appState.completedSections[k]).length;
+      if (appState.quizDone) {
+        erfolge.push(`Quiz abgeschlossen: ${correct} von ${totalQuestions} Fragen richtig`);
+      } else if (answered > 0) {
+        erfolge.push(`Quiz: ${answered} von ${totalQuestions} Fragen beantwortet`);
+      }
+      if (doneCount > 0) {
+        erfolge.push(`${doneCount} von 5 Etappen abgeschlossen`);
+      }
+      if (Array.isArray(appState.quizWrong) && appState.quizWrong.length > 0 && erfolge.length < 3) {
+        erfolge.push(appState.quizWrong.length === 1
+          ? `1 falsche Frage wartet auf die Wiederholung`
+          : `${appState.quizWrong.length} falsche Fragen warten auf die Wiederholung`);
+      }
+      if (erfolge.length === 0) {
+        erfolge.push(`Hat die Lernseite geöffnet und die Welt der Zahlen entdeckt`);
+      }
+      LernUrkunde.open({
+        seite: `Natürliche Zahlen`,
+        fach: `Mathematik`,
+        stufe: `Schulstufe 5`,
+        erfolge: erfolge.slice(0, 3)
+      });
     }
 
     /* =====================================================================

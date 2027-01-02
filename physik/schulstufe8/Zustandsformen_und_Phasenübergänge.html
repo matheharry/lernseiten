@@ -967,7 +967,10 @@
           <span class="micro-label">Dein Lernfortschritt</span>
           <div style="font-weight: 700; font-size: 1.0625rem;" id="progress-text">0 von 5 Etappen erkundet — klicke und teste dich durch alle Bereiche!</div>
         </div>
-        <button type="button" class="pill-btn is-secondary" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="pill-btn is-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
+          <button type="button" class="pill-btn is-secondary" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
+        </div>
       </div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
         <div class="progress-fill" id="progress-fill"></div>
@@ -1741,6 +1744,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     // =========================================================================
     // STATE & PERSISTENCE (via window.notebookAppApi)
@@ -1833,6 +1837,37 @@
         } else {
           textEl.textContent = `${count} von 5 Etappen erkundet (${pct}%) — probiere Regler, Karten & Quiz aus!`;
         }
+      }
+    }
+
+    function openLernUrkunde() {
+      const erfolge = [];
+      const explored = Object.keys(appState.exploredSections || {}).filter((k) => appState.exploredSections[k]).length;
+      if (explored > 0) erfolge.push(`${explored} von 5 Etappen erkundet`);
+      const total = quizQuestions.length;
+      const answers = appState.quizAnswers || {};
+      const answered = Object.keys(answers).length;
+      let score = 0;
+      quizQuestions.forEach((_, i) => {
+        if (answers[i] && answers[i].isCorrect) score++;
+      });
+      if (answered > 0) {
+        erfolge.push(answered === total
+          ? `Quiz: ${score} von ${total} Fragen richtig beantwortet`
+          : `Quiz: ${score} von ${answered} beantworteten Fragen richtig`);
+      }
+      const open = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      if (open > 0) {
+        erfolge.push(open === 1 ? `1 falsche Frage wartet auf die Wiederholung` : `${open} falsche Fragen warten auf die Wiederholung`);
+      }
+      if (!erfolge.length) erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
+      if (window.LernUrkunde) {
+        window.LernUrkunde.open({
+          seite: `Zustandsformen & Phasenübergänge`,
+          fach: `Physik`,
+          stufe: `Schulstufe 8`,
+          erfolge: erfolge.slice(0, 3)
+        });
       }
     }
 

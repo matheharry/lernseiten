@@ -929,6 +929,9 @@
           <a href="#sec-account" class="nav-pill" id="nav-account">4. Der Account</a>
           <a href="#sec-quiz" class="nav-pill" id="nav-quiz">5. Abschluss-Quiz</a>
         </nav>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn btn-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
+        </div>
       </div>
     </header>
 
@@ -1360,6 +1363,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     const FLIP_CARDS = [
       {
@@ -2072,6 +2076,42 @@
       persistState();
       const shell = document.getElementById(`quiz-shell`);
       if (shell && typeof shell.scrollIntoView === `function`) shell.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function openLernUrkunde() {
+      const erfolge = [];
+      const s1 = appState.flipped.some(Boolean) || appState.sorterDone;
+      const s2 = appState.cookieChoice !== null;
+      const s3 = appState.adTipChecked || appState.adProfile !== `gamer`;
+      const s4 = appState.emailPart !== `name` || appState.pwSentence !== `Mein Passwort für msprem ist sicher!`;
+      const answers = Array.isArray(appState.quizAnswers) ? appState.quizAnswers : [];
+      const total = QUIZ_QUESTIONS.length;
+      const answered = answers.filter((a) => a !== null && a !== undefined).length;
+      const s5 = answers.length === total && answered === total;
+      const stations = [s1, s2, s3, s4, s5].filter(Boolean).length;
+      if (stations > 0) erfolge.push(`${stations} von 5 Stationen erkundet`);
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, i) => {
+        if (answers[i] === item.correct) score++;
+      });
+      if (answered > 0) {
+        erfolge.push(answered === total
+          ? `Quiz: ${score} von ${total} Fragen richtig beantwortet`
+          : `Quiz: ${score} von ${answered} beantworteten Fragen richtig`);
+      }
+      const open = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      if (open > 0) {
+        erfolge.push(open === 1 ? `1 falsche Frage wartet auf die Wiederholung` : `${open} falsche Fragen warten auf die Wiederholung`);
+      }
+      if (!erfolge.length) erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
+      if (window.LernUrkunde) {
+        window.LernUrkunde.open({
+          seite: `Mein digitales Ich & Der Account`,
+          fach: `Digitale Grundbildung`,
+          stufe: `Schulstufe 5`,
+          erfolge: erfolge.slice(0, 3)
+        });
+      }
     }
 
     function resetQuiz(btn) {

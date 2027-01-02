@@ -926,6 +926,7 @@
         </div>
         <div class="journey-stats">
           <span class="chip" id="overall-pct-chip">0 %</span>
+          <button type="button" class="mini-btn is-selected" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
           <button type="button" class="mini-btn" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
         </div>
       </div>
@@ -1811,6 +1812,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
 
   <script>
     // =========================================================================
@@ -2794,6 +2796,48 @@
       if (chip) chip.textContent = `${pct} %`;
       if (fill) fill.style.width = `${pct}%`;
       if (bar) bar.setAttribute('aria-valuenow', String(pct));
+      return doneTotal;
+    }
+
+    function openLernUrkunde() {
+      const done = updateAllProgress();
+      const erfolge = [];
+      if (done > 0) {
+        erfolge.push(done === 7
+          ? `Alle 7 Etappen der Geometrie gemeistert`
+          : `${done} von 7 Etappen der Geometrie gemeistert`);
+      }
+      let correct = 0;
+      let answered = 0;
+      (appState.quizAnswers || []).forEach((ans, qi) => {
+        const q = QUIZ_QUESTIONS[qi];
+        if (q && ans !== null && ans !== undefined && q.options[ans]) {
+          answered += 1;
+          if (q.options[ans].isCorrect) correct += 1;
+        }
+      });
+      if (appState.quizDone && correct > 0) {
+        erfolge.push(`Abschluss-Quiz: ${correct} von 5 Fragen richtig beantwortet`);
+      } else if (appState.quizDone) {
+        erfolge.push(`Abschluss-Quiz abgeschlossen`);
+      } else if (answered > 0) {
+        erfolge.push(`Abschluss-Quiz: ${answered} von 5 Fragen schon bearbeitet`);
+      }
+      const offen = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      if (offen > 0) {
+        erfolge.push(offen === 1 ? `1 offene Frage wartet auf die Wiederholung` : `${offen} offene Fragen warten auf die Wiederholung`);
+      }
+      if (!erfolge.length) {
+        erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
+      }
+      if (window.LernUrkunde) {
+        window.LernUrkunde.open({
+          seite: `Geometrie Grundlagen`,
+          fach: `Mathematik`,
+          stufe: `Schulstufe 5`,
+          erfolge: erfolge.slice(0, 3)
+        });
+      }
     }
 
     function handleResetProgress(btn) {

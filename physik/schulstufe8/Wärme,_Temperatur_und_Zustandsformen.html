@@ -1020,6 +1020,7 @@
           <a class="nav-pill" href="#kapitel-3">3. Wärmekapazität</a>
           <a class="nav-pill" href="#kapitel-4">4. Wärmetransport</a>
           <a class="nav-pill nav-quiz" href="#quiz-bereich">5. Wissens-Check</a>
+          <button type="button" class="btn btn-primary btn-chip" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
         </nav>
       </div>
     </header>
@@ -1641,6 +1642,7 @@
 
   <api-shim></api-shim>
 
+  <script src="../../urkunde.js"></script>
   <script>
     // ---------- GLOBAL STATE ----------
     let appState = {
@@ -2400,6 +2402,41 @@
         ]
       }
     ];
+
+    function openLernUrkunde() {
+      if (!window.LernUrkunde) return;
+      var total = quizQuestions.length;
+      var answered = 0;
+      if (appState.answeredQuestions && typeof appState.answeredQuestions === 'object') {
+        for (var i = 0; i < total; i++) {
+          if (typeof appState.answeredQuestions[i] === 'number') answered += 1;
+        }
+      }
+      var score = typeof appState.score === 'number' ? appState.score : 0;
+      var wrong = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      var erfolge = [];
+      if (answered >= total && score === total) {
+        erfolge.push(`Alle ${total} Quizfragen richtig beantwortet – stark!`);
+      } else {
+        if (score > 0) erfolge.push(`Quiz: ${score} von ${total} Fragen richtig beantwortet`);
+        else if (answered > 0) erfolge.push(`Quiz begonnen – ${answered} von ${total} Fragen bearbeitet`);
+        if (answered >= total) erfolge.push(`Alle ${total} Quizfragen durchgearbeitet`);
+      }
+      if (wrong > 0) {
+        erfolge.push(`${wrong} ${wrong === 1 ? 'Frage wartet' : 'Fragen warten'} noch auf die Wiederholung`);
+      } else if (answered >= total && score === total) {
+        erfolge.push('Keine offenen Fragen – alles sitzt!');
+      }
+      if (!erfolge.length) {
+        erfolge.push('Hat die Lernseite geöffnet und erforscht – der nächste Schritt wartet!');
+      }
+      LernUrkunde.open({
+        seite: 'Wärme, Temperatur & Wärmetransport',
+        fach: 'Physik',
+        stufe: 'Schulstufe 8',
+        erfolge: erfolge.slice(0, 3)
+      });
+    }
 
     function normalizeQuizState() {
       if (typeof appState.currentQuestion !== 'number' || appState.currentQuestion < 0) appState.currentQuestion = 0;

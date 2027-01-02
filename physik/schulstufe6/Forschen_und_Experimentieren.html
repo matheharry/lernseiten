@@ -1076,6 +1076,7 @@
           <i data-lucide="award" aria-hidden="true"></i>
           <span id="global-score-text">Quiz: 0 / 5</span>
         </div>
+        <button type="button" class="btn btn-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
       </nav>
     </header>
 
@@ -1763,6 +1764,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     /* --- State Model --- */
     var appState = {
@@ -2712,6 +2714,41 @@
     }
 
     /* --- Station 6: 5-Question Quiz --- */
+    function openLernUrkunde() {
+      if (!window.LernUrkunde) return;
+      var total = QUIZ_QUESTIONS.length;
+      var answered = 0;
+      if (appState.quizAnswers && typeof appState.quizAnswers === 'object') {
+        for (var i = 0; i < total; i++) {
+          if (typeof appState.quizAnswers[i] !== 'undefined') answered += 1;
+        }
+      }
+      var score = typeof computeQuizScore === 'function' ? computeQuizScore() : 0;
+      var wrong = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      var erfolge = [];
+      if (answered >= total && score === total) {
+        erfolge.push(`Alle ${total} Quizfragen richtig beantwortet – perfekt!`);
+      } else {
+        if (score > 0) erfolge.push(`Quiz: ${score} von ${total} Fragen richtig beantwortet`);
+        else if (answered > 0) erfolge.push(`Quiz begonnen – ${answered} von ${total} Fragen bearbeitet`);
+        if (answered >= total) erfolge.push(`Alle ${total} Quizfragen durchgearbeitet`);
+      }
+      if (wrong > 0) {
+        erfolge.push(`${wrong} ${wrong === 1 ? 'Frage wartet' : 'Fragen warten'} noch auf die Wiederholung`);
+      } else if (answered >= total && score === total) {
+        erfolge.push('Keine offenen Fragen – alles sitzt!');
+      }
+      if (!erfolge.length) {
+        erfolge.push('Hat die Lernseite geöffnet und erforscht – der nächste Schritt wartet!');
+      }
+      LernUrkunde.open({
+        seite: 'Forschen und Experimentieren',
+        fach: 'Physik',
+        stufe: 'Schulstufe 6',
+        erfolge: erfolge.slice(0, 3)
+      });
+    }
+
     function normalizeQuizState() {
       if (!appState.quizAnswers || typeof appState.quizAnswers !== 'object') appState.quizAnswers = {};
       if (typeof appState.quizIndex !== 'number' || appState.quizIndex < 0 || appState.quizIndex >= QUIZ_QUESTIONS.length) appState.quizIndex = 0;

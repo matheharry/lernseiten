@@ -891,6 +891,7 @@
             <div class="progress-fill" id="overall-progress-bar"></div>
           </div>
         </div>
+        <button type="button" class="btn-mini is-done" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
         <button type="button" class="btn-mini" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
       </div>
 
@@ -1240,6 +1241,7 @@
   </main>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     /* ============================================================
        DATA MODELS (backtick template literals for safety)
@@ -1744,6 +1746,47 @@
         }
       } catch (e) {
         // Ignore transient save errors in preview
+      }
+    }
+
+    function openLernUrkunde() {
+      const erfolge = [];
+      const bereiche = Array.isArray(appState.visitedSections) ? appState.visitedSections.length : 0;
+      if (bereiche > 1) {
+        erfolge.push(bereiche >= 6
+          ? `Alle 6 Bereiche der Grundrechnungsarten erkundet`
+          : `${bereiche} von 6 Bereichen der Grundrechnungsarten erkundet`);
+      }
+      let correct = 0;
+      let answered = 0;
+      QUIZ_QUESTIONS.forEach((q, qi) => {
+        const ans = appState.quizAnswers ? appState.quizAnswers[qi] : undefined;
+        if (typeof ans === `number` && q.options[ans]) {
+          answered += 1;
+          if (q.options[ans].correct) correct += 1;
+        }
+      });
+      if (appState.quizFinished && correct > 0) {
+        erfolge.push(`Abschluss-Quiz: ${correct} von 5 Fragen richtig beantwortet`);
+      } else if (appState.quizFinished) {
+        erfolge.push(`Abschluss-Quiz abgeschlossen`);
+      } else if (answered > 0) {
+        erfolge.push(`Abschluss-Quiz: ${answered} von 5 Fragen schon bearbeitet`);
+      }
+      const offen = Array.isArray(appState.quizWrong) ? appState.quizWrong.length : 0;
+      if (appState.quizFinished && offen > 0) {
+        erfolge.push(offen === 1 ? `1 offene Frage wartet auf die Wiederholung` : `${offen} offene Fragen warten auf die Wiederholung`);
+      }
+      if (!erfolge.length) {
+        erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
+      }
+      if (window.LernUrkunde) {
+        window.LernUrkunde.open({
+          seite: `Grundrechnungsarten`,
+          fach: `Mathematik`,
+          stufe: `Schulstufe 5`,
+          erfolge: erfolge.slice(0, 3)
+        });
       }
     }
 

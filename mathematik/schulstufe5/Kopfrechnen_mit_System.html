@@ -930,6 +930,7 @@
         </div>
         <div class="progress-stats">
           <span class="chip-tag is-gold" id="best-score-badge">Bestleistung: noch kein Lauf</span>
+          <button type="button" class="btn btn-primary btn-sm" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
           <button type="button" class="btn btn-ivory btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
         </div>
       </div>
@@ -1327,6 +1328,7 @@
   </div>
 
   <api-shim></api-shim>
+  <script src="../../urkunde.js"></script>
   <script>
     /* ==========================================================================
        STATE & PERSISTENCE
@@ -1828,6 +1830,41 @@
       } else {
         outEl.textContent = `${days} von 7 Tagen geübt · ${totalText} Minuten in dieser Woche (Mo bis So).`;
       }
+    }
+
+    function openLernUrkunde() {
+      if (!window.LernUrkunde || typeof window.LernUrkunde.open !== `function`) return;
+      const erfolge = [];
+      const mastered = Array.isArray(appState.masteredIds) ? appState.masteredIds.length : 0;
+      if (mastered > 0) erfolge.push(`${mastered} von ${TOTAL_MASTERY_ITEMS} Strategien abgehakt`);
+      const durNames = { '60': `1 Minute`, '180': `3 Minuten`, '300': `5 Minuten` };
+      let bestScore = 0;
+      let bestDur = ``;
+      Object.keys(appState.bestByDuration || {}).forEach(function(k) {
+        const entry = appState.bestByDuration[k];
+        if (entry && typeof entry.score === `number` && entry.score > bestScore) {
+          bestScore = entry.score;
+          bestDur = durNames[k] || ``;
+        }
+      });
+      if (bestScore > 0) erfolge.push(`Bestleistung: ${bestScore} Punkte${bestDur ? ` in ${bestDur}` : ``}`);
+      const now = new Date();
+      const dayIdx = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayIdx);
+      let weekDays = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const val = appState.practiceLog && appState.practiceLog[dateKeyLocal(d)];
+        if (typeof val === `number` && val > 0) weekDays += 1;
+      }
+      if (weekDays > 0) erfolge.push(`Diese Woche an ${weekDays} von 7 Tagen geübt`);
+      if (!erfolge.length) erfolge.push(`Hat die Lernseite geöffnet und die Rechentricks erkundet`);
+      window.LernUrkunde.open({
+        seite: `Kopfrechnen mit System`,
+        fach: `Mathematik`,
+        stufe: `Schulstufe 5`,
+        erfolge: erfolge.slice(0, 3)
+      });
     }
 
     function selectBlitzMode(mode) {
