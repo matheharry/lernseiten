@@ -1160,6 +1160,13 @@
       }
     }
 
+    .urkunde-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.5rem 0 0.25rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1201,6 +1208,7 @@
           </button>
         </div>
       </div>
+      <div id="urkunde-badges" class="urkunde-badges"></div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
         <div class="progress-fill" id="progress-bar-fill"></div>
       </div>
@@ -1960,6 +1968,7 @@
       } catch (e) {
         /* Speicher nicht verfuegbar */
       }
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
           await window.notebookAppApi.setAppState(appState);
@@ -2043,6 +2052,7 @@
       if (label) label.textContent = `${doneCount} von ${totalSteps} Etappen abgeschlossen`;
       if (fill) fill.style.width = `${pct}%`;
       if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
     }
 
     function toggleSectionDone(key) {
@@ -3020,6 +3030,22 @@
     /* =====================================================================
        URKUNDE
        ===================================================================== */
+    function getUrkundeFortschritt() {
+      let correct = 0;
+      QUIZ_DATA.forEach((q, i) => {
+        const chosen = appState.quizAnswers[i];
+        if (typeof chosen === 'number' && q.options[chosen] && q.options[chosen].correct) correct += 1;
+      });
+      const doneCount = Object.keys(appState.completedSections).filter((k) => appState.completedSections[k]).length;
+      return {
+        erledigt: doneCount,
+        gesamt: 5,
+        einheit: 'Etappen',
+        einzahl: 'Etappe',
+        quiz: { richtig: correct, gesamt: 5 }
+      };
+    }
+
     function openLernUrkunde() {
       const erfolge = [];
       const totalQuestions = 5;
@@ -3053,7 +3079,7 @@
         seite: `Natürliche Zahlen`,
         fach: `Mathematik`,
         stufe: `Schulstufe 5`,
-        fortschritt: { erledigt: doneCount, gesamt: 5 },
+        fortschritt: getUrkundeFortschritt(),
         erfolge: erfolge.slice(0, 3)
       });
     }
@@ -3094,6 +3120,10 @@
       renderRoman();
       renderQuiz();
       updateProgressUI();
+
+      if (window.LernUrkunde && LernUrkunde.init) {
+        LernUrkunde.init({ getFortschritt: getUrkundeFortschritt, badgeContainer: document.getElementById('urkunde-badges') });
+      }
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();

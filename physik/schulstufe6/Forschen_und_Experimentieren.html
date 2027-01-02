@@ -227,6 +227,14 @@
     }
 
     /* Journey Nav Strip */
+    .urkunde-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .35rem;
+    margin-top: .5rem;
+    }
+
     .journey-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1078,6 +1086,7 @@
         </div>
         <button type="button" class="btn btn-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
       </nav>
+      <div id="urkunde-badges" class="urkunde-badges"></div>
     </header>
 
     <!-- STATION 1: Experimentieren und Beobachten -->
@@ -2042,6 +2051,11 @@
           /* Ignore storage errors cleanly */
         }
       }
+      syncLernUrkunde();
+    }
+
+    function syncLernUrkunde() {
+      if (window.LernUrkunde && typeof LernUrkunde.sync === 'function') LernUrkunde.sync();
     }
 
     function markVisited(stationNum) {
@@ -2060,6 +2074,7 @@
           pills[i].classList.add('is-visited');
         }
       }
+      syncLernUrkunde();
     }
 
     /* --- Station 1: Question Sorter & Flipcards --- */
@@ -2714,6 +2729,18 @@
     }
 
     /* --- Station 6: 5-Question Quiz --- */
+    function getUrkundeFortschritt() {
+      var total = QUIZ_QUESTIONS.length;
+      var stationen = Array.isArray(appState.visitedStations) ? appState.visitedStations.length : 0;
+      return {
+        erledigt: Math.max(0, stationen - 1),
+        gesamt: 5,
+        einheit: 'Stationen',
+        einzahl: 'Station',
+        quiz: { richtig: typeof computeQuizScore === 'function' ? computeQuizScore() : 0, gesamt: total }
+      };
+    }
+
     function openLernUrkunde() {
       if (!window.LernUrkunde) return;
       var total = QUIZ_QUESTIONS.length;
@@ -2741,13 +2768,11 @@
       if (!erfolge.length) {
         erfolge.push('Hat die Lernseite geöffnet und erforscht – der nächste Schritt wartet!');
       }
-      // Station 1 ist ab Start als besucht gespeichert und zaehlt nicht als erkundete Station
-      var erkundet = Math.max(0, (Array.isArray(appState.visitedStations) ? appState.visitedStations.length : 0) - 1);
       LernUrkunde.open({
         seite: 'Forschen und Experimentieren',
         fach: 'Physik',
         stufe: 'Schulstufe 6',
-        fortschritt: { erledigt: erkundet, gesamt: 5 },
+        fortschritt: getUrkundeFortschritt(),
         erfolge: erfolge.slice(0, 3)
       });
     }
@@ -3063,6 +3088,13 @@
       selectSiUnit(appState.siUnit || 'kg', null);
       updateUnitConverter();
       renderQuiz();
+
+      if (window.LernUrkunde && typeof LernUrkunde.init === 'function') {
+        LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById('urkunde-badges')
+        });
+      }
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();

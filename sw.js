@@ -1,8 +1,8 @@
 /* Service Worker: Lernseiten offline verfuegbar machen.
    Netzwerk zuerst; wenn das Netz fehlt, kommt die Antwort aus dem Zwischenspeicher. */
 
-var CACHE = 'lernseiten-v1';
-var CORE = ['./', './index.html'];
+var CACHE = 'lernseiten-v2';
+var CORE = ['./', './index.html', './urkunde.js'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(

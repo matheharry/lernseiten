@@ -858,6 +858,13 @@
       .quiz-shell { padding: var(--space-md); }
     }
 
+    .urkunde-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.45rem 0 0.25rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -894,6 +901,7 @@
         <button type="button" class="btn-mini is-done" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
         <button type="button" class="btn-mini" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
       </div>
+      <div id="urkunde-badges" class="urkunde-badges"></div>
 
       <nav class="jump-nav" aria-label="Themenübersicht">
         <a class="jump-pill" href="#sektion-1">1. Fachbegriffe</a>
@@ -1740,6 +1748,7 @@
       } catch (e) {
         /* Speicher nicht verfuegbar */
       }
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
           await window.notebookAppApi.setAppState(appState);
@@ -1747,6 +1756,22 @@
       } catch (e) {
         // Ignore transient save errors in preview
       }
+    }
+
+    function getUrkundeFortschritt() {
+      const bereiche = Array.isArray(appState.visitedSections) ? appState.visitedSections.length : 0;
+      let richtig = 0;
+      QUIZ_QUESTIONS.forEach((q, qi) => {
+        const ans = appState.quizAnswers ? appState.quizAnswers[qi] : undefined;
+        if (typeof ans === `number` && q.options[ans] && q.options[ans].correct) richtig += 1;
+      });
+      return {
+        erledigt: Math.max(0, bereiche - 1),
+        gesamt: 5,
+        einheit: 'Bereiche',
+        einzahl: 'Bereich',
+        quiz: { richtig: richtig, gesamt: QUIZ_QUESTIONS.length }
+      };
     }
 
     function openLernUrkunde() {
@@ -1781,13 +1806,11 @@
         erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
       }
       if (window.LernUrkunde) {
-        // sektion-1 ist ab Start als besucht gespeichert und zaehlt nicht als erkundete Station
-        const erkundet = Math.max(0, bereiche - 1);
         window.LernUrkunde.open({
           seite: `Grundrechnungsarten`,
           fach: `Mathematik`,
           stufe: `Schulstufe 5`,
-          fortschritt: { erledigt: erkundet, gesamt: 5 },
+          fortschritt: getUrkundeFortschritt(),
           erfolge: erfolge.slice(0, 3)
         });
       }
@@ -2715,6 +2738,12 @@
 
       normalizeQuizState();
       renderAll();
+      if (window.LernUrkunde && LernUrkunde.init) {
+        LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById('urkunde-badges')
+        });
+      }
 
       // Track section visibility for exploration progress
       if ('IntersectionObserver' in window) {

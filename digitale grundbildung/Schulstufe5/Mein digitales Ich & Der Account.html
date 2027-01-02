@@ -895,6 +895,7 @@
         scroll-behavior: auto !important;
       }
     }
+      .urkunde-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0 0; }
   </style>
 </head>
 <body>
@@ -932,6 +933,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
           <button type="button" class="btn btn-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
         </div>
+        <div id="urkunde-badges" class="urkunde-badges"></div>
       </div>
     </header>
 
@@ -1611,6 +1613,7 @@
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         window.notebookAppApi.setAppState(appState).catch(() => {});
       }
+      syncUrkunde();
     }
 
     function updateProgress() {
@@ -1639,6 +1642,34 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle(`done`, flags[idx]);
       });
+      syncUrkunde();
+    }
+
+    function getUrkundeFortschritt() {
+      const s1 = appState.flipped.some(Boolean) || appState.sorterDone;
+      const s2 = appState.cookieChoice !== null;
+      const s3 = appState.adTipChecked || appState.adProfile !== `gamer`;
+      const s4 = appState.emailPart !== `name` || appState.pwSentence !== `Mein Passwort für msprem ist sicher!`;
+      const answers = Array.isArray(appState.quizAnswers) ? appState.quizAnswers : [];
+      const total = QUIZ_QUESTIONS.length;
+      const answered = answers.filter((a) => a !== null && a !== undefined).length;
+      const s5 = answers.length === total && answered === total;
+      const stations = [s1, s2, s3, s4, s5].filter(Boolean).length;
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, i) => {
+        if (answers[i] === item.correct) score++;
+      });
+      return {
+        erledigt: stations,
+        gesamt: 5,
+        einheit: `Stationen`,
+        einzahl: `Station`,
+        quiz: { richtig: score, gesamt: total }
+      };
+    }
+
+    function syncUrkunde() {
+      if (window.LernUrkunde && typeof window.LernUrkunde.sync === `function`) window.LernUrkunde.sync();
     }
 
     function renderFlipCards() {
@@ -2109,7 +2140,7 @@
           seite: `Mein digitales Ich & Der Account`,
           fach: `Digitale Grundbildung`,
           stufe: `Schulstufe 5`,
-          fortschritt: { erledigt: stations, gesamt: 5 },
+          fortschritt: getUrkundeFortschritt(),
           erfolge: erfolge.slice(0, 3)
         });
       }
@@ -2190,6 +2221,13 @@
       updatePasswordLab();
       renderQuiz();
       updateProgress();
+
+      if (window.LernUrkunde && typeof window.LernUrkunde.init === `function`) {
+        window.LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById(`urkunde-badges`)
+        });
+      }
 
       if (window.lucide && typeof window.lucide.createIcons === `function`) {
         window.lucide.createIcons();

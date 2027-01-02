@@ -318,6 +318,13 @@
       align-items: center;
     }
 
+    .urkunde-badges {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
     /* Section Headers */
     .section-block {
       display: grid;
@@ -933,6 +940,7 @@
           <button type="button" class="btn btn-primary btn-sm" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
           <button type="button" class="btn btn-ivory btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
         </div>
+        <div id="urkunde-badges" class="urkunde-badges" aria-label="Deine Badges"></div>
       </div>
     </header>
 
@@ -1832,6 +1840,17 @@
       }
     }
 
+    function getUrkundeFortschritt() {
+      const mastered = Array.isArray(appState.masteredIds) ? appState.masteredIds.length : 0;
+      return {
+        erledigt: mastered,
+        gesamt: TOTAL_MASTERY_ITEMS,
+        einheit: `Strategien`,
+        einzahl: `Strategie`,
+        quiz: null
+      };
+    }
+
     function openLernUrkunde() {
       if (!window.LernUrkunde || typeof window.LernUrkunde.open !== `function`) return;
       const erfolge = [];
@@ -1863,7 +1882,7 @@
         seite: `Kopfrechnen mit System`,
         fach: `Mathematik`,
         stufe: `Schulstufe 5`,
-        fortschritt: { erledigt: mastered, gesamt: TOTAL_MASTERY_ITEMS },
+        fortschritt: getUrkundeFortschritt(),
         erfolge: erfolge.slice(0, 3)
       });
     }
@@ -2880,6 +2899,7 @@
       } catch (e) {
         /* Speicher nicht verfuegbar */
       }
+      if (window.LernUrkunde && typeof LernUrkunde.sync === `function`) LernUrkunde.sync();
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         await window.notebookAppApi.setAppState(payload);
       }
@@ -2917,6 +2937,13 @@
       updatePlanOutput(appState.dailyMinutes);
       updatePracticeWeek();
       updateMasteryUI();
+
+      if (window.LernUrkunde && typeof LernUrkunde.init === `function`) {
+        LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById(`urkunde-badges`)
+        });
+      }
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
         window.notebookAppApi.notifyAppReady();

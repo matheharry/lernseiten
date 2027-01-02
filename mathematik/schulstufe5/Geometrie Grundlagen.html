@@ -889,6 +889,13 @@
       }
     }
 
+    .urkunde-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.45rem 0 0.25rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -930,6 +937,7 @@
           <button type="button" class="mini-btn" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
         </div>
       </div>
+      <div id="urkunde-badges" class="urkunde-badges"></div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progressbar">
         <div class="progress-fill" id="overall-progress-fill"></div>
       </div>
@@ -2106,6 +2114,7 @@
       } catch (e) {
         /* Speicher nicht verfuegbar */
       }
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
         try {
           await window.notebookAppApi.setAppState(appState);
@@ -2799,6 +2808,21 @@
       return doneTotal;
     }
 
+    function getUrkundeFortschritt() {
+      let richtig = 0;
+      (appState.quizAnswers || []).forEach((ans, qi) => {
+        const q = QUIZ_QUESTIONS[qi];
+        if (q && ans !== null && ans !== undefined && q.options[ans] && q.options[ans].isCorrect) richtig += 1;
+      });
+      return {
+        erledigt: updateAllProgress(),
+        gesamt: 7,
+        einheit: 'Etappen',
+        einzahl: 'Etappe',
+        quiz: { richtig: richtig, gesamt: QUIZ_QUESTIONS.length }
+      };
+    }
+
     function openLernUrkunde() {
       const done = updateAllProgress();
       const erfolge = [];
@@ -2835,7 +2859,7 @@
           seite: `Geometrie Grundlagen`,
           fach: `Mathematik`,
           stufe: `Schulstufe 5`,
-          fortschritt: { erledigt: done, gesamt: 7 },
+          fortschritt: getUrkundeFortschritt(),
           erfolge: erfolge.slice(0, 3)
         });
       }
@@ -3138,6 +3162,12 @@
       }
       normalizeQuizState();
       applyStateToDom();
+      if (window.LernUrkunde && LernUrkunde.init) {
+        LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById('urkunde-badges')
+        });
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();
       }

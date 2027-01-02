@@ -236,7 +236,9 @@
     }
 
     /* Progress Bar / Fortschrittsregler */
-    .progress-bar-panel {
+    .urkunde-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.55rem 0 0; }
+
+  .progress-bar-panel {
       background: var(--surface-container-low);
       border: var(--hairline);
       border-radius: var(--leaf-mirror);
@@ -972,6 +974,7 @@
           <button type="button" class="pill-btn is-secondary" id="reset-progress-btn" onclick="handleResetProgress(this)">Fortschritt zurücksetzen</button>
         </div>
       </div>
+      <div id="urkunde-badges" class="urkunde-badges"></div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
@@ -1800,6 +1803,7 @@
           // Ignore sandbox serialization edge cases gracefully
         }
       }
+      syncUrkunde();
     }
 
     function markSectionExplored(secNum) {
@@ -1838,6 +1842,27 @@
           textEl.textContent = `${count} von 5 Etappen erkundet (${pct}%) — probiere Regler, Karten & Quiz aus!`;
         }
       }
+      syncUrkunde();
+    }
+
+    function getUrkundeFortschritt() {
+      const explored = Object.keys(appState.exploredSections || {}).filter((k) => appState.exploredSections[k]).length;
+      const answers = appState.quizAnswers || {};
+      let score = 0;
+      quizQuestions.forEach((_, i) => {
+        if (answers[i] && answers[i].isCorrect) score++;
+      });
+      return {
+        erledigt: explored,
+        gesamt: 5,
+        einheit: `Etappen`,
+        einzahl: `Etappe`,
+        quiz: { richtig: score, gesamt: quizQuestions.length }
+      };
+    }
+
+    function syncUrkunde() {
+      if (window.LernUrkunde && typeof window.LernUrkunde.sync === `function`) window.LernUrkunde.sync();
     }
 
     function openLernUrkunde() {
@@ -1866,7 +1891,7 @@
           seite: `Zustandsformen & Phasenübergänge`,
           fach: `Physik`,
           stufe: `Schulstufe 8`,
-          fortschritt: { erledigt: explored, gesamt: 5 },
+          fortschritt: getUrkundeFortschritt(),
           erfolge: erfolge.slice(0, 3)
         });
       }
@@ -2936,6 +2961,13 @@
       // Start canvas animation
       resizeAndRestartCanvas();
       window.addEventListener('resize', resizeAndRestartCanvas);
+
+      if (window.LernUrkunde && typeof window.LernUrkunde.init === `function`) {
+        window.LernUrkunde.init({
+          getFortschritt: getUrkundeFortschritt,
+          badgeContainer: document.getElementById(`urkunde-badges`)
+        });
+      }
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();

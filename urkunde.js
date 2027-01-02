@@ -184,15 +184,50 @@
 
   /* ---------- Badges: Entdecker, Durchstarter, Champion ---------- */
 
+  function unitFor(fortschritt, n) {
+    var plural = fortschritt && typeof fortschritt.einheit === 'string' && fortschritt.einheit ? fortschritt.einheit : 'Stationen';
+    var single = fortschritt && typeof fortschritt.einzahl === 'string' && fortschritt.einzahl ? fortschritt.einzahl : 'Station';
+    return n === 1 ? single : plural;
+  }
+
   function badgeList(fortschritt) {
     var erledigt = fortschritt && typeof fortschritt.erledigt === 'number' ? Math.max(0, Math.floor(fortschritt.erledigt)) : 0;
     var gesamt = fortschritt && typeof fortschritt.gesamt === 'number' ? Math.max(0, Math.floor(fortschritt.gesamt)) : 0;
     var halb = gesamt > 0 ? Math.ceil(gesamt / 2) : 1;
-    return [
-      { key: 'entdecker', label: 'Entdecker', earned: gesamt > 0 && erledigt >= 1 },
-      { key: 'durchstarter', label: 'Durchstarter', earned: gesamt > 0 && erledigt >= halb },
-      { key: 'champion', label: 'Champion', earned: gesamt > 0 && erledigt >= gesamt }
+    var quiz = fortschritt && fortschritt.quiz && typeof fortschritt.quiz.richtig === 'number' && typeof fortschritt.quiz.gesamt === 'number' && fortschritt.quiz.gesamt > 0 ? fortschritt.quiz : null;
+    var quizNoetig = quiz ? Math.ceil(quiz.gesamt * 0.8) : 0;
+    var quizOk = !quiz || quiz.richtig >= quizNoetig;
+    var stationenFertig = gesamt > 0 && erledigt >= gesamt;
+
+    var defs = [
+      { key: 'entdecker', label: 'Entdecker', earned: gesamt > 0 && erledigt >= 1, art: 'station', offen: Math.max(1, 1 - erledigt) },
+      { key: 'durchstarter', label: 'Durchstarter', earned: gesamt > 0 && erledigt >= halb, art: 'station', offen: Math.max(1, halb - erledigt) },
+      { key: 'champion', label: 'Champion', earned: stationenFertig && quizOk, art: 'champion' }
     ];
+
+    return defs.map(function (d) {
+      var short = '';
+      var hint = '';
+      if (d.earned) {
+        hint = d.label + ': verliehen';
+      } else if (d.art === 'champion') {
+        if (gesamt > 0 && erledigt < gesamt) {
+          var n = gesamt - erledigt;
+          short = 'noch ' + n + ' ' + unitFor(fortschritt, n);
+          hint = 'Noch ' + n + ' ' + unitFor(fortschritt, n) + ' bis Champion' + (quiz ? ' und das Quiz bestehen' : '');
+        } else if (quiz && !quizOk) {
+          short = 'Quiz: ' + quizNoetig + '/' + quiz.gesamt + ' richtig';
+          hint = 'Champion: Quiz mit mindestens ' + quizNoetig + ' von ' + quiz.gesamt + ' richtigen Antworten abschließen';
+        } else {
+          short = 'noch offen';
+          hint = 'Champion: alle Stationen erkunden' + (quiz ? ' und das Quiz bestehen' : '');
+        }
+      } else {
+        short = 'noch ' + d.offen + ' ' + unitFor(fortschritt, d.offen);
+        hint = 'Noch ' + d.offen + ' ' + unitFor(fortschritt, d.offen) + ' bis ' + d.label;
+      }
+      return { key: d.key, label: d.label, earned: d.earned, short: short, hint: hint };
+    });
   }
 
   function drawBadgeIcon(c, key, x, y, color) {
@@ -315,7 +350,10 @@
         c.circle(bx, badgeY, 23, 'S');
         drawBadgeIcon(c, badge.key, bx, badgeY, '#C9C0AE');
         c.text(badge.label, bx, 62, 'F1', 11, '#8E8676', 'center');
-        c.text('noch offen', bx, 48, 'F2', 8, '#A39A88', 'center');
+        var shortSize = 8;
+        var shortW = textWidth(badge.short, shortSize, 'F2');
+        if (shortW > 96) shortSize = Math.max(6, shortSize * 96 / shortW);
+        c.text(badge.short, bx, 48, 'F2', shortSize, '#A39A88', 'center');
       }
     });
 
@@ -356,7 +394,7 @@
   }
 
   function filenameFor(o) {
-    var parts = ['Urkunde', o.seite || '', o.name || ''].map(safeFilename).filter(Boolean);
+    var parts = ['Urkunde', o.name || '', o.seite || ''].map(safeFilename).filter(Boolean);
     return parts.join(' - ') + '.pdf';
   }
 
@@ -404,7 +442,16 @@
       '.lu-badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .55rem;padding:0;list-style:none;}',
       '.lu-badge{display:inline-flex;align-items:center;gap:.3rem;border-radius:9999px;padding:.25rem .7rem;font-size:.78rem;font-weight:700;border:1px solid #C9C0AE;background:#F1EBDD;color:#8E8676;}',
       '.lu-badge.is-earned{background:#1A6B66;border-color:#1A6B66;color:#fff;}',
-      '.lu-badge-hint{margin:0 0 .9rem;font-size:.8rem;color:#4D4A43;}'
+      '.lu-badge-hint{margin:0 0 .9rem;font-size:.8rem;color:#4D4A43;}',
+      '.lu-badge-hint strong{color:#1A6B66;}',
+      '.lu-strip{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0;padding:0;list-style:none;}',
+      '.lu-strip-badge{display:inline-flex;align-items:center;gap:.3rem;border-radius:9999px;padding:.22rem .65rem;font-size:.74rem;font-weight:700;line-height:1.3;border:1px solid #C9C0AE;background:#F1EBDD;color:#8E8676;white-space:nowrap;}',
+      '.lu-strip-badge svg{flex:none;display:block;}',
+      '.lu-strip-badge.is-earned{background:#1A6B66;border-color:#1A6B66;color:#fff;}',
+      '.lu-strip-badge.is-earned svg{color:#F3D27A;}',
+      '.lu-strip-note{font-weight:500;opacity:.85;}',
+      '.lu-toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:320;max-width:min(92vw,26rem);background:#1A6B66;color:#fff;border:2px solid #E0A526;border-radius:9999px;padding:.65rem 1.2rem;font-family:Lexend,system-ui,"Segoe UI",sans-serif;font-weight:700;font-size:.92rem;line-height:1.35;text-align:center;box-shadow:0 10px 30px rgba(43,42,38,.3);animation:lu-toast-in .25s ease-out;}',
+      '@keyframes lu-toast-in{from{opacity:0;transform:translate(-50%,12px);}to{opacity:1;transform:translate(-50%,0);}}'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -461,17 +508,18 @@
     badges.forEach(function (badge) {
       var li = document.createElement('li');
       li.className = 'lu-badge' + (badge.earned ? ' is-earned' : '');
-      li.textContent = (badge.earned ? '★ ' : '☆ ') + badge.label;
-      li.title = badge.earned ? 'Badge verliehen' : 'Badge noch offen';
+      li.textContent = (badge.earned ? '★ ' : '☆ ') + badge.label + (badge.earned ? '' : ' · ' + badge.short);
+      li.title = badge.hint;
       badgeRow.appendChild(li);
     });
     dialog.appendChild(badgeRow);
-    if (!badges.some(function (b) { return b.earned; })) {
-      var badgeHint = document.createElement('p');
-      badgeHint.className = 'lu-badge-hint';
-      badgeHint.textContent = 'Noch kein Badge verliehen. Erkunde die erste Station und hol dir den Entdecker!';
-      dialog.appendChild(badgeHint);
-    }
+    var badgeHint = document.createElement('p');
+    badgeHint.className = 'lu-badge-hint';
+    var nextBadge = badges.filter(function (b) { return !b.earned; })[0];
+    badgeHint.textContent = nextBadge
+      ? 'Nächstes Ziel: ' + nextBadge.hint + '.'
+      : 'Alle drei Badges sind verliehen – stark!';
+    dialog.appendChild(badgeHint);
 
     var erfolge = Array.isArray(currentOptions.erfolge) ? currentOptions.erfolge.filter(Boolean) : [];
     if (erfolge.length) {
@@ -592,8 +640,143 @@
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
   }
 
+  /* ---------- Badges auf der Lernseite, Meldung und Zusammenfassung fuer die Startseite ---------- */
+
+  var SUMMARY_PREFIX = 'matheharry:lernseiten:summary:';
+  var BADGE_STATE_PREFIX = 'matheharry:lernseiten:badges:';
+  var BADGE_SVG = {
+    entdecker: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2 L15.5 12 L12 22 L8.5 12 Z" fill="currentColor"/></svg>',
+    durchstarter: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13.5 2 L5 13.5 H10.5 L9.5 22 L19 10 H13.5 Z" fill="currentColor"/></svg>',
+    champion: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7.5 L7 11.5 L12 4.5 L17 11.5 L21 7.5 L19 18.5 H5 Z" fill="currentColor"/></svg>'
+  };
+  var pageCfg = null;
+
+  function pageIdFromLocation() {
+    var path = '';
+    try { path = decodeURIComponent(window.location.pathname); } catch (e) { path = window.location.pathname; }
+    var marker = '/lernseiten/';
+    var idx = path.indexOf(marker);
+    if (idx !== -1) return path.slice(idx + marker.length);
+    return path.replace(/^\/+/, '');
+  }
+
+  function normalizeFortschritt(f) {
+    f = f && typeof f === 'object' ? f : {};
+    return {
+      erledigt: typeof f.erledigt === 'number' ? Math.max(0, Math.floor(f.erledigt)) : 0,
+      gesamt: typeof f.gesamt === 'number' ? Math.max(0, Math.floor(f.gesamt)) : 0,
+      einheit: typeof f.einheit === 'string' ? f.einheit : '',
+      einzahl: typeof f.einzahl === 'string' ? f.einzahl : '',
+      quiz: f.quiz && typeof f.quiz.richtig === 'number' && typeof f.quiz.gesamt === 'number' && f.quiz.gesamt > 0
+        ? { richtig: Math.max(0, Math.floor(f.quiz.richtig)), gesamt: Math.max(1, Math.floor(f.quiz.gesamt)) }
+        : null
+    };
+  }
+
+  function renderStrip(fortschritt, badges) {
+    if (!pageCfg || !pageCfg.badgeContainer) return;
+    var box = typeof pageCfg.badgeContainer === 'string'
+      ? document.querySelector(pageCfg.badgeContainer)
+      : pageCfg.badgeContainer;
+    if (!box) return;
+    var ul = document.createElement('ul');
+    ul.className = 'lu-strip';
+    ul.setAttribute('aria-label', 'Deine Badges');
+    badges.forEach(function (badge) {
+      var li = document.createElement('li');
+      li.className = 'lu-strip-badge' + (badge.earned ? ' is-earned' : '');
+      li.title = badge.hint;
+      li.innerHTML = BADGE_SVG[badge.key] || '';
+      var name = document.createElement('span');
+      name.textContent = badge.label;
+      li.appendChild(name);
+      if (!badge.earned && badge.short) {
+        var note = document.createElement('span');
+        note.className = 'lu-strip-note';
+        note.textContent = '· ' + badge.short;
+        li.appendChild(note);
+      }
+      ul.appendChild(li);
+    });
+    box.replaceChildren(ul);
+  }
+
+  function showBadgeToast(labels) {
+    injectStyles();
+    var old = document.querySelectorAll('.lu-toast');
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    var el = document.createElement('div');
+    el.className = 'lu-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    if (labels.length === 1) {
+      el.textContent = '★ Neues Badge: ' + labels[0] + '! Glückwunsch!';
+    } else {
+      el.textContent = '★ Neue Badges: ' + labels.join(', ') + '! Glückwunsch!';
+    }
+    document.body.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 5500);
+  }
+
+  function celebrate(badges, seiteId) {
+    if (!seiteId) return;
+    var earned = badges.filter(function (b) { return b.earned; }).map(function (b) { return b.key; });
+    var key = BADGE_STATE_PREFIX + seiteId;
+    var prev = null;
+    try {
+      var raw = window.localStorage.getItem(key);
+      prev = raw ? JSON.parse(raw) : null;
+    } catch (e) { prev = null; }
+    try { window.localStorage.setItem(key, JSON.stringify(earned)); } catch (e) {}
+    if (!Array.isArray(prev)) return;
+    var fresh = earned.filter(function (k) { return prev.indexOf(k) === -1; });
+    if (!fresh.length) return;
+    var labels = badges.filter(function (b) { return fresh.indexOf(b.key) !== -1; }).map(function (b) { return b.label; });
+    showBadgeToast(labels);
+  }
+
+  function saveSummary(fortschritt, badges, seiteId) {
+    if (!seiteId) return;
+    var badgeMap = {};
+    badges.forEach(function (b) { badgeMap[b.key] = b.earned; });
+    try {
+      window.localStorage.setItem(SUMMARY_PREFIX + seiteId, JSON.stringify({
+        erledigt: fortschritt.erledigt,
+        gesamt: fortschritt.gesamt,
+        einheit: fortschritt.einheit,
+        einzahl: fortschritt.einzahl,
+        quiz: fortschritt.quiz,
+        badge: badgeMap,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function init(cfg) {
+    if (typeof document === 'undefined') return;
+    pageCfg = cfg || {};
+    if (!pageCfg.seiteId) pageCfg.seiteId = pageIdFromLocation();
+    injectStyles();
+    sync();
+  }
+
+  function sync() {
+    if (!pageCfg || typeof pageCfg.getFortschritt !== 'function') return;
+    var raw;
+    try { raw = pageCfg.getFortschritt(); } catch (e) { return; }
+    var fortschritt = normalizeFortschritt(raw);
+    var badges = badgeList(fortschritt);
+    renderStrip(fortschritt, badges);
+    celebrate(badges, pageCfg.seiteId);
+    saveSummary(fortschritt, badges, pageCfg.seiteId);
+  }
+
   global.LernUrkunde = {
     open: open,
+    init: init,
+    sync: sync,
     createPdf: createPdf,
     filenameFor: filenameFor,
     badgeList: badgeList

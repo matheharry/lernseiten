@@ -523,6 +523,66 @@
 
     .empty-note { margin: 0; font-size: 0.9rem; color: var(--on-surface-variant); }
 
+    .badge-panel {
+      margin: 0 0 1.75rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--outline-hairline);
+      border-radius: var(--leaf-lg);
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .badge-panel[hidden] { display: none; }
+
+    .badge-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1rem; }
+
+    .badge-panel h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0;
+    }
+
+    .badge-count { margin: 0; font-weight: 600; font-size: 0.9rem; color: var(--primary); }
+
+    .badge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+    .badge-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding: 0.65rem 1rem;
+      background: var(--surface-sand);
+      border-radius: 1rem;
+    }
+
+    .badge-item-main { flex: 1 1 190px; min-width: 0; display: grid; gap: 0.1rem; }
+
+    .badge-item-title { font-weight: 600; overflow-wrap: anywhere; }
+
+    .badge-item-meta { font-size: 0.8rem; color: var(--on-surface-variant); }
+
+    .badge-item-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    .index-badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--outline-hairline);
+      background: var(--surface);
+      color: var(--on-surface-variant);
+      border-radius: var(--pill);
+      padding: 0.22rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .index-badge.is-earned { background: #1A6B66; border-color: #1A6B66; color: #fff; }
+
+    .badge-item-actions { display: flex; gap: 0.4rem; }
+
     /* ---------- Responsive ---------- */
 
     @media (max-width: 820px) {
@@ -607,6 +667,15 @@
       <ul class="progress-list" id="progressList"></ul>
     </section>
 
+    <section id="badgePanel" class="badge-panel" hidden aria-labelledby="badge-title">
+      <div class="badge-panel-head">
+        <h2 id="badge-title">Deine Badges</h2>
+        <p class="badge-count" id="badgeCount" role="status"></p>
+      </div>
+      <p class="empty-note" id="badgeHint">Öffne eine Lernseite und sammle Badges: Entdecker, Durchstarter und Champion warten auf dich.</p>
+      <ul class="badge-list" id="badgeList"></ul>
+    </section>
+
     <div id="groups"></div>
   </main>
 
@@ -616,6 +685,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="urkunde.js"></script>
   <script>
     (function () {
       'use strict';
@@ -662,7 +732,11 @@
         resetAllBtn: document.getElementById('resetAllBtn'),
         progressPanel: document.getElementById('progressPanel'),
         progressEmpty: document.getElementById('progressEmpty'),
-        progressList: document.getElementById('progressList')
+        progressList: document.getElementById('progressList'),
+        badgePanel: document.getElementById('badgePanel'),
+        badgeCount: document.getElementById('badgeCount'),
+        badgeHint: document.getElementById('badgeHint'),
+        badgeList: document.getElementById('badgeList')
       };
 
       var state = {
@@ -676,6 +750,8 @@
 
       var STATE_PREFIX = 'matheharry:lernseite:';
       var LAST_KEY = 'matheharry:lernseiten:lastOpened';
+      var SUMMARY_PREFIX = 'matheharry:lernseiten:summary:';
+      var BADGE_STATE_PREFIX = 'matheharry:lernseiten:badges:';
 
       function capitalize(text) {
         return text.replace(/\S+/g, function (word) {
@@ -1155,6 +1231,42 @@
         }
       }
 
+      function summaryKeyFor(path) {
+        return SUMMARY_PREFIX + path;
+      }
+
+      function badgeStateKeyFor(path) {
+        return BADGE_STATE_PREFIX + path;
+      }
+
+      function readSummary(path) {
+        try {
+          var raw = window.localStorage.getItem(summaryKeyFor(path));
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function badgePlaceholders() {
+        return [
+          { key: 'entdecker', label: 'Entdecker', earned: false, short: '', hint: 'Noch nicht geöffnet' },
+          { key: 'durchstarter', label: 'Durchstarter', earned: false, short: '', hint: 'Noch nicht geöffnet' },
+          { key: 'champion', label: 'Champion', earned: false, short: '', hint: 'Noch nicht geöffnet' }
+        ];
+      }
+
+      function badgesForSummary(summary) {
+        if (summary && window.LernUrkunde && typeof window.LernUrkunde.badgeList === 'function') {
+          try {
+            return window.LernUrkunde.badgeList(summary);
+          } catch (e) {}
+        }
+        return badgePlaceholders();
+      }
+
       function readLastOpened() {
         try {
           var raw = window.localStorage.getItem(LAST_KEY);
@@ -1177,12 +1289,13 @@
         writeLastOpened(map);
       }
 
-      function readAllStates() {
+      function readAllStates(prefix) {
+        prefix = prefix || STATE_PREFIX;
         var states = {};
         try {
           for (var i = 0; i < window.localStorage.length; i++) {
             var k = window.localStorage.key(i);
-            if (!k || k.indexOf(STATE_PREFIX) !== 0) continue;
+            if (!k || k.indexOf(prefix) !== 0) continue;
             try {
               var parsed = JSON.parse(window.localStorage.getItem(k));
               if (parsed && typeof parsed === 'object') states[k] = parsed;
@@ -1234,8 +1347,100 @@
         return parts.join(' · ');
       }
 
+      function openUrkundeFor(page) {
+        var summary = readSummary(page.path);
+        if (!summary || !window.LernUrkunde || typeof window.LernUrkunde.open !== 'function') return;
+        var einheit = summary.einheit || 'Stationen';
+        var einzahl = summary.einzahl || 'Station';
+        var erledigt = typeof summary.erledigt === 'number' ? summary.erledigt : 0;
+        var gesamt = typeof summary.gesamt === 'number' ? summary.gesamt : 0;
+        var erfolge = [];
+        if (erledigt > 0 && gesamt > 0) {
+          erfolge.push(erledigt + ' von ' + gesamt + ' ' + (erledigt === 1 ? einzahl : einheit) + ' erkundet');
+        }
+        if (summary.quiz && typeof summary.quiz.richtig === 'number' && typeof summary.quiz.gesamt === 'number' && summary.quiz.gesamt > 0 && summary.quiz.richtig > 0) {
+          erfolge.push('Quiz: ' + summary.quiz.richtig + ' von ' + summary.quiz.gesamt + ' Fragen richtig beantwortet');
+        }
+        if (!erfolge.length) erfolge.push('Hat die Lernseite geöffnet und erkundet');
+        window.LernUrkunde.open({
+          seite: page.title,
+          fach: fachName(page.fach),
+          stufe: stufeName(page.stufe),
+          fortschritt: summary,
+          erfolge: erfolge.slice(0, 2)
+        });
+      }
+
+      function renderBadgePanel() {
+        if (!els.badgePanel) return;
+        if (!state.pages.length) {
+          els.badgePanel.hidden = true;
+          return;
+        }
+        var earnedTotal = 0;
+        var total = state.pages.length * 3;
+        var anySummary = false;
+        var frag = document.createDocumentFragment();
+
+        state.pages.forEach(function (p) {
+          var summary = readSummary(p.path);
+          var badges = summary ? badgesForSummary(summary) : badgePlaceholders();
+          if (summary) anySummary = true;
+
+          var li = document.createElement('li');
+          li.className = 'badge-item';
+
+          var main = document.createElement('div');
+          main.className = 'badge-item-main';
+          var title = document.createElement('span');
+          title.className = 'badge-item-title';
+          title.textContent = p.title;
+          var meta = document.createElement('span');
+          meta.className = 'badge-item-meta';
+          meta.textContent = fachName(p.fach) + ' · ' + stufeName(p.stufe) + (summary ? '' : ' · noch nicht geöffnet');
+          main.appendChild(title);
+          main.appendChild(meta);
+
+          var badgeRow = document.createElement('ul');
+          badgeRow.className = 'badge-item-badges';
+          badgeRow.setAttribute('aria-label', 'Badges für ' + p.title);
+          badges.forEach(function (badge) {
+            var bl = document.createElement('li');
+            bl.className = 'index-badge' + (badge.earned ? ' is-earned' : '');
+            bl.textContent = (badge.earned ? '\u2605 ' : '\u2606 ') + badge.label + (!badge.earned && badge.short ? ' \u00b7 ' + badge.short : '');
+            bl.title = badge.hint || '';
+            if (badge.earned) earnedTotal += 1;
+            badgeRow.appendChild(bl);
+          });
+
+          li.appendChild(main);
+          li.appendChild(badgeRow);
+
+          if (summary) {
+            var actions = document.createElement('div');
+            actions.className = 'badge-item-actions';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tool-btn';
+            btn.textContent = 'Urkunde';
+            btn.setAttribute('aria-label', 'Urkunde für ' + p.title + ' herunterladen');
+            btn.addEventListener('click', function () { openUrkundeFor(p); });
+            actions.appendChild(btn);
+            li.appendChild(actions);
+          }
+
+          frag.appendChild(li);
+        });
+
+        els.badgeList.replaceChildren(frag);
+        els.badgePanel.hidden = false;
+        if (els.badgeCount) els.badgeCount.textContent = earnedTotal + ' von ' + total + ' Badges gesammelt';
+        if (els.badgeHint) els.badgeHint.hidden = anySummary || earnedTotal > 0;
+      }
+
       function renderProgressPanel() {
         if (!els.progressPanel) return;
+        renderBadgePanel();
         var opened = readLastOpened();
         var entries = [];
         state.pages.forEach(function (p) {
@@ -1306,6 +1511,8 @@
       function resetPageProgress(page) {
         try {
           window.localStorage.removeItem(stateKeyFor(page.path));
+          window.localStorage.removeItem(summaryKeyFor(page.path));
+          window.localStorage.removeItem(badgeStateKeyFor(page.path));
         } catch (e) {}
         var opened = readLastOpened();
         if (opened[page.path]) {
@@ -1318,16 +1525,20 @@
 
       function downloadProgress() {
         var states = readAllStates();
-        if (!Object.keys(states).length) {
+        var summaries = readAllStates(SUMMARY_PREFIX);
+        var badgeStates = readAllStates(BADGE_STATE_PREFIX);
+        if (!Object.keys(states).length && !Object.keys(summaries).length) {
           showToast('Kein gespeicherter Fortschritt vorhanden');
           return;
         }
         var data = {
           app: 'matheharry-lernseiten',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           lastOpened: readLastOpened(),
-          states: states
+          states: states,
+          summaries: summaries,
+          badgeStates: badgeStates
         };
         var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         var url = URL.createObjectURL(blob);
@@ -1356,7 +1567,10 @@
           return;
         }
         var states = parsed.states && typeof parsed.states === 'object' ? parsed.states : parsed;
+        var summaries = parsed.summaries && typeof parsed.summaries === 'object' ? parsed.summaries : {};
+        var badgeStates = parsed.badgeStates && typeof parsed.badgeStates === 'object' ? parsed.badgeStates : {};
         var count = 0;
+        var countSummaries = 0;
         Object.keys(states).forEach(function (k) {
           if (k.indexOf(STATE_PREFIX) !== 0) return;
           var value = states[k];
@@ -1366,14 +1580,32 @@
             count += 1;
           } catch (e) {}
         });
+        Object.keys(summaries).forEach(function (k) {
+          if (k.indexOf(SUMMARY_PREFIX) !== 0) return;
+          var value = summaries[k];
+          if (!value || typeof value !== 'object') return;
+          try {
+            window.localStorage.setItem(k, JSON.stringify(value));
+            countSummaries += 1;
+          } catch (e) {}
+        });
+        Object.keys(badgeStates).forEach(function (k) {
+          if (k.indexOf(BADGE_STATE_PREFIX) !== 0) return;
+          var value = badgeStates[k];
+          if (!Array.isArray(value)) return;
+          try {
+            window.localStorage.setItem(k, JSON.stringify(value));
+          } catch (e) {}
+        });
         if (parsed.lastOpened && typeof parsed.lastOpened === 'object') {
           writeLastOpened(parsed.lastOpened);
         }
-        if (!count) {
+        if (!count && !countSummaries) {
           showToast('Keine gültigen Lernseiten-Stände in der Datei gefunden');
           return;
         }
-        showToast(count === 1 ? 'Fortschritt importiert (1 Lernseite)' : 'Fortschritt importiert (' + count + ' Lernseiten)');
+        var pagesImported = count || countSummaries;
+        showToast(pagesImported === 1 ? 'Fortschritt importiert (1 Lernseite)' : 'Fortschritt importiert (' + pagesImported + ' Lernseiten)');
         renderProgressPanel();
       }
 
@@ -1382,7 +1614,8 @@
         try {
           for (var i = 0; i < window.localStorage.length; i++) {
             var k = window.localStorage.key(i);
-            if (k && k.indexOf(STATE_PREFIX) === 0) keys.push(k);
+            if (!k) continue;
+            if (k.indexOf(STATE_PREFIX) === 0 || k.indexOf(SUMMARY_PREFIX) === 0 || k.indexOf(BADGE_STATE_PREFIX) === 0) keys.push(k);
           }
         } catch (e) {}
         if (!keys.length) return;

@@ -959,6 +959,13 @@
       }
     }
 
+    .urkunde-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.5rem 0 0.25rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -994,6 +1001,7 @@
           <span class="progress-label" id="quiz-mini-badge">Quiz: 0 / 5 Punkte</span>
           <button type="button" class="btn btn-primary" id="urkunde-btn" onclick="openLernUrkunde()">Urkunde herunterladen</button>
         </div>
+        <div id="urkunde-badges" class="urkunde-badges"></div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progress-bar">
           <div class="progress-fill" id="overall-progress-fill"></div>
         </div>
@@ -1984,6 +1992,7 @@
       } catch (e) {
         /* Speicher nicht verfuegbar */
       }
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
         try {
           await window.notebookAppApi.setAppState(appState);
@@ -2065,6 +2074,7 @@
       if (bar) bar.setAttribute(`aria-valuenow`, String(pct));
       const fill = document.getElementById(`overall-progress-fill`);
       if (fill) fill.style.width = `${pct}%`;
+      if (window.LernUrkunde && LernUrkunde.sync) LernUrkunde.sync();
     }
 
     function toggleSectionDone(num) {
@@ -2983,6 +2993,24 @@
     /* ============================================================
        URKUNDE
        ============================================================ */
+    function getUrkundeFortschritt() {
+      let correct = 0;
+      quizQuestions.forEach(function(q, i) {
+        const chosen = appState.quizAnswers[i];
+        if (typeof chosen === `number` && q.options[chosen] && q.options[chosen].correct) correct += 1;
+      });
+      const doneCount = Object.keys(appState.doneSections).filter(function(k) {
+        return appState.doneSections[k];
+      }).length;
+      return {
+        erledigt: doneCount,
+        gesamt: 6,
+        einheit: `Etappen`,
+        einzahl: `Etappe`,
+        quiz: { richtig: correct, gesamt: quizQuestions.length }
+      };
+    }
+
     function openLernUrkunde() {
       const erfolge = [];
       let answered = 0;
@@ -3023,7 +3051,7 @@
         seite: `Kreise Grundlagen`,
         fach: `Mathematik`,
         stufe: `Schulstufe 5`,
-        fortschritt: { erledigt: doneCount, gesamt: 6 },
+        fortschritt: getUrkundeFortschritt(),
         erfolge: erfolge.slice(0, 3)
       });
     }
@@ -3042,6 +3070,10 @@
       updateSectorPart(75);
       renderConstruction();
       renderQuiz();
+
+      if (window.LernUrkunde && LernUrkunde.init) {
+        LernUrkunde.init({ getFortschritt: getUrkundeFortschritt, badgeContainer: document.getElementById('urkunde-badges') });
+      }
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();
