@@ -1781,10 +1781,13 @@
         erfolge.push(`Hat die Lernseite geöffnet und erkundet`);
       }
       if (window.LernUrkunde) {
+        // sektion-1 ist ab Start als besucht gespeichert und zaehlt nicht als erkundete Station
+        const erkundet = Math.max(0, bereiche - 1);
         window.LernUrkunde.open({
           seite: `Grundrechnungsarten`,
           fach: `Mathematik`,
           stufe: `Schulstufe 5`,
+          fortschritt: { erledigt: erkundet, gesamt: 5 },
           erfolge: erfolge.slice(0, 3)
         });
       }

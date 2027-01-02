@@ -137,6 +137,14 @@
     this.raw(pts[0] + ' m ' + pts.slice(1).map(function (pt) { return pt + ' l'; }).join(' ') + ' f');
   };
 
+  Canvas.prototype.polygon = function (points, color, style) {
+    this.fillColor(color);
+    var d = points.map(function (pt, i) {
+      return num(pt[0]) + ' ' + num(pt[1]) + (i === 0 ? ' m' : ' l');
+    }).join(' ');
+    this.raw(d + ' ' + (style || 'f'));
+  };
+
   Canvas.prototype.text = function (str, x, y, fontKey, size, hex, align) {
     var w = textWidth(str, size, fontKey);
     var px = x;
@@ -173,6 +181,40 @@
   }
 
   /* ---------- Urkunde zeichnen ---------- */
+
+  /* ---------- Badges: Entdecker, Durchstarter, Champion ---------- */
+
+  function badgeList(fortschritt) {
+    var erledigt = fortschritt && typeof fortschritt.erledigt === 'number' ? Math.max(0, Math.floor(fortschritt.erledigt)) : 0;
+    var gesamt = fortschritt && typeof fortschritt.gesamt === 'number' ? Math.max(0, Math.floor(fortschritt.gesamt)) : 0;
+    var halb = gesamt > 0 ? Math.ceil(gesamt / 2) : 1;
+    return [
+      { key: 'entdecker', label: 'Entdecker', earned: gesamt > 0 && erledigt >= 1 },
+      { key: 'durchstarter', label: 'Durchstarter', earned: gesamt > 0 && erledigt >= halb },
+      { key: 'champion', label: 'Champion', earned: gesamt > 0 && erledigt >= gesamt }
+    ];
+  }
+
+  function drawBadgeIcon(c, key, x, y, color) {
+    if (key === 'entdecker') {
+      // Kompassnadel
+      c.polygon([[x, y + 13], [x + 5, y], [x, y - 13], [x - 5, y]], color);
+      c.fillColor('#FAF5EB');
+      c.circle(x, y, 2.2, 'f');
+    } else if (key === 'durchstarter') {
+      // Blitz
+      c.polygon([
+        [x + 3, y + 13], [x - 8, y - 1], [x - 2, y - 1],
+        [x - 3, y - 13], [x + 8, y + 1], [x + 2, y + 1]
+      ], color);
+    } else {
+      // Krone
+      c.polygon([
+        [x - 11, y - 7], [x + 11, y - 7], [x + 11, y - 3], [x + 14, y + 9],
+        [x + 6, y + 4], [x, y + 11], [x - 6, y + 4], [x - 14, y + 9], [x - 11, y - 3]
+      ], color);
+    }
+  }
 
   function formatDate(d) {
     try {
@@ -251,16 +293,31 @@
       y -= 23;
     });
 
-    // Siegel
-    var sealX = cx;
-    var sealY = 86;
-    c.fillColor('#1A6B66');
-    c.circle(sealX, sealY, 36, 'f');
-    c.strokeColor('#E0A526');
-    c.lineWidth(2);
-    c.circle(sealX, sealY, 30, 'S');
-    c.star(sealX, sealY + 13, 7, 3, '#E0A526');
-    c.text('Geschafft!', sealX, sealY - 12, 'F1', 11, '#FFFFFF', 'center');
+    // Badges: je nach Fortschritt verliehen
+    var badges = badgeList(o.fortschritt);
+    var badgeY = 100;
+    badges.forEach(function (badge, i) {
+      var bx = cx + (i - 1) * 108;
+      if (badge.earned) {
+        c.fillColor('#1A6B66');
+        c.circle(bx, badgeY, 27, 'f');
+        c.strokeColor('#E0A526');
+        c.lineWidth(2.2);
+        c.circle(bx, badgeY, 22, 'S');
+        drawBadgeIcon(c, badge.key, bx, badgeY, '#F3D27A');
+        c.text(badge.label, bx, 62, 'F1', 11, '#1A6B66', 'center');
+        c.text('verliehen', bx, 48, 'F2', 8, '#AD431B', 'center');
+      } else {
+        c.fillColor('#EFE8D9');
+        c.circle(bx, badgeY, 27, 'f');
+        c.strokeColor('#C9C0AE');
+        c.lineWidth(1.4);
+        c.circle(bx, badgeY, 23, 'S');
+        drawBadgeIcon(c, badge.key, bx, badgeY, '#C9C0AE');
+        c.text(badge.label, bx, 62, 'F1', 11, '#8E8676', 'center');
+        c.text('noch offen', bx, 48, 'F2', 8, '#A39A88', 'center');
+      }
+    });
 
     // Datum links
     c.text('Datum', 86, 96, 'F2', 10, '#4D4A43', 'center');
@@ -343,7 +400,11 @@
       '.lu-close{position:absolute;top:.9rem;right:.9rem;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid #B8AE99;background:#FBF8F1;color:#2B2A26;font-size:1.25rem;line-height:1;cursor:pointer;}',
       '.lu-close:hover{border-color:#1A6B66;}',
       '.lu-note{margin:.7rem 0 0;font-size:.78rem;color:#4D4A43;}',
-      '.lu-done{margin:.7rem 0 0;font-size:.88rem;font-weight:600;color:#1A6B66;}'
+      '.lu-done{margin:.7rem 0 0;font-size:.88rem;font-weight:600;color:#1A6B66;}',
+      '.lu-badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .55rem;padding:0;list-style:none;}',
+      '.lu-badge{display:inline-flex;align-items:center;gap:.3rem;border-radius:9999px;padding:.25rem .7rem;font-size:.78rem;font-weight:700;border:1px solid #C9C0AE;background:#F1EBDD;color:#8E8676;}',
+      '.lu-badge.is-earned{background:#1A6B66;border-color:#1A6B66;color:#fff;}',
+      '.lu-badge-hint{margin:0 0 .9rem;font-size:.8rem;color:#4D4A43;}'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -392,6 +453,25 @@
     dialog.appendChild(closeBtn);
     dialog.appendChild(h2);
     dialog.appendChild(sub);
+
+    var badges = badgeList(currentOptions.fortschritt);
+    var badgeRow = document.createElement('ul');
+    badgeRow.className = 'lu-badges';
+    badgeRow.setAttribute('aria-label', 'Badges');
+    badges.forEach(function (badge) {
+      var li = document.createElement('li');
+      li.className = 'lu-badge' + (badge.earned ? ' is-earned' : '');
+      li.textContent = (badge.earned ? '★ ' : '☆ ') + badge.label;
+      li.title = badge.earned ? 'Badge verliehen' : 'Badge noch offen';
+      badgeRow.appendChild(li);
+    });
+    dialog.appendChild(badgeRow);
+    if (!badges.some(function (b) { return b.earned; })) {
+      var badgeHint = document.createElement('p');
+      badgeHint.className = 'lu-badge-hint';
+      badgeHint.textContent = 'Noch kein Badge verliehen. Erkunde die erste Station und hol dir den Entdecker!';
+      dialog.appendChild(badgeHint);
+    }
 
     var erfolge = Array.isArray(currentOptions.erfolge) ? currentOptions.erfolge.filter(Boolean) : [];
     if (erfolge.length) {
@@ -467,6 +547,7 @@
         seite: currentOptions.seite || '',
         fach: currentOptions.fach || '',
         stufe: currentOptions.stufe || '',
+        fortschritt: currentOptions.fortschritt || null,
         erfolge: erfolge,
         datumText: formatDate(new Date())
       };
@@ -514,10 +595,11 @@
   global.LernUrkunde = {
     open: open,
     createPdf: createPdf,
-    filenameFor: filenameFor
+    filenameFor: filenameFor,
+    badgeList: badgeList
   };
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { createPdf: createPdf, filenameFor: filenameFor };
+    module.exports = { createPdf: createPdf, filenameFor: filenameFor, badgeList: badgeList };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

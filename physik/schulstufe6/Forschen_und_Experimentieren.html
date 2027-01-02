@@ -2741,10 +2741,13 @@
       if (!erfolge.length) {
         erfolge.push('Hat die Lernseite geöffnet und erforscht – der nächste Schritt wartet!');
       }
+      // Station 1 ist ab Start als besucht gespeichert und zaehlt nicht als erkundete Station
+      var erkundet = Math.max(0, (Array.isArray(appState.visitedStations) ? appState.visitedStations.length : 0) - 1);
       LernUrkunde.open({
         seite: 'Forschen und Experimentieren',
         fach: 'Physik',
         stufe: 'Schulstufe 6',
+        fortschritt: { erledigt: erkundet, gesamt: 5 },
         erfolge: erfolge.slice(0, 3)
       });
     }
