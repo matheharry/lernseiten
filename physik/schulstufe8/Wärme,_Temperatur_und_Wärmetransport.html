@@ -1174,7 +1174,7 @@
             <span class="micro-label">Wahrnehmung vs. Messung</span>
             <h3>Warum unser Körper kein Thermometer ist</h3>
             <p>
-              Stell dir einen Keller vor, in dem das ganze Jahr über exakt <strong>12 °C</strong> herrschen. Kommst du im Hochsommer von 32 °C draußen hinein, fühlt sich der Keller eisig kühl an. Kommst du im Winter von -5 °C Schnee hinein, wirkt derselbe Keller plötzlich wohlig warm!
+              Stell dir einen Keller vor, in dem das ganze Jahr über exakt <strong>12 °C</strong> herrschen. Kommst du im Hochsommer von 32 °C draußen hinein, fühlt sich der Keller eisig kühl an. Kommst du im Winter von -5 °C hinein, wirkt derselbe Keller plötzlich wohlig warm!
             </p>
             <div class="callout-ivory" style="margin-top: var(--space-md);">
               <div class="callout-title">Merke</div>
@@ -1209,19 +1209,25 @@
           <div class="thermo-layout">
             <div class="thermo-svg-box">
               <svg width="86" height="260" viewBox="0 0 86 260" aria-label="Schematisches Flüssigkeitsthermometer">
-                <!-- Scale ticks -->
-                <line x1="56" y1="30" x2="68" y2="30" stroke="var(--outline)" stroke-width="1.5"/>
-                <text x="71" y="34" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface)">100°</text>
-                <line x1="56" y1="80" x2="64" y2="80" stroke="var(--outline-variant)" stroke-width="1"/>
-                <line x1="56" y1="130" x2="68" y2="130" stroke="var(--outline)" stroke-width="1.5"/>
-                <text x="71" y="134" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface)">0°</text>
-                <line x1="56" y1="180" x2="64" y2="180" stroke="var(--outline-variant)" stroke-width="1"/>
+                <!-- Scale ticks: passend zur Balkenhoehe im Skript (y = 202 - (T + 273,15) / 393,15 * 172) -->
+                <line x1="44" y1="38.75" x2="56" y2="38.75" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="59" y="41.75" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">100°</text>
+                <line x1="44" y1="60.62" x2="52" y2="60.62" stroke="var(--outline-variant)" stroke-width="1"/>
+                <line x1="44" y1="82.50" x2="56" y2="82.50" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="59" y="85.50" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">0°</text>
+                <line x1="44" y1="104.37" x2="52" y2="104.37" stroke="var(--outline-variant)" stroke-width="1"/>
+                <line x1="44" y1="126.25" x2="56" y2="126.25" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="59" y="129.25" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">-100°</text>
+                <line x1="44" y1="148.12" x2="52" y2="148.12" stroke="var(--outline-variant)" stroke-width="1"/>
+                <line x1="44" y1="170.00" x2="56" y2="170.00" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="59" y="173.00" font-family="var(--font-mono)" font-size="8.5" fill="var(--on-surface)">-200°</text>
+                <line x1="44" y1="191.87" x2="52" y2="191.87" stroke="var(--outline-variant)" stroke-width="1"/>
                 <!-- Outer glass tube -->
-                <rect x="33" y="16" width="16" height="190" rx="8" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
-                <circle cx="41" cy="222" r="20" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                <rect x="20" y="16" width="16" height="190" rx="8" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                <circle cx="28" cy="222" r="20" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
                 <!-- Inner red/terracotta liquid column -->
-                <rect id="thermo-liquid-col" x="37" y="110" width="8" height="104" rx="4" fill="var(--secondary)"/>
-                <circle cx="41" cy="222" r="15" fill="var(--secondary)"/>
+                <rect id="thermo-liquid-col" x="24" y="73.75" width="8" height="140.25" rx="4" fill="var(--secondary)"/>
+                <circle cx="28" cy="222" r="15" fill="var(--secondary)"/>
               </svg>
             </div>
 
@@ -1912,14 +1918,14 @@
       if (outK) outK.textContent = `${kVal.toFixed(2).replace('.', ',')} K`;
       if (outF) outF.textContent = `${fVal.toFixed(1).replace('.', ',')} °F`;
 
-      // Map -273.15..120 to liquid height inside SVG tube (y=24..204)
+      // Map -273.15..120 to the same scale as the tick marks (liquid top y=202..30)
       const col = document.getElementById('thermo-liquid-col');
       if (col) {
         const ratio = (clamped - (-273.15)) / (120 - (-273.15));
-        const colHeight = Math.max(12, Math.round(12 + ratio * 172));
-        const colY = 214 - colHeight;
-        col.setAttribute('y', String(colY));
-        col.setAttribute('height', String(colHeight));
+        const colHeight = 12 + ratio * 172;
+        const colY = 202 - ratio * 172;
+        col.setAttribute('y', colY.toFixed(2));
+        col.setAttribute('height', colHeight.toFixed(2));
       }
       persistState();
     }
