@@ -314,7 +314,7 @@
     var seiteW = textWidth(seite, seiteSize, 'F4');
     if (seiteW > 660) seiteSize = Math.max(14, seiteSize * 660 / seiteW);
     c.text('„' + seite + '“', cx, 245, 'F4', seiteSize, '#1A6B66', 'center');
-    c.text('erfolgreich bearbeitet und ihr Wissen geübt.', cx, 212, 'F2', 14, '#4D4A43', 'center');
+    c.text('erfolgreich bearbeitet und Wissen geübt.', cx, 212, 'F2', 14, '#4D4A43', 'center');
 
     // Erfolge
     var erfolge = Array.isArray(o.erfolge) ? o.erfolge.filter(Boolean).slice(0, 3) : [];
