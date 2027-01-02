@@ -1721,7 +1721,8 @@
             <p id="quiz-summary-text" style="margin-top: var(--space-xs);"></p>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
-            <button type="button" class="pill-btn is-primary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
+            <button type="button" class="pill-btn is-primary" id="quiz-repeat-btn" onclick="startRepeatRound()" hidden>Falsche Fragen wiederholen</button>
+            <button type="button" class="pill-btn is-secondary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
           </div>
         </div>
 
@@ -1752,7 +1753,11 @@
       heatEnergy: 0,
       lakeTemp: 10,
       quizCurrentIndex: 0,
-      quizAnswers: {} // { questionIndex: { selectedIdx: number, isCorrect: boolean } }
+      quizAnswers: {}, // { questionIndex: { selectedIdx: number, isCorrect: boolean } }
+      quizWrong: [], // offene falsche Fragen fuer die Wiederholung
+      quizRepeatActive: false,
+      quizRepeatOrder: [],
+      quizRepeatAnswers: {}
     };
 
     const LS_KEY = 'matheharry:lernseite:' + location.pathname;
@@ -2569,14 +2574,26 @@
       }
     ];
 
+    function activeQuizOrder() {
+      if (appState.quizRepeatActive && appState.quizRepeatOrder.length) return appState.quizRepeatOrder;
+      return quizQuestions.map((_, i) => i);
+    }
+
+    function activeQuizAnswers() {
+      return appState.quizRepeatActive ? appState.quizRepeatAnswers : appState.quizAnswers;
+    }
+
     function renderQuizSlides() {
       const track = document.getElementById('quiz-track');
       const dots = document.getElementById('quiz-dots');
       if (!track || !dots) return;
 
       const letters = ['A', 'B', 'C'];
-      track.innerHTML = quizQuestions.map((q, qIdx) => {
-        const saved = appState.quizAnswers[qIdx];
+      const order = activeQuizOrder();
+      const answers = activeQuizAnswers();
+      track.innerHTML = order.map((qIdx) => {
+        const q = quizQuestions[qIdx];
+        const saved = answers[qIdx];
         const optionsHtml = q.options.map((optText, oIdx) => {
           let cls = 'quiz-opt-btn';
           if (saved) {
@@ -2610,12 +2627,12 @@
         `;
       }).join('');
 
-      dots.innerHTML = quizQuestions.map((_, qIdx) => {
-        const saved = appState.quizAnswers[qIdx];
+      dots.innerHTML = order.map((qIdx, pos) => {
+        const saved = answers[qIdx];
         let dCls = 'quiz-dot';
-        if (qIdx === appState.quizCurrentIndex) dCls += ' is-current';
+        if (pos === appState.quizCurrentIndex) dCls += ' is-current';
         else if (saved) dCls += saved.isCorrect ? ' is-answered-ok' : ' is-answered-err';
-        return `<button type="button" class="${dCls}" aria-label="Zu Frage ${qIdx + 1}" onclick="jumpToQuizSlide(${qIdx})"></button>`;
+        return `<button type="button" class="${dCls}" aria-label="Zu Frage ${pos + 1}" onclick="jumpToQuizSlide(${pos})"></button>`;
       }).join('');
 
       track.style.transform = `translateX(-${appState.quizCurrentIndex * 100}%)`;
@@ -2626,11 +2643,20 @@
       if (!q) return;
 
       // Score counts first-try result, while still allowing exploration of all feedback options
-      const alreadyAnswered = Boolean(appState.quizAnswers[qIdx]);
+      const answers = activeQuizAnswers();
+      const alreadyAnswered = Boolean(answers[qIdx]);
       const isCorrect = optIdx === q.correctIdx;
 
       if (!alreadyAnswered) {
-        appState.quizAnswers[qIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
+        answers[qIdx] = { selectedIdx: optIdx, isCorrect: isCorrect };
+        if (appState.quizRepeatActive) {
+          // Richtig beantwortete Fragen verlassen die offene Liste, falsche bleiben drin.
+          if (isCorrect) appState.quizWrong = appState.quizWrong.filter((i) => i !== qIdx);
+        } else if (Object.keys(appState.quizAnswers).length === quizQuestions.length) {
+          appState.quizWrong = quizQuestions
+            .map((_, i) => i)
+            .filter((i) => appState.quizAnswers[i] && !appState.quizAnswers[i].isCorrect);
+        }
       }
 
       // Update slide buttons & tailored feedback for the clicked option immediately
@@ -2663,18 +2689,21 @@
       if (fbText) fbText.textContent = q.feedbacks[optIdx];
 
       updateQuizScoreAndNav();
-      if (Object.keys(appState.quizAnswers).length === quizQuestions.length) {
+      const order = activeQuizOrder();
+      if (order.every((i) => Boolean(answers[i]))) {
         markSectionExplored(5);
       }
       saveAppState();
     }
 
     function updateQuizScoreAndNav() {
-      const total = quizQuestions.length;
-      const answeredCount = Object.keys(appState.quizAnswers).length;
+      const order = activeQuizOrder();
+      const answers = activeQuizAnswers();
+      const total = order.length;
+      const answeredCount = order.filter((i) => Boolean(answers[i])).length;
       let score = 0;
-      Object.values(appState.quizAnswers).forEach((a) => {
-        if (a && a.isCorrect) score++;
+      order.forEach((i) => {
+        if (answers[i] && answers[i].isCorrect) score++;
       });
 
       const scorePill = document.getElementById('quiz-score-pill');
@@ -2686,15 +2715,27 @@
       const summary = document.getElementById('quiz-summary');
       const sumTitle = document.getElementById('quiz-summary-title');
       const sumText = document.getElementById('quiz-summary-text');
+      const repeatBtn = document.getElementById('quiz-repeat-btn');
 
-      if (scorePill) scorePill.textContent = `Punktestand: ${score} / ${total} Punkte`;
-      if (progLbl) progLbl.textContent = `Frage ${appState.quizCurrentIndex + 1} von ${total}`;
-      if (topicLbl && quizQuestions[appState.quizCurrentIndex]) {
-        topicLbl.textContent = quizQuestions[appState.quizCurrentIndex].topic;
+      if (scorePill) {
+        scorePill.textContent = appState.quizRepeatActive
+          ? `Wiederholung: ${score} / ${total} Punkte`
+          : `Punktestand: ${score} / ${total} Punkte`;
+      }
+      if (progLbl) {
+        progLbl.textContent = appState.quizRepeatActive
+          ? `Wiederholung · Frage ${appState.quizCurrentIndex + 1} von ${total}`
+          : `Frage ${appState.quizCurrentIndex + 1} von ${total}`;
+      }
+      const currentQIdx = order[appState.quizCurrentIndex];
+      if (topicLbl && quizQuestions[currentQIdx]) {
+        topicLbl.textContent = quizQuestions[currentQIdx].topic;
       }
       if (secBadge) {
-        secBadge.textContent = `${answeredCount} / ${total} beantwortet`;
-        secBadge.classList.toggle('is-complete', answeredCount === total);
+        // Das Abzeichen zeigt immer die erste Runde mit allen 5 Fragen.
+        const firstCount = quizQuestions.filter((_, i) => Boolean(appState.quizAnswers[i])).length;
+        secBadge.textContent = `${firstCount} / ${quizQuestions.length} beantwortet`;
+        secBadge.classList.toggle('is-complete', firstCount === quizQuestions.length);
       }
       if (prevBtn) prevBtn.disabled = appState.quizCurrentIndex === 0;
       if (nextBtn) {
@@ -2706,26 +2747,48 @@
       const dots = document.getElementById('quiz-dots');
       if (dots) {
         const dotBtns = dots.querySelectorAll('.quiz-dot');
-        dotBtns.forEach((d, idx) => {
-          const saved = appState.quizAnswers[idx];
+        dotBtns.forEach((d, pos) => {
+          const saved = answers[order[pos]];
           d.className = 'quiz-dot';
-          if (idx === appState.quizCurrentIndex) d.classList.add('is-current');
+          if (pos === appState.quizCurrentIndex) d.classList.add('is-current');
           else if (saved) d.classList.add(saved.isCorrect ? 'is-answered-ok' : 'is-answered-err');
         });
+      }
+
+      if (repeatBtn) {
+        repeatBtn.hidden = appState.quizWrong.length === 0 || answeredCount !== total;
       }
 
       if (summary) {
         if (answeredCount === total) {
           summary.classList.add('is-visible');
-          if (sumTitle) {
-            sumTitle.textContent = score === total
-              ? `5 von 5 Punkten — echte Teilchenmodell-Profis!`
-              : score >= 3
-              ? `${score} von 5 Punkten — starkes Ergebnis!`
-              : `${score} von 5 Punkten — ein guter Start!`;
-          }
-          if (sumText) {
-            sumText.textContent = `Du hast alle 5 Fragen bearbeitet. Klicke bei Bedarf oben in den Fragen ruhig noch auf die anderen Antwortmöglichkeiten, um jedes einzelne Feedback zu lesen.`;
+          if (appState.quizRepeatActive) {
+            const remaining = appState.quizWrong.length;
+            if (sumTitle) {
+              sumTitle.textContent = remaining === 0
+                ? `Alle falschen Fragen jetzt richtig!`
+                : `${total - remaining} von ${total} jetzt richtig!`;
+            }
+            if (sumText) {
+              sumText.textContent = remaining === 0
+                ? `Super, du hast jede zuvor falsch beantwortete Frage in der Wiederholung richtig gelöst.`
+                : `Noch ${remaining} ${remaining === 1 ? `Frage ist` : `Fragen sind`} offen. Wiederhole sie gleich noch einmal, bis alles sitzt.`;
+            }
+          } else {
+            if (sumTitle) {
+              sumTitle.textContent = score === total
+                ? `5 von 5 Punkten — echte Teilchenmodell-Profis!`
+                : score >= 3
+                ? `${score} von 5 Punkten — starkes Ergebnis!`
+                : `${score} von 5 Punkten — ein guter Start!`;
+            }
+            if (sumText) {
+              const wrongCount = appState.quizWrong.length;
+              sumText.textContent = `Du hast alle 5 Fragen bearbeitet. Klicke bei Bedarf oben in den Fragen ruhig noch auf die anderen Antwortmöglichkeiten, um jedes einzelne Feedback zu lesen.`
+                + (wrongCount
+                  ? ` Danach kannst du ${wrongCount === 1 ? `die falsche Frage` : `die ${wrongCount} falschen Fragen`} gezielt wiederholen.`
+                  : ``);
+            }
           }
         } else {
           summary.classList.remove('is-visible');
@@ -2734,7 +2797,7 @@
     }
 
     function moveQuizSlide(delta) {
-      const next = Math.max(0, Math.min(quizQuestions.length - 1, appState.quizCurrentIndex + delta));
+      const next = Math.max(0, Math.min(activeQuizOrder().length - 1, appState.quizCurrentIndex + delta));
       jumpToQuizSlide(next);
     }
 
@@ -2749,8 +2812,23 @@
     function restartQuiz() {
       appState.quizAnswers = {};
       appState.quizCurrentIndex = 0;
+      appState.quizWrong = [];
+      appState.quizRepeatActive = false;
+      appState.quizRepeatOrder = [];
+      appState.quizRepeatAnswers = {};
       appState.exploredSections[5] = false;
       updateProgressUI();
+      renderQuizSlides();
+      updateQuizScoreAndNav();
+      saveAppState();
+    }
+
+    function startRepeatRound() {
+      if (!appState.quizWrong.length) return;
+      appState.quizRepeatActive = true;
+      appState.quizRepeatOrder = appState.quizWrong.slice();
+      appState.quizRepeatAnswers = {};
+      appState.quizCurrentIndex = 0;
       renderQuizSlides();
       updateQuizScoreAndNav();
       saveAppState();
@@ -2770,6 +2848,28 @@
         if (typeof saved.lakeTemp === 'number') appState.lakeTemp = saved.lakeTemp;
         if (typeof saved.quizCurrentIndex === 'number') appState.quizCurrentIndex = saved.quizCurrentIndex;
         if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+        if (Array.isArray(saved.quizWrong)) {
+          appState.quizWrong = saved.quizWrong.filter((i) => Number.isInteger(i) && i >= 0 && i < quizQuestions.length);
+        } else if (Object.keys(appState.quizAnswers).length === quizQuestions.length) {
+          // Aelterer Stand ohne quizWrong: falsche Fragen aus der ersten Runde ableiten.
+          appState.quizWrong = quizQuestions
+            .map((_, i) => i)
+            .filter((i) => appState.quizAnswers[i] && !appState.quizAnswers[i].isCorrect);
+        }
+        if (saved.quizRepeatActive === true && Array.isArray(saved.quizRepeatOrder)) {
+          const repeatOrder = saved.quizRepeatOrder.filter((i) => appState.quizWrong.indexOf(i) !== -1);
+          if (repeatOrder.length) {
+            appState.quizRepeatActive = true;
+            appState.quizRepeatOrder = repeatOrder;
+            appState.quizRepeatAnswers = (saved.quizRepeatAnswers && typeof saved.quizRepeatAnswers === 'object' && !Array.isArray(saved.quizRepeatAnswers))
+              ? saved.quizRepeatAnswers
+              : {};
+            appState.quizCurrentIndex = Math.min(Math.max(0, appState.quizCurrentIndex), repeatOrder.length - 1);
+          }
+        }
+        if (!appState.quizRepeatActive) {
+          appState.quizCurrentIndex = Math.min(Math.max(0, appState.quizCurrentIndex), quizQuestions.length - 1);
+        }
       }
 
       // Restore UI controls from state

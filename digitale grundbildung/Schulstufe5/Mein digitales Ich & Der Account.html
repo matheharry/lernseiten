@@ -1568,7 +1568,11 @@
       pwMasked: false,
       pwSentence: `Mein Passwort für msprem ist sicher!`,
       quizIndex: 0,
-      quizAnswers: [null, null, null, null, null]
+      quizAnswers: [null, null, null, null, null],
+      quizWrong: [],
+      quizRepeatActive: false,
+      quizRepeatOrder: [],
+      quizRepeatAnswers: [null, null, null, null, null]
     };
 
     const LS_KEY = 'matheharry:lernseite:' + location.pathname;
@@ -1911,10 +1915,22 @@
       btn.textContent = visible ? `Lösungsidee zeigen` : `Lösungsidee verbergen`;
     }
 
+    function quizOrder() {
+      if (appState.quizRepeatActive && appState.quizRepeatOrder.length) return appState.quizRepeatOrder;
+      return QUIZ_QUESTIONS.map((_, i) => i);
+    }
+
+    function quizAnswersActive() {
+      return appState.quizRepeatActive ? appState.quizRepeatAnswers : appState.quizAnswers;
+    }
+
     function renderQuiz() {
+      const order = quizOrder();
+      const answers = quizAnswersActive();
       const idx = appState.quizIndex;
-      const q = QUIZ_QUESTIONS[idx];
-      const chosen = appState.quizAnswers[idx];
+      const qIdx = order[idx];
+      const q = QUIZ_QUESTIONS[qIdx];
+      const chosen = answers[qIdx] === undefined ? null : answers[qIdx];
 
       const numEl = document.getElementById(`quiz-q-num`);
       const textEl = document.getElementById(`quiz-q-text`);
@@ -1929,18 +1945,23 @@
       if (!q || !numEl || !textEl || !optsEl || !fbEl || !dotsEl || !scoreEl) return;
 
       const score = appState.quizAnswers.reduce((acc, a, i) => acc + (a === QUIZ_QUESTIONS[i].correct ? 1 : 0), 0);
-      scoreEl.textContent = `Punktestand: ${score} / ${QUIZ_QUESTIONS.length}`;
+      const repeatScore = order.reduce((acc, i) => acc + (answers[i] === QUIZ_QUESTIONS[i].correct ? 1 : 0), 0);
+      scoreEl.textContent = appState.quizRepeatActive
+        ? `Wiederholung: ${repeatScore} / ${order.length}`
+        : `Punktestand: ${score} / ${QUIZ_QUESTIONS.length}`;
 
-      dotsEl.innerHTML = QUIZ_QUESTIONS.map((item, i) => {
-        const a = appState.quizAnswers[i];
+      dotsEl.innerHTML = order.map((dotQIdx, pos) => {
+        const a = answers[dotQIdx] === undefined ? null : answers[dotQIdx];
         let cls = `quiz-dot`;
-        if (i === idx) cls += ` current`;
-        else if (a === item.correct) cls += ` right`;
+        if (pos === idx) cls += ` current`;
+        else if (a === QUIZ_QUESTIONS[dotQIdx].correct) cls += ` right`;
         else if (a !== null) cls += ` wrong`;
-        return `<span class="${cls}" title="Frage ${i + 1}"></span>`;
+        return `<span class="${cls}" title="${appState.quizRepeatActive ? `Wiederholung` : `Frage`} ${pos + 1}"></span>`;
       }).join(``);
 
-      numEl.textContent = `Frage ${idx + 1} von ${QUIZ_QUESTIONS.length}`;
+      numEl.textContent = appState.quizRepeatActive
+        ? `Wiederholung – Frage ${idx + 1} von ${order.length}`
+        : `Frage ${idx + 1} von ${QUIZ_QUESTIONS.length}`;
       textEl.textContent = q.q;
 
       optsEl.innerHTML = q.options.map((optText, oIdx) => {
@@ -1969,8 +1990,8 @@
 
       if (prevBtn) prevBtn.disabled = idx === 0;
       if (nextBtn) {
-        nextBtn.disabled = idx === QUIZ_QUESTIONS.length - 1;
-        nextBtn.innerHTML = idx === QUIZ_QUESTIONS.length - 1
+        nextBtn.disabled = idx === order.length - 1;
+        nextBtn.innerHTML = idx === order.length - 1
           ? `Letzte Frage`
           : `Nächste Frage <i data-lucide="arrow-right" width="16" height="16"></i>`;
         if (window.lucide && typeof window.lucide.createIcons === `function`) {
@@ -1978,14 +1999,29 @@
         }
       }
 
-      const allAnswered = appState.quizAnswers.every((a) => a !== null);
+      const allAnswered = order.every((i) => answers[i] !== null && answers[i] !== undefined);
       if (sumEl) {
         if (allAnswered) {
           sumEl.style.display = `flex`;
-          const praise = score === 5
-            ? `Großartig! Du bist ein echtes Datenschutz- und Account-Ass!`
-            : (score >= 3 ? `Klasse gemacht! Du kennst die wichtigsten Regeln schon richtig gut.` : `Guter Start! Schau dir die Stationen oben gern noch einmal in Ruhe an.`);
-          sumEl.innerHTML = `<span class="callout-title">Ergebnis: ${score} von ${QUIZ_QUESTIONS.length} Punkten</span><p style="margin:0;">${praise}</p>`;
+          if (appState.quizRepeatActive) {
+            const remaining = appState.quizWrong.length;
+            const text = remaining === 0
+              ? `Super, du hast jede zuvor falsch beantwortete Frage in der Wiederholung richtig gelöst.`
+              : `Noch ${remaining} ${remaining === 1 ? `Frage ist` : `Fragen sind`} offen. Wiederhole sie gleich noch einmal, bis alles sitzt.`;
+            sumEl.innerHTML = `<span class="callout-title">Wiederholung beendet: ${order.length - remaining} von ${order.length} richtig</span><p style="margin:0;">${text}</p>`
+              + (remaining > 0
+                ? `<div style="margin-top: var(--space-sm);"><button type="button" class="btn btn-primary" onclick="startQuizRepeat()">Falsche Fragen wiederholen (${remaining})</button></div>`
+                : ``);
+          } else {
+            const praise = score === 5
+              ? `Großartig! Du bist ein echtes Datenschutz- und Account-Ass!`
+              : (score >= 3 ? `Klasse gemacht! Du kennst die wichtigsten Regeln schon richtig gut.` : `Guter Start! Schau dir die Stationen oben gern noch einmal in Ruhe an.`);
+            const wrongCount = appState.quizWrong.length;
+            sumEl.innerHTML = `<span class="callout-title">Ergebnis: ${score} von ${QUIZ_QUESTIONS.length} Punkten</span><p style="margin:0;">${praise}</p>`
+              + (wrongCount > 0
+                ? `<div style="margin-top: var(--space-sm);"><button type="button" class="btn btn-primary" onclick="startQuizRepeat()">Falsche Fragen wiederholen (${wrongCount})</button></div>`
+                : ``);
+          }
         } else {
           sumEl.style.display = `none`;
         }
@@ -1993,7 +2029,24 @@
     }
 
     function answerQuiz(optIdx) {
-      appState.quizAnswers[appState.quizIndex] = optIdx;
+      const order = quizOrder();
+      const qIdx = order[appState.quizIndex];
+      if (appState.quizRepeatActive) {
+        const prev = appState.quizRepeatAnswers[qIdx];
+        appState.quizRepeatAnswers[qIdx] = optIdx;
+        if ((prev === null || prev === undefined) && optIdx === QUIZ_QUESTIONS[qIdx].correct) {
+          // Richtig beantwortete Fragen verlassen die offene Liste, falsche bleiben drin.
+          appState.quizWrong = appState.quizWrong.filter((i) => i !== qIdx);
+        }
+      } else {
+        const wasAnswered = appState.quizAnswers[qIdx] !== null && appState.quizAnswers[qIdx] !== undefined;
+        appState.quizAnswers[qIdx] = optIdx;
+        if (!wasAnswered && QUIZ_QUESTIONS.every((_, i) => appState.quizAnswers[i] !== null && appState.quizAnswers[i] !== undefined)) {
+          appState.quizWrong = QUIZ_QUESTIONS
+            .map((item, i) => (appState.quizAnswers[i] === item.correct ? -1 : i))
+            .filter((i) => i >= 0);
+        }
+      }
       renderQuiz();
       updateProgress();
       persistState();
@@ -2001,11 +2054,24 @@
 
     function moveQuiz(delta) {
       const next = appState.quizIndex + delta;
-      if (next >= 0 && next < QUIZ_QUESTIONS.length) {
+      if (next >= 0 && next < quizOrder().length) {
         appState.quizIndex = next;
         renderQuiz();
         persistState();
       }
+    }
+
+    function startQuizRepeat() {
+      if (!appState.quizWrong.length) return;
+      appState.quizRepeatActive = true;
+      appState.quizRepeatOrder = appState.quizWrong.slice();
+      appState.quizRepeatAnswers = QUIZ_QUESTIONS.map(() => null);
+      appState.quizIndex = 0;
+      renderQuiz();
+      updateProgress();
+      persistState();
+      const shell = document.getElementById(`quiz-shell`);
+      if (shell && typeof shell.scrollIntoView === `function`) shell.scrollIntoView({ behavior: `smooth`, block: `start` });
     }
 
     function resetQuiz(btn) {
@@ -2020,6 +2086,10 @@
       }
       appState.quizIndex = 0;
       appState.quizAnswers = [null, null, null, null, null];
+      appState.quizWrong = [];
+      appState.quizRepeatActive = false;
+      appState.quizRepeatOrder = [];
+      appState.quizRepeatAnswers = QUIZ_QUESTIONS.map(() => null);
       renderQuiz();
       updateProgress();
       persistState();
@@ -2027,8 +2097,43 @@
 
     document.addEventListener(`DOMContentLoaded`, async () => {
       const saved = await loadSavedState();
+      const hadWrongField = Boolean(saved && Array.isArray(saved.quizWrong));
       if (saved && typeof saved === `object`) {
         appState = { ...appState, ...saved };
+      }
+      if (!Array.isArray(appState.quizAnswers) || appState.quizAnswers.length !== QUIZ_QUESTIONS.length) {
+        const oldAnswers = Array.isArray(appState.quizAnswers) ? appState.quizAnswers : [];
+        appState.quizAnswers = QUIZ_QUESTIONS.map((_, i) => (oldAnswers[i] !== undefined ? oldAnswers[i] : null));
+      }
+      if (Array.isArray(appState.quizWrong)) {
+        appState.quizWrong = appState.quizWrong.filter((i) => Number.isInteger(i) && i >= 0 && i < QUIZ_QUESTIONS.length);
+      } else {
+        appState.quizWrong = [];
+      }
+      if (!hadWrongField && appState.quizAnswers.every((a) => a !== null)) {
+        // Aelterer Stand ohne quizWrong: falsche Fragen aus der ersten Runde ableiten.
+        appState.quizWrong = QUIZ_QUESTIONS
+          .map((item, i) => (appState.quizAnswers[i] === item.correct ? -1 : i))
+          .filter((i) => i >= 0);
+      }
+      if (appState.quizRepeatActive === true && Array.isArray(appState.quizRepeatOrder)) {
+        const repeatOrder = appState.quizRepeatOrder.filter((i) => appState.quizWrong.indexOf(i) !== -1);
+        if (repeatOrder.length) {
+          appState.quizRepeatOrder = repeatOrder;
+          if (!Array.isArray(appState.quizRepeatAnswers) || appState.quizRepeatAnswers.length !== QUIZ_QUESTIONS.length) {
+            appState.quizRepeatAnswers = QUIZ_QUESTIONS.map(() => null);
+          }
+          if (typeof appState.quizIndex !== `number` || appState.quizIndex < 0 || appState.quizIndex >= repeatOrder.length) appState.quizIndex = 0;
+        } else {
+          appState.quizRepeatActive = false;
+        }
+      } else {
+        appState.quizRepeatActive = false;
+      }
+      if (!appState.quizRepeatActive) {
+        appState.quizRepeatOrder = [];
+        appState.quizRepeatAnswers = QUIZ_QUESTIONS.map(() => null);
+        if (typeof appState.quizIndex !== `number` || appState.quizIndex < 0 || appState.quizIndex >= QUIZ_QUESTIONS.length) appState.quizIndex = 0;
       }
 
       const inp = document.getElementById(`sentence-input`);

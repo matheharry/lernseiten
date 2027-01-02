@@ -1012,6 +1012,11 @@
             <div class="mono-num" style="font-size: 1.35rem; font-weight: 700;" id="plan-total-output">336 Minuten = 5 Std. 36 Min.</div>
             <p id="plan-recommendation-text">Ideal! 10 bis 15 Minuten am Tag sind der empfohlene Rhythmus, um Muster stressfrei zu festigen.</p>
           </div>
+
+          <div class="callout-nested">
+            <span class="label-voice">Diese Woche geübt</span>
+            <p id="practice-week-output">Noch keine Challenge in dieser Woche. Starte eine Runde unten bei der Kopfrechen-Challenge.</p>
+          </div>
         </div>
 
         <!-- Blitz-Check Plausibilitätsprüfung -->
@@ -1332,7 +1337,8 @@
       dailyMinutes: 12,
       bestScore: 0,
       bestCorrect: 0,
-      bestByDuration: {}
+      bestByDuration: {},
+      practiceLog: {}
     };
 
     const TRICKS = [
@@ -1782,6 +1788,48 @@
       }
     }
 
+    function dateKeyLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, `0`);
+      const day = String(d.getDate()).padStart(2, `0`);
+      return `${y}-${m}-${day}`;
+    }
+
+    function recordPractice(seconds) {
+      const mins = Math.round((seconds / 60) * 10) / 10;
+      if (mins <= 0) return;
+      if (!appState.practiceLog || typeof appState.practiceLog !== `object`) appState.practiceLog = {};
+      const key = dateKeyLocal(new Date());
+      appState.practiceLog[key] = Math.round(((appState.practiceLog[key] || 0) + mins) * 10) / 10;
+      updatePracticeWeek();
+      saveState();
+    }
+
+    function updatePracticeWeek() {
+      const outEl = document.getElementById(`practice-week-output`);
+      if (!outEl) return;
+      const now = new Date();
+      const dayIdx = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayIdx);
+      let days = 0;
+      let total = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const val = appState.practiceLog && appState.practiceLog[dateKeyLocal(d)];
+        if (typeof val === `number` && val > 0) {
+          days += 1;
+          total += val;
+        }
+      }
+      total = Math.round(total * 10) / 10;
+      const totalText = total === Math.round(total) ? `${Math.round(total)}` : total.toFixed(1).replace(`.`, `,`);
+      if (days === 0) {
+        outEl.textContent = `Noch keine Challenge in dieser Woche. Starte eine Runde unten bei der Kopfrechen-Challenge.`;
+      } else {
+        outEl.textContent = `${days} von 7 Tagen geübt · ${totalText} Minuten in dieser Woche (Mo bis So).`;
+      }
+    }
+
     function selectBlitzMode(mode) {
       if (!BLITZ_MODES[mode]) return;
       currentBlitzMode = mode;
@@ -2023,7 +2071,9 @@
       appState.bestScore = 0;
       appState.bestCorrect = 0;
       appState.bestByDuration = {};
+      appState.practiceLog = {};
       updateMasteryUI();
+      updatePracticeWeek();
       saveState();
     }
 
@@ -2629,6 +2679,9 @@
       }
       challenge.active = false;
 
+      const practiced = Math.round(challenge.duration - challenge.secondsLeft);
+      if (challenge.attempted > 0 && practiced > 0) recordPractice(practiced);
+
       const startBtn = document.getElementById(`challenge-start-btn`);
       const stopBtn = document.getElementById(`challenge-stop-btn`);
       const inp = document.getElementById(`challenge-answer-input`);
@@ -2781,7 +2834,8 @@
         dailyMinutes: appState.dailyMinutes,
         bestScore: appState.bestScore,
         bestCorrect: appState.bestCorrect,
-        bestByDuration: appState.bestByDuration
+        bestByDuration: appState.bestByDuration,
+        practiceLog: appState.practiceLog
       };
       try {
         localStorage.setItem(LS_KEY, JSON.stringify(payload));
@@ -2809,6 +2863,9 @@
         if (saved.bestByDuration && typeof saved.bestByDuration === `object`) {
           appState.bestByDuration = saved.bestByDuration;
         }
+        if (saved.practiceLog && typeof saved.practiceLog === `object`) {
+          appState.practiceLog = saved.practiceLog;
+        }
       }
       /* Alte Bestleistung ohne Dauer gilt fuer die 3-Minuten-Runde */
       if (appState.bestScore > 0 && !appState.bestByDuration[`180`]) {
@@ -2820,6 +2877,7 @@
       if (sliderEl) sliderEl.value = String(appState.dailyMinutes);
       if (numEl) numEl.value = String(appState.dailyMinutes);
       updatePlanOutput(appState.dailyMinutes);
+      updatePracticeWeek();
       updateMasteryUI();
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {

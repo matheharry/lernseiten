@@ -1625,6 +1625,7 @@
           </div>
 
           <div class="quiz-footer">
+            <button type="button" class="btn btn-primary" id="quiz-repeat-btn" onclick="startRepeatQuiz()" style="display: none;">Falsche Fragen wiederholen</button>
             <button type="button" class="btn" id="quiz-restart-btn" onclick="restartQuiz()" style="display: none;">Quiz neu starten</button>
             <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuizQuestion()" disabled>Nächste Frage →</button>
           </div>
@@ -1646,6 +1647,12 @@
       currentQuestion: 0,
       score: 0,
       answeredQuestions: {},
+      quizWrong: [],
+      quizRepeatActive: false,
+      quizRepeatQueue: [],
+      quizRepeatPos: 0,
+      quizRepeatAnswers: {},
+      quizRepeatScore: 0,
       climateSeason: 'all',
       convectionScene: 'room',
       surfaceMode: 'dark',
@@ -2394,6 +2401,43 @@
       }
     ];
 
+    function normalizeQuizState() {
+      if (typeof appState.currentQuestion !== 'number' || appState.currentQuestion < 0) appState.currentQuestion = 0;
+      if (typeof appState.score !== 'number' || appState.score < 0) appState.score = 0;
+      if (!appState.answeredQuestions || typeof appState.answeredQuestions !== 'object') appState.answeredQuestions = {};
+      if (!Array.isArray(appState.quizWrong)) appState.quizWrong = [];
+      appState.quizWrong = appState.quizWrong.filter(function (i) {
+        return typeof i === 'number' && i >= 0 && i < quizQuestions.length;
+      });
+      if (!Array.isArray(appState.quizRepeatQueue)) appState.quizRepeatQueue = [];
+      appState.quizRepeatQueue = appState.quizRepeatQueue.filter(function (i) {
+        return typeof i === 'number' && i >= 0 && i < quizQuestions.length;
+      });
+      if (!appState.quizRepeatAnswers || typeof appState.quizRepeatAnswers !== 'object') appState.quizRepeatAnswers = {};
+      if (typeof appState.quizRepeatPos !== 'number' || appState.quizRepeatPos < 0) appState.quizRepeatPos = 0;
+      if (typeof appState.quizRepeatScore !== 'number' || appState.quizRepeatScore < 0) appState.quizRepeatScore = 0;
+      if (appState.quizRepeatActive !== true || appState.quizRepeatQueue.length === 0) {
+        appState.quizRepeatActive = false;
+        appState.quizRepeatQueue = [];
+        appState.quizRepeatPos = 0;
+        appState.quizRepeatAnswers = {};
+        appState.quizRepeatScore = 0;
+      } else if (appState.quizRepeatPos > appState.quizRepeatQueue.length) {
+        appState.quizRepeatPos = appState.quizRepeatQueue.length;
+      }
+    }
+
+    function startRepeatQuiz() {
+      if (!Array.isArray(appState.quizWrong) || appState.quizWrong.length === 0) return;
+      appState.quizRepeatQueue = appState.quizWrong.slice();
+      appState.quizRepeatPos = 0;
+      appState.quizRepeatAnswers = {};
+      appState.quizRepeatScore = 0;
+      appState.quizRepeatActive = true;
+      renderQuiz();
+      persistState();
+    }
+
     function renderQuiz() {
       const stepLabel = document.getElementById('quiz-step-label');
       const scoreLabel = document.getElementById('quiz-score-label');
@@ -2405,36 +2449,70 @@
       const feedbackText = document.getElementById('quiz-feedback-text');
       const nextBtn = document.getElementById('quiz-next-btn');
       const restartBtn = document.getElementById('quiz-restart-btn');
+      const repeatBtn = document.getElementById('quiz-repeat-btn');
 
       if (!qText || !grid || !feedbackBox || !nextBtn || !restartBtn) return;
 
-      if (scoreLabel) scoreLabel.textContent = `Punkte: ${appState.score} / 5`;
       if (miniScore) miniScore.textContent = `Quiz: ${appState.score} / 5`;
 
-      if (appState.currentQuestion >= quizQuestions.length) {
+      const repeatMode = appState.quizRepeatActive === true && Array.isArray(appState.quizRepeatQueue) && appState.quizRepeatQueue.length > 0;
+      if (appState.quizRepeatActive === true && !repeatMode) {
+        appState.quizRepeatActive = false;
+      }
+      const queue = repeatMode ? appState.quizRepeatQueue : [];
+
+      if (repeatMode && appState.quizRepeatPos >= queue.length) {
+        if (stepLabel) stepLabel.textContent = `Wiederholung abgeschlossen`;
+        if (scoreLabel) scoreLabel.textContent = `Wiederholung: ${appState.quizRepeatScore} / ${queue.length}`;
+        let summaryMsg = `Sehr gut — jetzt sind alle Fragen richtig beantwortet. Mit „Quiz neu starten“ beginnst du wieder von vorn.`;
+        if (appState.quizWrong.length > 0) {
+          summaryMsg = `Noch ${appState.quizWrong.length} ${appState.quizWrong.length === 1 ? `Frage ist` : `Fragen sind`} offen. Klicke auf „Falsche Fragen wiederholen“, um sie noch einmal zu üben.`;
+        }
+        qText.textContent = `Wiederholung: ${appState.quizRepeatScore} von ${queue.length} ${queue.length === 1 ? `Frage` : `Fragen`} richtig beantwortet!`;
+        grid.innerHTML = `<div class="callout-ivory" style="grid-column: 1 / -1;"><div class="callout-title">Dein Ergebnis</div><p>${summaryMsg}</p></div>`;
+        feedbackBox.classList.remove('visible');
+        nextBtn.style.display = 'none';
+        restartBtn.style.display = 'inline-flex';
+        if (repeatBtn) repeatBtn.style.display = appState.quizWrong.length > 0 ? 'inline-flex' : 'none';
+        return;
+      }
+
+      if (!repeatMode && appState.currentQuestion >= quizQuestions.length) {
         if (stepLabel) stepLabel.textContent = `Auswertung abgeschlossen`;
+        if (scoreLabel) scoreLabel.textContent = `Punkte: ${appState.score} / 5`;
         let summaryMsg = `Starke Leistung! Du beherrschst Teilchenmodell, Skalen, Wärmekapazität und die 3 Transportwege sicher.`;
         if (appState.score <= 2) {
           summaryMsg = `Guter Anfang! Schau dir die interaktiven Karten oben noch einmal an und probiere das Quiz gleich noch einmal.`;
         } else if (appState.score <= 4) {
           summaryMsg = `Super gemacht! Fast alles richtig — nur bei einem Detail lohnt sich noch ein kurzer Blick nach oben.`;
         }
+        if (appState.quizWrong.length > 0) {
+          summaryMsg += ` Mit „Falsche Fragen wiederholen“ übst du gezielt die verpassten Fragen.`;
+        }
         qText.textContent = `Du hast ${appState.score} von 5 Fragen richtig beantwortet!`;
         grid.innerHTML = `<div class="callout-ivory" style="grid-column: 1 / -1;"><div class="callout-title">Dein Ergebnis</div><p>${summaryMsg}</p></div>`;
         feedbackBox.classList.remove('visible');
         nextBtn.style.display = 'none';
         restartBtn.style.display = 'inline-flex';
+        if (repeatBtn) repeatBtn.style.display = appState.quizWrong.length > 0 ? 'inline-flex' : 'none';
         return;
       }
 
-      const q = quizQuestions[appState.currentQuestion];
-      if (stepLabel) stepLabel.textContent = `Frage ${appState.currentQuestion + 1} von ${quizQuestions.length}`;
+      const pos = repeatMode ? appState.quizRepeatPos : appState.currentQuestion;
+      const qIdx = repeatMode ? queue[pos] : appState.currentQuestion;
+      const q = quizQuestions[qIdx];
+      const answersMap = repeatMode ? appState.quizRepeatAnswers : appState.answeredQuestions;
+      const roundLength = repeatMode ? queue.length : quizQuestions.length;
+
+      if (stepLabel) stepLabel.textContent = repeatMode ? `Wiederholung · Frage ${pos + 1} von ${queue.length}` : `Frage ${pos + 1} von ${quizQuestions.length}`;
+      if (scoreLabel) scoreLabel.textContent = repeatMode ? `Wiederholung: ${appState.quizRepeatScore} / ${queue.length}` : `Punkte: ${appState.score} / 5`;
       qText.textContent = q.question;
       restartBtn.style.display = 'none';
+      if (repeatBtn) repeatBtn.style.display = 'none';
       nextBtn.style.display = 'inline-flex';
-      nextBtn.textContent = appState.currentQuestion === quizQuestions.length - 1 ? `Ergebnis anzeigen →` : `Nächste Frage →`;
+      nextBtn.textContent = pos === roundLength - 1 ? `Ergebnis anzeigen →` : `Nächste Frage →`;
 
-      const chosenIdx = appState.answeredQuestions[appState.currentQuestion];
+      const chosenIdx = answersMap[qIdx];
       const alreadyAnswered = typeof chosenIdx === 'number';
       nextBtn.disabled = !alreadyAnswered;
 
@@ -2470,21 +2548,39 @@
     }
 
     function selectQuizOption(optIdx) {
-      if (typeof appState.answeredQuestions[appState.currentQuestion] === 'number') return;
-      const q = quizQuestions[appState.currentQuestion];
+      const repeatMode = appState.quizRepeatActive === true;
+      const qIdx = repeatMode ? appState.quizRepeatQueue[appState.quizRepeatPos] : appState.currentQuestion;
+      const q = quizQuestions[qIdx];
       if (!q || !q.options[optIdx]) return;
+      const answers = repeatMode ? appState.quizRepeatAnswers : appState.answeredQuestions;
+      if (typeof answers[qIdx] === 'number') return;
 
-      appState.answeredQuestions[appState.currentQuestion] = optIdx;
-      if (q.options[optIdx].correct) {
-        appState.score += 1;
+      answers[qIdx] = optIdx;
+      const isCorrect = q.options[optIdx].correct === true;
+      if (isCorrect) {
+        if (repeatMode) appState.quizRepeatScore += 1;
+        else appState.score += 1;
+      }
+      const wrongPos = appState.quizWrong.indexOf(qIdx);
+      if (isCorrect) {
+        if (wrongPos !== -1) appState.quizWrong.splice(wrongPos, 1);
+      } else if (wrongPos === -1) {
+        appState.quizWrong.push(qIdx);
       }
       renderQuiz();
       persistState();
     }
 
     function nextQuizQuestion() {
-      if (typeof appState.answeredQuestions[appState.currentQuestion] !== 'number') return;
-      appState.currentQuestion += 1;
+      const repeatMode = appState.quizRepeatActive === true;
+      if (repeatMode) {
+        const qIdx = appState.quizRepeatQueue[appState.quizRepeatPos];
+        if (qIdx === undefined || typeof appState.quizRepeatAnswers[qIdx] !== 'number') return;
+        appState.quizRepeatPos += 1;
+      } else {
+        if (typeof appState.answeredQuestions[appState.currentQuestion] !== 'number') return;
+        appState.currentQuestion += 1;
+      }
       renderQuiz();
       persistState();
     }
@@ -2493,6 +2589,12 @@
       appState.currentQuestion = 0;
       appState.score = 0;
       appState.answeredQuestions = {};
+      appState.quizWrong = [];
+      appState.quizRepeatActive = false;
+      appState.quizRepeatQueue = [];
+      appState.quizRepeatPos = 0;
+      appState.quizRepeatAnswers = {};
+      appState.quizRepeatScore = 0;
       renderQuiz();
       persistState();
     }
@@ -2503,6 +2605,7 @@
       if (saved && typeof saved === 'object') {
         appState = Object.assign(appState, saved);
       }
+      normalizeQuizState();
 
       if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
         lucide.createIcons();

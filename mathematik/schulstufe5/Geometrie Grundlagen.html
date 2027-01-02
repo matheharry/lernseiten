@@ -1791,7 +1791,10 @@
             <div class="callout-title" id="quiz-summary-title">Geschafft!</div>
             <div id="quiz-summary-body"></div>
           </div>
-          <button type="button" class="btn btn-secondary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm, 0.75rem);">
+            <button type="button" class="btn btn-primary" id="quiz-repeat-btn" onclick="repeatWrongQuiz()" style="display: none;">Falsche Fragen wiederholen</button>
+            <button type="button" class="btn btn-secondary" onclick="restartQuiz()">Quiz noch einmal spielen</button>
+          </div>
         </div>
 
         <div class="quiz-footer" id="quiz-footer">
@@ -2064,7 +2067,10 @@
       sec6Scales: [null, null],
       quizIndex: 0,
       quizAnswers: [null, null, null, null, null],
-      quizDone: false
+      quizDone: false,
+      quizWrong: [],
+      quizRepeat: false,
+      quizOrder: [0, 1, 2, 3, 4]
     };
 
     let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2808,18 +2814,24 @@
     // FINAL 5-QUESTION HORIZONTAL QUIZ
     // =========================================================================
     function renderQuiz() {
-      const qCount = QUIZ_QUESTIONS.length;
-      const score = appState.quizAnswers.filter((ans, idx) => ans !== null && QUIZ_QUESTIONS[idx].options[ans].isCorrect).length;
+      const order = getQuizOrder();
+      const qCount = order.length;
+      const score = order.filter((qi) => appState.quizAnswers[qi] !== null && QUIZ_QUESTIONS[qi].options[appState.quizAnswers[qi]].isCorrect).length;
 
       const scoreEl = document.getElementById('quiz-score-indicator');
       if (scoreEl) scoreEl.textContent = `Punkte: ${score} / ${qCount}`;
 
-      for (let i = 0; i < qCount; i++) {
+      for (let i = 0; i < QUIZ_QUESTIONS.length; i++) {
         const pill = document.getElementById(`qpill-${i}`);
         if (!pill) continue;
         pill.className = 'quiz-step-pill';
+        if (order.indexOf(i) === -1) {
+          pill.style.display = 'none';
+          continue;
+        }
+        pill.style.display = '';
         const ans = appState.quizAnswers[i];
-        if (!appState.quizDone && i === appState.quizIndex) {
+        if (!appState.quizDone && i === order[appState.quizIndex]) {
           pill.classList.add('is-current');
         } else if (ans !== null) {
           pill.classList.add(QUIZ_QUESTIONS[i].options[ans].isCorrect ? 'is-correct' : 'is-wrong');
@@ -2836,15 +2848,27 @@
         if (summaryEl) summaryEl.style.display = 'block';
         const sumTitle = document.getElementById('quiz-summary-title');
         const sumBody = document.getElementById('quiz-summary-body');
-        if (sumTitle) sumTitle.textContent = `Auswertung: ${score} von 5 Punkten!`;
+        if (sumTitle) sumTitle.textContent = appState.quizRepeat ? `Wiederholung: ${score} von ${qCount} Punkten!` : `Auswertung: ${score} von 5 Punkten!`;
         if (sumBody) {
-          if (score === 5) {
+          if (appState.quizRepeat) {
+            if (score === qCount) {
+              sumBody.textContent = `Super! Du hast alle falschen Fragen noch einmal richtig gelöst.`;
+            } else {
+              const offen = qCount - score;
+              sumBody.textContent = `Fast geschafft! ${offen === 1 ? 'Eine Frage ist' : offen + ' Fragen sind'} noch offen. Wiederhole sie gleich noch einmal.`;
+            }
+          } else if (score === 5) {
             sumBody.textContent = `Fantastisch! Du beherrschst alle Grundlagen — von Punkten und Linien über Abstände und Maße bis zum Geodreieck.`;
           } else if (score >= 3) {
             sumBody.textContent = `Klasse gemacht! Du kennst dich schon richtig gut aus. Schau dir die kniffligen Stellen gerne oben nochmal an.`;
           } else {
             sumBody.textContent = `Ein guter Start! Probiere oben noch ein paar Übungen im Drehlabor und beim Geodreieck aus und starte dann das Quiz nochmal.`;
           }
+        }
+        const repeatBtn = document.getElementById('quiz-repeat-btn');
+        if (repeatBtn) {
+          repeatBtn.style.display = appState.quizWrong.length ? '' : 'none';
+          repeatBtn.textContent = appState.quizWrong.length === 1 ? 'Falsche Frage wiederholen' : 'Falsche Fragen wiederholen';
         }
         return;
       }
@@ -2853,7 +2877,7 @@
       if (footerEl) footerEl.style.display = 'flex';
       if (summaryEl) summaryEl.style.display = 'none';
 
-      const idx = appState.quizIndex;
+      const idx = order[appState.quizIndex];
       const q = QUIZ_QUESTIONS[idx];
       const qLabel = document.getElementById('quiz-question-label');
       const qText = document.getElementById('quiz-question-text');
@@ -2862,7 +2886,7 @@
       const nextBtn = document.getElementById('quiz-next-btn');
       const hintText = document.getElementById('quiz-hint-text');
 
-      if (qLabel) qLabel.textContent = `Frage ${idx + 1} von ${qCount}`;
+      if (qLabel) qLabel.textContent = `Frage ${appState.quizIndex + 1} von ${qCount}`;
       if (qText) qText.textContent = q.prompt;
 
       const picked = appState.quizAnswers[idx];
@@ -2900,7 +2924,7 @@
 
       if (nextBtn) {
         nextBtn.disabled = picked === null;
-        nextBtn.textContent = idx === qCount - 1 ? `Auswertung anzeigen →` : `Nächste Frage →`;
+        nextBtn.textContent = appState.quizIndex === qCount - 1 ? `Auswertung anzeigen →` : `Nächste Frage →`;
       }
       if (hintText) {
         hintText.textContent = picked === null
@@ -2910,7 +2934,7 @@
     }
 
     function selectQuizOption(optIdx) {
-      const idx = appState.quizIndex;
+      const idx = getQuizOrder()[appState.quizIndex];
       if (appState.quizAnswers[idx] !== null) return;
       appState.quizAnswers[idx] = optIdx;
       renderQuiz();
@@ -2918,11 +2942,46 @@
       persistState();
     }
 
+    function getQuizOrder() {
+      if (Array.isArray(appState.quizOrder) && appState.quizOrder.length) return appState.quizOrder;
+      return QUIZ_QUESTIONS.map((_, i) => i);
+    }
+
+    function normalizeQuizState() {
+      const all = QUIZ_QUESTIONS.map((_, i) => i);
+      if (!Array.isArray(appState.quizAnswers) || appState.quizAnswers.length !== QUIZ_QUESTIONS.length) {
+        appState.quizAnswers = [null, null, null, null, null];
+      }
+      if (!Array.isArray(appState.quizWrong)) appState.quizWrong = [];
+      appState.quizWrong = appState.quizWrong.filter((i) => Number.isInteger(i) && i >= 0 && i < QUIZ_QUESTIONS.length);
+      if (typeof appState.quizRepeat !== 'boolean') appState.quizRepeat = false;
+      if (!Array.isArray(appState.quizOrder) || !appState.quizOrder.length || appState.quizOrder.some((i) => !Number.isInteger(i) || i < 0 || i >= QUIZ_QUESTIONS.length)) {
+        appState.quizOrder = all;
+        appState.quizRepeat = false;
+      }
+      if (!appState.quizRepeat && appState.quizOrder.length !== QUIZ_QUESTIONS.length) {
+        appState.quizOrder = all;
+      }
+      if (typeof appState.quizIndex !== 'number' || appState.quizIndex < 0 || appState.quizIndex >= appState.quizOrder.length) {
+        appState.quizIndex = 0;
+      }
+    }
+
+    function finishQuizRound() {
+      const order = getQuizOrder();
+      appState.quizWrong = order.filter((qi) => {
+        const ans = appState.quizAnswers[qi];
+        return ans === null || !QUIZ_QUESTIONS[qi].options[ans].isCorrect;
+      });
+      appState.quizDone = true;
+    }
+
     function nextQuizQuestion() {
-      if (appState.quizIndex < QUIZ_QUESTIONS.length - 1) {
+      const order = getQuizOrder();
+      if (appState.quizIndex < order.length - 1) {
         appState.quizIndex += 1;
       } else {
-        appState.quizDone = true;
+        finishQuizRound();
       }
       renderQuiz();
       updateAllProgress();
@@ -2933,6 +2992,20 @@
       appState.quizIndex = 0;
       appState.quizAnswers = [null, null, null, null, null];
       appState.quizDone = false;
+      appState.quizRepeat = false;
+      appState.quizOrder = QUIZ_QUESTIONS.map((_, i) => i);
+      renderQuiz();
+      updateAllProgress();
+      persistState();
+    }
+
+    function repeatWrongQuiz() {
+      if (!Array.isArray(appState.quizWrong) || !appState.quizWrong.length) return;
+      appState.quizOrder = appState.quizWrong.slice();
+      appState.quizIndex = 0;
+      appState.quizAnswers = [null, null, null, null, null];
+      appState.quizDone = false;
+      appState.quizRepeat = true;
       renderQuiz();
       updateAllProgress();
       persistState();
@@ -3018,6 +3091,7 @@
       if (saved && typeof saved === 'object') {
         appState = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
       }
+      normalizeQuizState();
       applyStateToDom();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();

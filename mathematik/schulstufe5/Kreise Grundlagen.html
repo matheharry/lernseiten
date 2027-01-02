@@ -1670,6 +1670,7 @@
           <button type="button" class="btn btn-secondary" id="quiz-prev-btn" onclick="moveQuiz(-1)" disabled>← Vorherige Frage</button>
           <span class="control-label" id="quiz-pos-label">Frage 1 von 5</span>
           <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="quiz-repeat-btn" onclick="startQuizRepeat()" style="display: none;">Falsche Fragen wiederholen</button>
             <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuizInline(this)">Quiz neu starten</button>
             <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="moveQuiz(1)">Nächste Frage →</button>
           </div>
@@ -1700,7 +1701,9 @@
       activeConStep: 1,
       practicedConstructions: {},
       quizIndex: 0,
-      quizAnswers: {}
+      quizAnswers: {},
+      quizWrong: [],
+      quizRepeat: null
     };
 
     const basicTermsData = {
@@ -2004,6 +2007,31 @@
               appState.quizIndex = Math.min(4, Math.max(0, saved.quizIndex));
             }
             if (saved.quizAnswers) Object.assign(appState.quizAnswers, saved.quizAnswers);
+            if (Array.isArray(saved.quizWrong)) {
+              appState.quizWrong = saved.quizWrong.filter(function(i) {
+                return Number.isInteger(i) && i >= 0 && i < quizQuestions.length;
+              });
+            } else if (quizQuestions.every(function(q, i) { return typeof appState.quizAnswers[i] === `number`; })) {
+              appState.quizWrong = quizQuestions.map(function(_, i) { return i; }).filter(function(i) {
+                const opt = quizQuestions[i].options[appState.quizAnswers[i]];
+                return !opt || !opt.correct;
+              });
+            }
+            if (saved.quizRepeat && Array.isArray(saved.quizRepeat.questions) && saved.quizRepeat.questions.length) {
+              const repeatQs = saved.quizRepeat.questions.filter(function(i) {
+                return Number.isInteger(i) && i >= 0 && i < quizQuestions.length;
+              });
+              if (repeatQs.length === saved.quizRepeat.questions.length) {
+                const repeatAnswers = {};
+                if (saved.quizRepeat.answers && typeof saved.quizRepeat.answers === `object`) {
+                  repeatQs.forEach(function(i) {
+                    const a = saved.quizRepeat.answers[i];
+                    if (typeof a === `number` && quizQuestions[i].options[a]) repeatAnswers[i] = a;
+                  });
+                }
+                appState.quizRepeat = { questions: repeatQs, answers: repeatAnswers };
+              }
+            }
       }
     }
 
@@ -2707,22 +2735,56 @@
     /* ============================================================
        SECTION 6: HORIZONTAL 5-QUESTION QUIZ
        ============================================================ */
+    function quizActiveList() {
+      if (appState.quizRepeat) {
+        return appState.quizRepeat.questions.map(function(qIdx, pos) {
+          return { qIdx: qIdx, pos: pos };
+        });
+      }
+      return quizQuestions.map(function(_, i) { return { qIdx: i, pos: i }; });
+    }
+
+    function quizActiveAnswers() {
+      return appState.quizRepeat ? appState.quizRepeat.answers : appState.quizAnswers;
+    }
+
+    function isQuizFinished() {
+      const list = quizActiveList();
+      const answers = quizActiveAnswers();
+      return list.length > 0 && list.every(function(item) { return typeof answers[item.qIdx] === `number`; });
+    }
+
+    function computeQuizWrong() {
+      const answers = quizActiveAnswers();
+      return quizActiveList().filter(function(item) {
+        const chosen = answers[item.qIdx];
+        const opt = quizQuestions[item.qIdx].options[chosen];
+        return !opt || !opt.correct;
+      }).map(function(item) { return item.qIdx; });
+    }
+
     function renderQuiz() {
       const track = document.getElementById(`quiz-track`);
       if (!track) return;
       track.innerHTML = ``;
 
+      const list = quizActiveList();
+      const answers = quizActiveAnswers();
+      if (appState.quizIndex > list.length - 1) appState.quizIndex = Math.max(0, list.length - 1);
+
       const letters = [`A`, `B`, `C`];
-      quizQuestions.forEach(function (q, qIdx) {
+      list.forEach(function(item) {
+        const qIdx = item.qIdx;
+        const q = quizQuestions[qIdx];
         const slide = document.createElement(`div`);
         slide.className = `quiz-slide`;
-        slide.setAttribute(`aria-hidden`, qIdx === appState.quizIndex ? `false` : `true`);
+        slide.setAttribute(`aria-hidden`, item.pos === appState.quizIndex ? `false` : `true`);
 
-        const chosenIdx = appState.quizAnswers[qIdx];
+        const chosenIdx = answers[qIdx];
         const hasChosen = typeof chosenIdx === `number`;
 
         let optionsHtml = ``;
-        q.options.forEach(function (opt, oIdx) {
+        q.options.forEach(function(opt, oIdx) {
           let cls = `quiz-option-btn`;
           if (hasChosen && chosenIdx === oIdx) {
             cls += opt.correct ? ` is-selected-correct` : ` is-selected-wrong`;
@@ -2748,8 +2810,9 @@
           `;
         }
 
+        const prefix = appState.quizRepeat ? `Wiederholung` : `Frage`;
         slide.innerHTML = `
-          <h3>Frage ${qIdx + 1}: ${q.question}</h3>
+          <h3>${prefix} ${item.pos + 1}: ${q.question}</h3>
           <div class="quiz-options">${optionsHtml}</div>
           ${feedbackHtml}
         `;
@@ -2760,6 +2823,10 @@
     }
 
     function updateQuizChrome() {
+      const list = quizActiveList();
+      const answers = quizActiveAnswers();
+      const total = list.length;
+
       const track = document.getElementById(`quiz-track`);
       if (track) {
         track.style.transform = `translateX(-${appState.quizIndex * 100}%)`;
@@ -2767,76 +2834,131 @@
 
       let score = 0;
       let answeredCount = 0;
+      const activeSet = {};
+      list.forEach(function(item) { activeSet[item.qIdx] = item.pos; });
+
       quizQuestions.forEach(function (q, idx) {
-        const ans = appState.quizAnswers[idx];
+        const ans = answers[idx];
         const dot = document.getElementById(`q-dot-${idx}`);
-        if (dot) {
-          dot.classList.remove(`is-active`, `is-correct`, `is-wrong`);
-          if (idx === appState.quizIndex) dot.classList.add(`is-active`);
-          if (typeof ans === `number`) {
-            answeredCount++;
-            if (q.options[ans] && q.options[ans].correct) {
-              score++;
-              dot.classList.add(`is-correct`);
-            } else {
-              dot.classList.add(`is-wrong`);
-            }
+        if (!dot) return;
+        dot.classList.remove(`is-active`, `is-correct`, `is-wrong`);
+        if (!(idx in activeSet)) {
+          dot.style.display = `none`;
+          return;
+        }
+        dot.style.display = ``;
+        if (activeSet[idx] === appState.quizIndex) dot.classList.add(`is-active`);
+        if (typeof ans === `number`) {
+          answeredCount++;
+          if (q.options[ans] && q.options[ans].correct) {
+            score++;
+            dot.classList.add(`is-correct`);
+          } else {
+            dot.classList.add(`is-wrong`);
           }
         }
       });
 
       const scoreDisplay = document.getElementById(`quiz-score-display`);
-      if (scoreDisplay) scoreDisplay.textContent = `Punktestand: ${score} / 5`;
+      if (scoreDisplay) {
+        scoreDisplay.textContent = `${appState.quizRepeat ? `Wiederholung` : `Punktestand`}: ${score} / ${total}`;
+      }
 
       const miniBadge = document.getElementById(`quiz-mini-badge`);
-      if (miniBadge) miniBadge.textContent = `Quiz: ${score} / 5 Punkte`;
+      if (miniBadge) {
+        let mainScore = 0;
+        quizQuestions.forEach(function (q, idx) {
+          const ans = appState.quizAnswers[idx];
+          if (typeof ans === `number` && q.options[ans] && q.options[ans].correct) mainScore++;
+        });
+        miniBadge.textContent = `Quiz: ${mainScore} / 5 Punkte`;
+      }
 
       const posLabel = document.getElementById(`quiz-pos-label`);
-      if (posLabel) posLabel.textContent = `Frage ${appState.quizIndex + 1} von 5`;
+      if (posLabel) {
+        posLabel.textContent = `${appState.quizRepeat ? `Wiederholung: ` : ``}Frage ${appState.quizIndex + 1} von ${total}`;
+      }
 
       const prevBtn = document.getElementById(`quiz-prev-btn`);
       const nextBtn = document.getElementById(`quiz-next-btn`);
       if (prevBtn) prevBtn.disabled = appState.quizIndex <= 0;
-      if (nextBtn) nextBtn.disabled = appState.quizIndex >= quizQuestions.length - 1;
+      if (nextBtn) nextBtn.disabled = appState.quizIndex >= total - 1;
 
+      const finished = total > 0 && answeredCount === total;
       const summary = document.getElementById(`quiz-summary-banner`);
       const sumTitle = document.getElementById(`quiz-summary-title`);
       const sumText = document.getElementById(`quiz-summary-text`);
       if (summary && sumTitle && sumText) {
-        if (answeredCount === 5) {
+        if (finished) {
           summary.style.display = `grid`;
-          sumTitle.textContent = score >= 4
-            ? `Stark gemacht! ${score} von 5 Fragen richtig!`
-            : `Gut geübt! ${score} von 5 Fragen richtig.`;
-          sumText.textContent = score === 5
-            ? `Du beherrschst alle Begriffe, die Heftführung und die Konstruktionen sicher — bereit für deine Geometrie-Übung!`
-            : `Klicke oben auf die markierten Fragennummern, um dir die Erklärungen noch einmal anzusehen oder neu zu versuchen.`;
+          if (appState.quizRepeat) {
+            sumTitle.textContent = score === total
+              ? `Super! Alle ${total} Wiederholungsfragen richtig!`
+              : `Wiederholung: ${score} von ${total} Fragen richtig.`;
+            sumText.textContent = score === total
+              ? `Du hast deine falschen Fragen jetzt richtig gelöst. Mit „Quiz neu starten“ beginnst du das ganze Quiz von vorn.`
+              : `Die noch falschen Fragen kannst du gleich noch einmal wiederholen.`;
+          } else {
+            sumTitle.textContent = score >= 4
+              ? `Stark gemacht! ${score} von 5 Fragen richtig!`
+              : `Gut geübt! ${score} von 5 Fragen richtig.`;
+            sumText.textContent = score === 5
+              ? `Du beherrschst alle Begriffe, die Heftführung und die Konstruktionen sicher — bereit für deine Geometrie-Übung!`
+              : `Klicke oben auf die markierten Fragennummern, um dir die Erklärungen noch einmal anzusehen oder neu zu versuchen.`;
+          }
         } else {
           summary.style.display = `none`;
         }
       }
+
+      const repeatBtn = document.getElementById(`quiz-repeat-btn`);
+      if (repeatBtn) {
+        const showRepeat = finished && appState.quizWrong.length > 0;
+        repeatBtn.style.display = showRepeat ? `` : `none`;
+      }
     }
 
     function answerQuiz(qIdx, oIdx) {
-      appState.quizAnswers[qIdx] = oIdx;
-      /* Auto-mark Etappe 6 complete when all 5 questions answered */
-      const answeredCount = Object.keys(appState.quizAnswers).length;
-      if (answeredCount === 5 && !appState.doneSections[6]) {
-        appState.doneSections[6] = true;
-        updateOverallProgress();
+      const answers = quizActiveAnswers();
+      answers[qIdx] = oIdx;
+
+      if (appState.quizRepeat) {
+        if (isQuizFinished()) {
+          appState.quizWrong = computeQuizWrong();
+        }
+      } else {
+        /* Auto-mark Etappe 6 complete when all 5 questions answered */
+        const answeredCount = Object.keys(appState.quizAnswers).length;
+        if (answeredCount === 5) {
+          appState.quizWrong = computeQuizWrong();
+          if (!appState.doneSections[6]) {
+            appState.doneSections[6] = true;
+            updateOverallProgress();
+          }
+        }
       }
+
       renderQuiz();
       saveAppState();
     }
 
     function goToQuestion(idx) {
-      appState.quizIndex = Math.min(4, Math.max(0, idx));
+      const list = quizActiveList();
+      appState.quizIndex = Math.min(list.length - 1, Math.max(0, idx));
       renderQuiz();
       saveAppState();
     }
 
     function moveQuiz(delta) {
       goToQuestion(appState.quizIndex + delta);
+    }
+
+    function startQuizRepeat() {
+      if (!appState.quizWrong.length) return;
+      appState.quizRepeat = { questions: appState.quizWrong.slice(), answers: {} };
+      appState.quizIndex = 0;
+      renderQuiz();
+      saveAppState();
     }
 
     function resetQuizInline(btn) {
@@ -2849,6 +2971,8 @@
       btn.dataset.armed = `false`;
       btn.textContent = `Quiz neu starten`;
       appState.quizAnswers = {};
+      appState.quizWrong = [];
+      appState.quizRepeat = null;
       appState.quizIndex = 0;
       renderQuiz();
       saveAppState();

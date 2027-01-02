@@ -1686,7 +1686,10 @@
       wordStepIdx: 0,
       quizCurrent: 0,
       quizAnswers: {},
-      quizFinished: false
+      quizFinished: false,
+      quizWrong: [],
+      quizRepeat: false,
+      quizOrder: [0, 1, 2, 3, 4]
     };
 
     function markSectionVisited(secId) {
@@ -1778,7 +1781,10 @@
         wordStepIdx: 0,
         quizCurrent: 0,
         quizAnswers: {},
-        quizFinished: false
+        quizFinished: false,
+        quizWrong: [],
+        quizRepeat: false,
+        quizOrder: [0, 1, 2, 3, 4]
       };
       renderAll();
       saveState();
@@ -2446,19 +2452,55 @@
       saveState();
     }
 
+    function getQuizOrder() {
+      if (Array.isArray(appState.quizOrder) && appState.quizOrder.length) return appState.quizOrder;
+      return QUIZ_QUESTIONS.map(function (q, i) { return i; });
+    }
+
+    function normalizeQuizState() {
+      const all = QUIZ_QUESTIONS.map(function (q, i) { return i; });
+      if (!appState.quizAnswers || typeof appState.quizAnswers !== 'object') appState.quizAnswers = {};
+      if (!Array.isArray(appState.quizWrong)) appState.quizWrong = [];
+      appState.quizWrong = appState.quizWrong.filter(function (i) {
+        return Number.isInteger(i) && i >= 0 && i < QUIZ_QUESTIONS.length;
+      });
+      if (typeof appState.quizRepeat !== 'boolean') appState.quizRepeat = false;
+      if (!Array.isArray(appState.quizOrder) || !appState.quizOrder.length || appState.quizOrder.some(function (i) {
+        return !Number.isInteger(i) || i < 0 || i >= QUIZ_QUESTIONS.length;
+      })) {
+        appState.quizOrder = all;
+        appState.quizRepeat = false;
+      }
+      if (!appState.quizRepeat && appState.quizOrder.length !== QUIZ_QUESTIONS.length) {
+        appState.quizOrder = all;
+      }
+      if (typeof appState.quizCurrent !== 'number' || appState.quizCurrent < 0 || appState.quizCurrent >= appState.quizOrder.length) {
+        appState.quizCurrent = 0;
+      }
+    }
+
+    function finishQuizRound() {
+      const order = getQuizOrder();
+      appState.quizWrong = order.filter(function (qi) {
+        const ans = appState.quizAnswers[qi];
+        return typeof ans !== 'number' || !QUIZ_QUESTIONS[qi].options[ans] || !QUIZ_QUESTIONS[qi].options[ans].correct;
+      });
+      appState.quizFinished = true;
+    }
+
     function nextQuizStep() {
-      if (appState.quizCurrent < QUIZ_QUESTIONS.length - 1) {
+      if (appState.quizCurrent < getQuizOrder().length - 1) {
         appState.quizCurrent++;
       } else {
-        appState.quizFinished = true;
+        finishQuizRound();
       }
       renderQuiz();
       saveState();
     }
 
-    function jumpQuizStep(idx) {
+    function jumpQuizStep(pos) {
       appState.quizFinished = false;
-      appState.quizCurrent = idx;
+      appState.quizCurrent = pos;
       renderQuiz();
       saveState();
     }
@@ -2467,15 +2509,28 @@
       appState.quizCurrent = 0;
       appState.quizAnswers = {};
       appState.quizFinished = false;
+      appState.quizRepeat = false;
+      appState.quizOrder = QUIZ_QUESTIONS.map(function (q, i) { return i; });
+      renderQuiz();
+      saveState();
+    }
+
+    function repeatWrongQuiz() {
+      if (!Array.isArray(appState.quizWrong) || !appState.quizWrong.length) return;
+      appState.quizOrder = appState.quizWrong.slice();
+      appState.quizCurrent = 0;
+      appState.quizAnswers = {};
+      appState.quizFinished = false;
+      appState.quizRepeat = true;
       renderQuiz();
       saveState();
     }
 
     function getQuizScore() {
       let score = 0;
-      QUIZ_QUESTIONS.forEach(function (q, idx) {
-        const ans = appState.quizAnswers[idx];
-        if (typeof ans === 'number' && q.options[ans] && q.options[ans].correct) {
+      getQuizOrder().forEach(function (qi) {
+        const ans = appState.quizAnswers[qi];
+        if (typeof ans === 'number' && QUIZ_QUESTIONS[qi].options[ans] && QUIZ_QUESTIONS[qi].options[ans].correct) {
           score++;
         }
       });
@@ -2488,42 +2543,58 @@
       const stageEl = document.getElementById('quiz-stage');
       if (!stageEl) return;
 
+      const order = getQuizOrder();
+      const qCount = order.length;
       const score = getQuizScore();
-      if (scoreEl) scoreEl.textContent = `Punkte: ${score} / ${QUIZ_QUESTIONS.length}`;
+      if (scoreEl) scoreEl.textContent = `Punkte: ${score} / ${qCount}`;
 
       if (dotsEl) {
         let dHtml = ``;
-        QUIZ_QUESTIONS.forEach(function (q, idx) {
-          const ans = appState.quizAnswers[idx];
+        order.forEach(function (qi, pos) {
+          const ans = appState.quizAnswers[qi];
           let cls = '';
-          if (!appState.quizFinished && idx === appState.quizCurrent) cls = 'is-current';
-          else if (typeof ans === 'number') cls = q.options[ans].correct ? 'is-correct' : 'is-wrong';
-          dHtml += `<button type="button" class="quiz-dot ${cls}" onclick="jumpQuizStep(${idx})" aria-label="Frage ${idx + 1}">${idx + 1}</button>`;
+          if (!appState.quizFinished && pos === appState.quizCurrent) cls = 'is-current';
+          else if (typeof ans === 'number' && QUIZ_QUESTIONS[qi].options[ans]) cls = QUIZ_QUESTIONS[qi].options[ans].correct ? 'is-correct' : 'is-wrong';
+          dHtml += `<button type="button" class="quiz-dot ${cls}" onclick="jumpQuizStep(${pos})" aria-label="Frage ${qi + 1}">${qi + 1}</button>`;
         });
         dotsEl.innerHTML = dHtml;
       }
 
       if (appState.quizFinished) {
-        const summaryMsg = score === 5
-          ? `Hervorragend! Du beherrschst alle vier Grundrechnungsarten der 5. Schulstufe sicher.`
-          : score >= 3
-            ? `Sehr gut gemacht! Schau dir bei den übrigen Themen noch einmal die Merkkarten oder die Langform an.`
-            : `Guter Start! Gehe die Beispiele oben noch einmal in Ruhe durch und probiere das Quiz gleich nochmal.`;
+        const wrongCount = appState.quizWrong.length;
+        const summaryMsg = appState.quizRepeat
+          ? (wrongCount === 0
+            ? `Super! Du hast alle falschen Fragen noch einmal richtig beantwortet.`
+            : `Fast geschafft! ${wrongCount === 1 ? 'Eine Frage ist' : wrongCount + ' Fragen sind'} noch offen. Wiederhole sie gleich noch einmal.`)
+          : score === qCount
+            ? `Hervorragend! Du beherrschst alle vier Grundrechnungsarten der 5. Schulstufe sicher.`
+            : score >= 3
+              ? `Sehr gut gemacht! Schau dir bei den übrigen Themen noch einmal die Merkkarten oder die Langform an.`
+              : `Guter Start! Gehe die Beispiele oben noch einmal in Ruhe durch und probiere das Quiz gleich nochmal.`;
+        const heading = appState.quizRepeat
+          ? `Wiederholung: ${score} von ${qCount} Fragen richtig!`
+          : `Ergebnis: ${score} von ${qCount} Fragen richtig!`;
+        const positive = appState.quizRepeat ? wrongCount === 0 : score >= 4;
+        const repeatBtn = wrongCount
+          ? `<button type="button" class="btn-pill btn-pill--primary" onclick="repeatWrongQuiz()">${wrongCount === 1 ? 'Falsche Frage wiederholen' : 'Falsche Fragen wiederholen'}</button>`
+          : ``;
+        const restartClass = wrongCount ? 'btn-pill' : 'btn-pill btn-pill--primary';
 
         stageEl.innerHTML = `<div class="stack-md">
-          <h3>Ergebnis: ${score} von ${QUIZ_QUESTIONS.length} Fragen richtig!</h3>
-          <div class="status-banner ${score >= 4 ? 'status-banner--positive' : 'status-banner--warning'}">
+          <h3>${heading}</h3>
+          <div class="status-banner ${positive ? 'status-banner--positive' : 'status-banner--warning'}">
             ${summaryMsg}
           </div>
           <div class="pill-row">
-            <button type="button" class="btn-pill btn-pill--primary" onclick="restartQuiz()">Quiz neu starten</button>
+            ${repeatBtn}
+            <button type="button" class="${restartClass}" onclick="restartQuiz()">Quiz neu starten</button>
             <button type="button" class="btn-pill" onclick="jumpQuizStep(0)">Antworten ansehen</button>
           </div>
         </div>`;
         return;
       }
 
-      const qIdx = appState.quizCurrent;
+      const qIdx = order[appState.quizCurrent];
       const q = QUIZ_QUESTIONS[qIdx];
       const pickedIdx = appState.quizAnswers[qIdx];
       const hasPicked = typeof pickedIdx === 'number';
@@ -2549,9 +2620,9 @@
         </div>`;
       }
 
-      const isLast = qIdx === QUIZ_QUESTIONS.length - 1;
+      const isLast = appState.quizCurrent === qCount - 1;
       stageEl.innerHTML = `<div>
-        <div class="kicker" style="margin-bottom:var(--space-sm);">Frage ${qIdx + 1} von ${QUIZ_QUESTIONS.length}</div>
+        <div class="kicker" style="margin-bottom:var(--space-sm);">Frage ${appState.quizCurrent + 1} von ${qCount}</div>
         <h3>${q.q}</h3>
         <div class="quiz-options">${optHtml}</div>
         ${feedbackHtml}
@@ -2596,6 +2667,7 @@
         // Fallback cleanly to default initial state
       }
 
+      normalizeQuizState();
       renderAll();
 
       // Track section visibility for exploration progress
