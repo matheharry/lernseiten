@@ -907,7 +907,7 @@
         </p>
         <img class="title-image"
              src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798818398/xmbw16kyr3givtvt6qlq.png"
-             alt=""Lachende Person mit Brille und zwei Daumen hoch"
+             alt="Lachende Person mit Brille und zwei Daumen hoch"
              width="398" height="398" loading="eager" decoding="async">
       </div>
 
@@ -1120,10 +1120,11 @@
             </div>
             <button type="button" class="btn btn-mastered btn-sm" id="master-btn-comma-right" aria-pressed="false" onclick="toggleMastery('comma-right')">Verstanden</button>
           </div>
-          <p>Die Zahl wird <strong>größer</strong>. Das Komma wandert um so viele Stellen nach <strong>rechts</strong>, wie die dekadische Einheit Nullen hat.</p>
+          <p>Die Zahl wird <strong>größer</strong>. Das Komma wandert um so viele Stellen nach <strong>rechts</strong>, wie die dekadische Einheit Nullen hat. Auch <strong>Teilen durch 0,1 / 0,01 / 0,001</strong> macht die Zahl größer: : 0,1 ist dasselbe wie · 10, : 0,01 wie · 100, : 0,001 wie · 1000.</p>
           <div class="callout-nested has-accent-spine">
             <span class="label-voice">Beispiel: 3,5 · 100 = 350</span>
             <p>Die <strong>100</strong> hat <strong>2 Nullen</strong> → 2 Schritte nach rechts: aus <strong>3,5</strong> wird erst <strong>35,</strong> und für den zweiten Schritt füllst du eine Null auf → <strong>350</strong>.</p>
+            <p>Genauso bei <strong>4,8 : 0,1 = 48</strong>: 0,1 hat 1 Dekadenstelle → 1 Schritt nach rechts.</p>
           </div>
         </div>
 
@@ -1156,6 +1157,8 @@
             <button type="button" class="pill-tab" onclick="loadHopperPreset('15', '*', '0,01')">15 · 0,01</button>
             <button type="button" class="pill-tab" onclick="loadHopperPreset('0,48', '*', '1000')">0,48 · 1000</button>
             <button type="button" class="pill-tab" onclick="loadHopperPreset('7,2', '/', '100')">7,2 : 100</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('4,8', '/', '0,1')">4,8 : 0,1</button>
+            <button type="button" class="pill-tab" onclick="loadHopperPreset('6,3', '/', '0,01')">6,3 : 0,01</button>
           </div>
         </div>
 
@@ -1178,9 +1181,9 @@
               <option value="100" selected>100 (2 Stellen)</option>
               <option value="1000">1000 (3 Stellen)</option>
               <option value="10000">10 000 (4 Stellen)</option>
-              <option value="0,1">0,1 (1 Stelle links)</option>
-              <option value="0,01">0,01 (2 Stellen links)</option>
-              <option value="0,001">0,001 (3 Stellen links)</option>
+              <option value="0,1">0,1 (1 Stelle)</option>
+              <option value="0,01">0,01 (2 Stellen)</option>
+              <option value="0,001">0,001 (3 Stellen)</option>
             </select>
           </div>
           <button type="button" class="btn btn-primary" id="hopper-step-btn" onclick="advanceHopperStep()">Nächster Schritt</button>
@@ -1229,7 +1232,7 @@
         </div>
         <img class="quiz-title-img"
              src="https://res.cloudinary.com/dbb1diepu/image/upload/v1795285035/f5fq6ppirpggk0w1mxsw.png"
-             alt=""Lachende Person mit Brille und zwei Daumen hoch"
+             alt="Lachende Person mit Brille und zwei Daumen hoch"
              width="398" height="398" loading="eager" decoding="async">
       </div>
 
@@ -1580,7 +1583,8 @@
         tone: `gold`,
         generate: function() {
           const pairs = [
-            [14, 15], [16, 25], [12, 35], [18, 15], [24, 25], [22, 15], [14, 25], [18, 5]
+            [14, 15], [16, 25], [12, 35], [18, 15], [24, 25], [22, 15], [14, 25], [18, 5],
+            [12, 15], [16, 15], [18, 25], [22, 25], [14, 35], [12, 45], [26, 15], [28, 25]
           ];
           const pair = pairs[Math.floor(Math.random() * pairs.length)];
           const a = pair[0];
@@ -1615,7 +1619,7 @@
         opLabel: `Division`,
         title: `9. Zweimal halbieren (: 4)`,
         summary: `Durch 4 zu teilen heißt ganz einfach: zweimal hintereinander durch 2 teilen.`,
-        why: `Weil 4 = 2 · 2 ist, ersetzt du eine unbequeme Division durch zwei schnelle Halbierungen, die auch bei großen Zahlen leicht gelingen.`,
+        why: `Weil 4 = 2 · 2 ist, ersetzt du eine unbequeme Division durch zwei schnelle Halbierungen, die auch bei großen Zahlen leicht gelingen. Es gilt natürlich auch: : 8 = : 2 : 2 : 2. usw.`,
         tone: `gold`,
         generate: function() {
           const q = 14 + Math.floor(Math.random() * 25);
@@ -1673,7 +1677,7 @@
           eq: `132 : 6`,
           answer: 22,
           steps: [
-            { label: `132 zerlegen in 120 + 12 (großes Stück)`, math: `120 : 6 = 20` },
+            { label: `132 zerlegen in 120 + 12 (großes Stück zuerst)`, math: `120 : 6 = 20` },
             { label: `Jetzt das kleine Stück teilen`, math: `12 : 6 = 2` },
             { label: `Beide Teilergebnisse addieren`, math: `20 + 2 = 22` }
           ]
@@ -2041,23 +2045,14 @@
         if (mapLeftDec[unit]) return { dir: -1, steps: mapLeftDec[unit] };
       } else {
         if (mapRight[unit]) return { dir: -1, steps: mapRight[unit] };
+        if (mapLeftDec[unit]) return { dir: 1, steps: mapLeftDec[unit] };
       }
       return { dir: 1, steps: 1 };
     }
 
     function handleHopperOpChange() {
       const opEl = document.getElementById(`hopper-op-select`);
-      const unitEl = document.getElementById(`hopper-unit-select`);
-      if (!opEl || !unitEl) return;
-      const isDiv = opEl.value === `/`;
-      Array.from(unitEl.options).forEach(function(opt) {
-        if (opt.value.indexOf(`,`) !== -1) {
-          opt.disabled = isDiv;
-        }
-      });
-      if (isDiv && unitEl.value.indexOf(`,`) !== -1) {
-        unitEl.value = `10`;
-      }
+      if (!opEl) return;
       updateHopperFromControls();
     }
 
@@ -2224,7 +2219,11 @@
       }
       if (expEl) {
         const dirWord = params.dir === 1 ? `rechts (Zahl wird größer)` : `links (Zahl wird kleiner)`;
-        expEl.textContent = `Das Komma wandert ${params.steps} ${params.steps === 1 ? `Stelle` : `Stellen`} nach ${dirWord}.`;
+        const decDiv = hopperConfig.op === `/` && hopperConfig.unit.indexOf(`,`) !== -1;
+        const decDivNote = decDiv
+          ? `Teilen durch ${hopperConfig.unit} ist dasselbe wie Mal ${Math.round(1 / Number(hopperConfig.unit.replace(`,`, `.`)))}. `
+          : ``;
+        expEl.textContent = `${decDivNote}Das Komma wandert ${params.steps} ${params.steps === 1 ? `Stelle` : `Stellen`} nach ${dirWord}.`;
       }
     }
 
@@ -2236,7 +2235,10 @@
       { eq: `0,48 · 1000`, ans: `rechts-3`, label: `3 Stellen nach rechts` },
       { eq: `6,2 · 0,1`, ans: `links-1`, label: `1 Stelle nach links` },
       { eq: `850 : 1000`, ans: `links-3`, label: `3 Stellen nach links` },
-      { eq: `0,07 · 10000`, ans: `rechts-4`, label: `4 Stellen nach rechts` }
+      { eq: `0,07 · 10000`, ans: `rechts-4`, label: `4 Stellen nach rechts` },
+      { eq: `4,8 : 0,1`, ans: `rechts-1`, label: `1 Stelle nach rechts` },
+      { eq: `2,5 : 0,01`, ans: `rechts-2`, label: `2 Stellen nach rechts` },
+      { eq: `0,6 : 0,001`, ans: `rechts-3`, label: `3 Stellen nach rechts` }
     ];
     let dirQuizIndex = 0;
     let dirStreak = 0;
@@ -2259,6 +2261,7 @@
         { key: `links-1`, text: `1 Stelle links` },
         { key: `links-2`, text: `2 Stellen links` },
         { key: `links-3`, text: `3 Stellen links` },
+        { key: `rechts-1`, text: `1 Stelle rechts` },
         { key: `rechts-2`, text: `2 Stellen rechts` },
         { key: `rechts-3`, text: `3 Stellen rechts` },
         { key: `rechts-4`, text: `4 Stellen rechts` }
@@ -2381,10 +2384,31 @@
             answerDisplay: formatGermanNumber(ans),
             hint: `10 000 hat 4 Nullen → wandere mit dem Komma 4 Stellen nach rechts und fülle leere Stellen mit 0 auf.`
           };
+        },
+        function() {
+          const base = Number((0.4 + Math.random() * 8.4).toFixed(1));
+          const decUnits = [
+            { str: `0,1`, factor: 0.1, steps: 1 },
+            { str: `0,01`, factor: 0.01, steps: 2 },
+            { str: `0,001`, factor: 0.001, steps: 3 }
+          ];
+          const du = decUnits[Math.floor(Math.random() * decUnits.length)];
+          const bStr = formatGermanNumber(base);
+          const ans = Number((base / du.factor).toPrecision(10));
+          return {
+            topic: `Kommaverschieben · Geteilt durch ${du.str}`,
+            eq: `${bStr} : ${du.str} = ?`,
+            answerNum: ans,
+            answerDisplay: formatGermanNumber(ans),
+            hint: `Geteilt durch ${du.str} ist wie mal ${Math.round(1 / du.factor)}: Wandere ${du.steps} ${du.steps === 1 ? `Stelle` : `Stellen`} nach rechts!`
+          };
         }
       ];
       return patterns[Math.floor(Math.random() * patterns.length)]();
     }
+
+    let lastChallengeEq = ``;
+    let lastChallengeTrickId = ``;
 
     function generateChallengeQuestion() {
       let useComma = false;
@@ -2394,18 +2418,36 @@
         useComma = Math.random() < 0.34;
       }
 
+      let q = null;
+      let trickId = ``;
       if (useComma) {
-        return generateCommaQuestion();
+        /* Bis zu 6 Versuche, damit nicht dieselbe Aufgabe wie zuletzt erscheint */
+        for (let i = 0; i < 6; i++) {
+          q = generateCommaQuestion();
+          if (q.eq !== lastChallengeEq) break;
+        }
+      } else {
+        /* Denselben Trick nicht zweimal hintereinander */
+        const pool = lastChallengeTrickId
+          ? TRICKS.filter(function(t) { return t.id !== lastChallengeTrickId; })
+          : TRICKS;
+        for (let i = 0; i < 8; i++) {
+          const t = pool[Math.floor(Math.random() * pool.length)];
+          const g = t.generate();
+          q = {
+            topic: `${t.opLabel} · ${t.title.replace(/^\d+\.\s*/, ``)}`,
+            eq: `${g.eq} = ?`,
+            answerNum: g.answer,
+            answerDisplay: String(g.answer),
+            hint: g.hint
+          };
+          trickId = t.id;
+          if (q.eq !== lastChallengeEq) break;
+        }
       }
-      const t = TRICKS[Math.floor(Math.random() * TRICKS.length)];
-      const g = t.generate();
-      return {
-        topic: `${t.opLabel} · ${t.title.replace(/^\d+\.\s*/, ``)}`,
-        eq: `${g.eq} = ?`,
-        answerNum: g.answer,
-        answerDisplay: String(g.answer),
-        hint: g.hint
-      };
+      lastChallengeEq = q.eq;
+      lastChallengeTrickId = trickId;
+      return q;
     }
 
     function formatTimer(sec) {
@@ -2460,6 +2502,8 @@
       challenge.attempted = 0;
       challenge.score = 0;
       challenge.streak = 0;
+      lastChallengeEq = ``;
+      lastChallengeTrickId = ``;
 
       const startBtn = document.getElementById(`challenge-start-btn`);
       const stopBtn = document.getElementById(`challenge-stop-btn`);
