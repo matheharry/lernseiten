@@ -507,6 +507,7 @@
 
       var BASE = new URL('./', window.location.href).href;
       var HASH_PREFIX = '#/seite/';
+      var CACHE_KEY = 'matheharry:lernseiten:tree';
 
       var FACH_NAMEN = {
         mathematik: 'Mathematik',
@@ -907,6 +908,42 @@
         if (state.pages.length) route();
       });
 
+      /* ---------- Zwischenspeicher ---------- */
+
+      function readCache() {
+        try {
+          var raw = window.localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.files)) return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeCache(files) {
+        try {
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), files: files }));
+        } catch (e) {
+          /* Speicher nicht verfuegbar */
+        }
+      }
+
+      function applyFiles(files, cachedAt) {
+        buildState(files);
+        syncSelectsForOverview();
+        renderOverview();
+        route();
+        if (cachedAt) {
+          var d = new Date(cachedAt);
+          var stamp = d.toLocaleDateString('de-AT') + ' ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+          els.status.className = 'status';
+          els.status.hidden = false;
+          els.status.textContent = 'GitHub ist gerade nicht erreichbar. Angezeigt wird der zuletzt gespeicherte Stand (' + stamp + ').';
+        }
+      }
+
       /* ---------- Start ---------- */
 
       fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })
@@ -918,12 +955,15 @@
           var files = (data.tree || [])
             .filter(function (e) { return e.type === 'blob' && /\.html?$/i.test(e.path); })
             .map(function (e) { return e.path; });
-          buildState(files);
-          syncSelectsForOverview();
-          renderOverview();
-          route();
+          writeCache(files);
+          applyFiles(files, 0);
         })
         .catch(function (err) {
+          var cached = readCache();
+          if (cached) {
+            applyFiles(cached.files, cached.ts || Date.now());
+            return;
+          }
           els.status.className = 'status error';
           els.status.hidden = false;
           els.status.textContent = 'Die Lernseiten konnten nicht geladen werden. Bitte die Seite neu laden. (' + err.message + ')';

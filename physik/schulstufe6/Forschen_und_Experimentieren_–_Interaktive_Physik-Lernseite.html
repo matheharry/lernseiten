@@ -1996,7 +1996,35 @@
     ];
 
     /* --- Persistence Helper --- */
+    const LS_KEY = 'matheharry:lernseite:' + location.pathname;
+
+    function loadSavedStateFromBrowser() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const fromHost = await window.notebookAppApi.getAppState();
+          if (fromHost && typeof fromHost === 'object') return fromHost;
+        } catch (e) {
+          /* Fall: aus dem Browser-Zwischenspeicher laden */
+        }
+      }
+      return loadSavedStateFromBrowser();
+    }
+
     async function saveState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(appState));
+      } catch (e) {
+        /* Speicher nicht verfuegbar */
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
         try {
           await window.notebookAppApi.setAppState(appState);
@@ -2829,18 +2857,12 @@
     async function initApp() {
       initOrderShuffle();
 
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
-        try {
-          var saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === 'object') {
-            for (var key in saved) {
-              if (Object.prototype.hasOwnProperty.call(saved, key)) {
-                appState[key] = saved[key];
-              }
-            }
+      var saved = await loadSavedState();
+      if (saved && typeof saved === 'object') {
+        for (var key in saved) {
+          if (Object.prototype.hasOwnProperty.call(saved, key)) {
+            appState[key] = saved[key];
           }
-        } catch (e) {
-          /* Start fresh */
         }
       }
 

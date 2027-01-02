@@ -2069,7 +2069,35 @@
 
     let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
+    const LS_KEY = 'matheharry:lernseite:' + location.pathname;
+
+    function loadSavedStateFromBrowser() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const fromHost = await window.notebookAppApi.getAppState();
+          if (fromHost && typeof fromHost === 'object') return fromHost;
+        } catch (e) {
+          /* Fall: aus dem Browser-Zwischenspeicher laden */
+        }
+      }
+      return loadSavedStateFromBrowser();
+    }
+
     async function persistState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(appState));
+      } catch (e) {
+        /* Speicher nicht verfuegbar */
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
         try {
           await window.notebookAppApi.setAppState(appState);
@@ -2986,15 +3014,9 @@
     }
 
     async function initApp() {
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
-        try {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === 'object') {
-            appState = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
-          }
-        } catch (e) {
-          // Use default state
-        }
+      const saved = await loadSavedState();
+      if (saved && typeof saved === 'object') {
+        appState = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
       }
       applyStateToDom();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {

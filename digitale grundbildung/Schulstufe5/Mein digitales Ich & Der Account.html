@@ -1571,7 +1571,35 @@
       quizAnswers: [null, null, null, null, null]
     };
 
+    const LS_KEY = 'matheharry:lernseite:' + location.pathname;
+
+    function loadSavedStateFromBrowser() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const fromHost = await window.notebookAppApi.getAppState();
+          if (fromHost && typeof fromHost === 'object') return fromHost;
+        } catch (e) {
+          /* Fall: aus dem Browser-Zwischenspeicher laden */
+        }
+      }
+      return loadSavedStateFromBrowser();
+    }
+
     function persistState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(appState));
+      } catch (e) {
+        /* Speicher nicht verfuegbar */
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         window.notebookAppApi.setAppState(appState).catch(() => {});
       }
@@ -1998,15 +2026,9 @@
     }
 
     document.addEventListener(`DOMContentLoaded`, async () => {
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-        try {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            appState = { ...appState, ...saved };
-          }
-        } catch (e) {
-          // Ignore storage errors in preview
-        }
+      const saved = await loadSavedState();
+      if (saved && typeof saved === `object`) {
+        appState = { ...appState, ...saved };
       }
 
       const inp = document.getElementById(`sentence-input`);

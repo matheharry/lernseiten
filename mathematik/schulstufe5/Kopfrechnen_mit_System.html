@@ -903,7 +903,7 @@
           <h1>Kopfrechnen mit System: Clever umformen statt mühsam raten</h1>
         </div>
         <p class="hero-subtitle">
-          Schnelle Kopfrechner rechnen schwere Aufgaben nicht nur schneller — sie verwandeln sie in leichte! Entdecke die besten Strategien für alle vier Grundrechnungsarten, das Kommaverschieben und teste dich in der 3-Minuten-Challenge.
+          Schnelle Kopfrechner rechnen schwere Aufgaben nicht nur schneller — sie verwandeln sie in leichte! Entdecke die besten Strategien für alle vier Grundrechnungsarten, das Kommaverschieben und teste dich in der Kopfrechen-Challenge.
         </p>
         <img class="title-image"
              src="https://res.cloudinary.com/dbb1diepu/image/upload/v1798818398/xmbw16kyr3givtvt6qlq.png"
@@ -915,7 +915,7 @@
         <a class="nav-pill" href="#sektion-lerntipps">1. Lerntipps &amp; Blitz-Check</a>
         <a class="nav-pill" href="#sektion-grundrechnen">2. Die 10 Rechentricks</a>
         <a class="nav-pill" href="#sektion-komma">3. Kommaverschieben</a>
-        <a class="nav-pill is-accent" href="#sektion-challenge">4. 3-Minuten-Challenge</a>
+        <a class="nav-pill is-accent" href="#sektion-challenge">4. Kopfrechen-Challenge</a>
       </nav>
 
       <div class="progress-strip" aria-live="polite">
@@ -1225,7 +1225,7 @@
       <div class="section-head quiz-head">
         <div class="section-head-copy">
           <span class="section-kicker">Teil 4 · Training im Kopf</span>
-          <h2>Die 3-Minuten-Kopfrechen-Challenge</h2>
+          <h2>Die Kopfrechen-Challenge: 1, 3 oder 5 Minuten</h2>
           <p class="section-lead">
             Jetzt bist du dran! Stelle dir die Tricks im Kopf vor, tippe dein Ergebnis ein und nutze bei kniffligen Aufgaben jederzeit den Tipp-Button. Es zählt jedes sichere Ergebnis.
           </p>
@@ -1244,9 +1244,18 @@
             <button type="button" class="pill-tab" id="mix-comma" onclick="setChallengeMix('comma')">Nur Kommaverschieben</button>
           </div>
           <div class="trick-actions-row">
-            <button type="button" class="btn btn-primary" id="challenge-start-btn" onclick="startChallenge()">3-Minuten-Challenge starten</button>
+            <button type="button" class="btn btn-primary" id="challenge-start-btn" onclick="startChallenge()">Challenge starten</button>
             <button type="button" class="btn btn-ivory btn-sm" id="challenge-stop-btn" onclick="handleStopChallenge(this)" disabled>Beenden</button>
           </div>
+        </div>
+
+        <div class="trick-card-top">
+          <div class="pill-tabs" role="radiogroup" aria-label="Dauer der Challenge">
+            <button type="button" class="pill-tab" id="dur-60" onclick="setChallengeDuration(60)">1 Minute</button>
+            <button type="button" class="pill-tab is-active" id="dur-180" onclick="setChallengeDuration(180)">3 Minuten</button>
+            <button type="button" class="pill-tab" id="dur-300" onclick="setChallengeDuration(300)">5 Minuten</button>
+          </div>
+          <span class="label-voice" id="challenge-duration-info">Dauer: 3 Minuten</span>
         </div>
 
         <div class="challenge-hud">
@@ -1322,7 +1331,8 @@
       masteredIds: [],
       dailyMinutes: 12,
       bestScore: 0,
-      bestCorrect: 0
+      bestCorrect: 0,
+      bestByDuration: {}
     };
 
     const TRICKS = [
@@ -1992,9 +2002,11 @@
       if (fillEl) fillEl.style.transform = `scaleX(${count / TOTAL_MASTERY_ITEMS})`;
       if (barEl) barEl.setAttribute(`aria-valuenow`, String(count));
       if (badgeEl) {
-        badgeEl.textContent = appState.bestScore > 0
-          ? `Bestleistung: ${appState.bestScore} Pkt. (${appState.bestCorrect} richtig)`
-          : `Bestleistung: noch kein Lauf`;
+        const durLabel = challenge.duration === 60 ? `1 Min.` : (challenge.duration === 300 ? `5 Min.` : `3 Min.`);
+        const best = appState.bestByDuration[String(challenge.duration)];
+        badgeEl.textContent = best && best.score > 0
+          ? `Bestleistung (${durLabel}): ${best.score} Pkt. (${best.correct} richtig)`
+          : `Bestleistung (${durLabel}): noch kein Lauf`;
       }
     }
 
@@ -2010,6 +2022,7 @@
       appState.masteredIds = [];
       appState.bestScore = 0;
       appState.bestCorrect = 0;
+      appState.bestByDuration = {};
       updateMasteryUI();
       saveState();
     }
@@ -2296,7 +2309,15 @@
     }
 
     function nextDirectionQuestion() {
-      dirQuizIndex = (dirQuizIndex + 1) % DIR_QUESTIONS.length;
+      if (DIR_QUESTIONS.length < 2) {
+        renderDirectionQuestion();
+        return;
+      }
+      let next = dirQuizIndex;
+      while (next === dirQuizIndex) {
+        next = Math.floor(Math.random() * DIR_QUESTIONS.length);
+      }
+      dirQuizIndex = next;
       renderDirectionQuestion();
     }
 
@@ -2306,7 +2327,9 @@
     let challenge = {
       active: false,
       mix: `all`,
+      duration: 180,
       secondsLeft: 180,
+      repeatQueue: [],
       timerId: null,
       correct: 0,
       attempted: 0,
@@ -2322,6 +2345,26 @@
         const btn = document.getElementById(`mix-${m}`);
         if (btn) btn.classList.toggle(`is-active`, m === mix);
       });
+    }
+
+    function setChallengeDuration(seconds) {
+      if (challenge.active) return;
+      if (seconds !== 60 && seconds !== 180 && seconds !== 300) return;
+      challenge.duration = seconds;
+      challenge.secondsLeft = seconds;
+      [60, 180, 300].forEach(function(d) {
+        const btn = document.getElementById(`dur-${d}`);
+        if (btn) btn.classList.toggle(`is-active`, d === seconds);
+      });
+      const info = document.getElementById(`challenge-duration-info`);
+      const label = seconds === 60 ? `1 Minute` : (seconds === 300 ? `5 Minuten` : `3 Minuten`);
+      if (info) info.textContent = `Dauer: ${label}`;
+      updateChallengeHUD();
+      updateMasteryUI();
+    }
+
+    function durationLabel(seconds) {
+      return seconds === 60 ? `1 Minute` : (seconds === 300 ? `5 Minuten` : `3 Minuten`);
     }
 
     function generateCommaQuestion() {
@@ -2400,7 +2443,8 @@
             eq: `${bStr} : ${du.str} = ?`,
             answerNum: ans,
             answerDisplay: formatGermanNumber(ans),
-            hint: `Geteilt durch ${du.str} ist wie mal ${Math.round(1 / du.factor)}: Wandere ${du.steps} ${du.steps === 1 ? `Stelle` : `Stellen`} nach rechts!`
+            hint: `Geteilt durch ${du.str} ist wie mal ${Math.round(1 / du.factor)}: Wandere ${du.steps} ${du.steps === 1 ? `Stelle` : `Stellen`} nach rechts!`,
+            repeatable: true
           };
         }
       ];
@@ -2426,6 +2470,7 @@
           q = generateCommaQuestion();
           if (q.eq !== lastChallengeEq) break;
         }
+        q.repeatable = true;
       } else {
         /* Denselben Trick nicht zweimal hintereinander */
         const pool = lastChallengeTrickId
@@ -2439,7 +2484,8 @@
             eq: `${g.eq} = ?`,
             answerNum: g.answer,
             answerDisplay: String(g.answer),
-            hint: g.hint
+            hint: g.hint,
+            repeatable: true
           };
           trickId = t.id;
           if (q.eq !== lastChallengeEq) break;
@@ -2471,8 +2517,31 @@
       if (streakEl) streakEl.textContent = String(challenge.streak);
     }
 
+    function queueRepeatQuestion(q) {
+      if (!q || !q.repeatable) return;
+      if (challenge.repeatQueue.length >= 8) return;
+      const exists = challenge.repeatQueue.some(function(item) { return item.q.eq === q.eq; });
+      if (exists) return;
+      /* Kommt nach drei anderen Aufgaben noch einmal dran */
+      challenge.repeatQueue.push({ q: q, wait: 3 });
+    }
+
+    function pickNextChallengeQuestion() {
+      for (let i = 0; i < challenge.repeatQueue.length; i++) {
+        challenge.repeatQueue[i].wait -= 1;
+      }
+      const dueIdx = challenge.repeatQueue.findIndex(function(item) { return item.wait <= 0; });
+      if (dueIdx !== -1) {
+        const item = challenge.repeatQueue.splice(dueIdx, 1)[0];
+        return Object.assign({}, item.q, { isRepeat: true });
+      }
+      return generateChallengeQuestion();
+    }
+
     function loadNextChallengeQuestion() {
-      challenge.currentQ = generateChallengeQuestion();
+      const nextQ = pickNextChallengeQuestion();
+      if (nextQ.isRepeat) nextQ.topic = `Wiederholung · ${nextQ.topic}`;
+      challenge.currentQ = nextQ;
       challenge.hintUsed = false;
 
       const badge = document.getElementById(`challenge-topic-badge`);
@@ -2497,11 +2566,12 @@
     function startChallenge() {
       if (challenge.timerId) clearInterval(challenge.timerId);
       challenge.active = true;
-      challenge.secondsLeft = 180;
+      challenge.secondsLeft = challenge.duration;
       challenge.correct = 0;
       challenge.attempted = 0;
       challenge.score = 0;
       challenge.streak = 0;
+      challenge.repeatQueue = [];
       lastChallengeEq = ``;
       lastChallengeTrickId = ``;
 
@@ -2584,10 +2654,15 @@
       if (badge) badge.textContent = `Runde beendet`;
       if (qEl) qEl.textContent = `Geschafft: ${challenge.correct} richtige Lösungen!`;
 
+      const durKey = String(challenge.duration);
+      const prevBest = appState.bestByDuration[durKey];
       let newRecord = false;
-      if (challenge.score > appState.bestScore) {
-        appState.bestScore = challenge.score;
-        appState.bestCorrect = challenge.correct;
+      if (challenge.score > 0 && (!prevBest || challenge.score > prevBest.score)) {
+        appState.bestByDuration[durKey] = { score: challenge.score, correct: challenge.correct };
+        if (challenge.score > appState.bestScore) {
+          appState.bestScore = challenge.score;
+          appState.bestCorrect = challenge.correct;
+        }
         newRecord = true;
         updateMasteryUI();
         saveState();
@@ -2601,7 +2676,7 @@
           : `Starke Leistung: ${challenge.score} Punkte!`;
       }
       if (sumDet) {
-        sumDet.textContent = `Du hast ${challenge.correct} von ${challenge.attempted} Aufgaben richtig gelöst (${acc} % Trefferquote). ${challenge.score > 0 ? `Jede geübte Strategie sitzt beim nächsten Mal noch schneller.` : `Probiere gleich die nächste Runde!`}`;
+        sumDet.textContent = `In ${durationLabel(challenge.duration)} hast du ${challenge.correct} von ${challenge.attempted} Aufgaben richtig gelöst (${acc} % Trefferquote). ${challenge.score > 0 ? `Jede geübte Strategie sitzt beim nächsten Mal noch schneller.` : `Probiere gleich die nächste Runde!`}`;
       }
       updateChallengeHUD();
     }
@@ -2626,6 +2701,7 @@
       if (!challenge.active || !challenge.currentQ) return;
       challenge.attempted += 1;
       challenge.streak = 0;
+      queueRepeatQuestion(challenge.currentQ);
       const fbEl = document.getElementById(`challenge-feedback`);
       if (fbEl) {
         fbEl.className = `feedback-box is-visible is-err`;
@@ -2664,6 +2740,7 @@
         fbEl.textContent = `Richtig! ${challenge.currentQ.eq.replace(`?`, challenge.currentQ.answerDisplay)} (+${pts} Punkte)`;
       } else {
         challenge.streak = 0;
+        queueRepeatQuestion(challenge.currentQ);
         fbEl.className = `feedback-box is-visible is-err`;
         fbEl.textContent = `Knapp daneben (${inp.value.trim()}). Richtig ist ${challenge.currentQ.answerDisplay}. Tipp: ${challenge.currentQ.hint}`;
       }
@@ -2675,14 +2752,44 @@
     /* ==========================================================================
        APP INIT & SHIM SYNC
        ========================================================================== */
+    const LS_KEY = `matheharry:lernseite:` + location.pathname;
+
+    function loadSavedStateFromBrowser() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const fromHost = await window.notebookAppApi.getAppState();
+          if (fromHost && typeof fromHost === `object`) return fromHost;
+        } catch (e) {
+          /* Fall: aus dem Browser-Zwischenspeicher laden */
+        }
+      }
+      return loadSavedStateFromBrowser();
+    }
+
     async function saveState() {
+      const payload = {
+        masteredIds: appState.masteredIds,
+        dailyMinutes: appState.dailyMinutes,
+        bestScore: appState.bestScore,
+        bestCorrect: appState.bestCorrect,
+        bestByDuration: appState.bestByDuration
+      };
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(payload));
+      } catch (e) {
+        /* Speicher nicht verfuegbar */
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-        await window.notebookAppApi.setAppState({
-          masteredIds: appState.masteredIds,
-          dailyMinutes: appState.dailyMinutes,
-          bestScore: appState.bestScore,
-          bestCorrect: appState.bestCorrect
-        });
+        await window.notebookAppApi.setAppState(payload);
       }
     }
 
@@ -2693,14 +2800,19 @@
       renderDirectionQuestion();
       updateChallengeHUD();
 
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-        const saved = await window.notebookAppApi.getAppState();
-        if (saved && typeof saved === `object`) {
-          if (Array.isArray(saved.masteredIds)) appState.masteredIds = saved.masteredIds;
-          if (typeof saved.dailyMinutes === `number`) appState.dailyMinutes = saved.dailyMinutes;
-          if (typeof saved.bestScore === `number`) appState.bestScore = saved.bestScore;
-          if (typeof saved.bestCorrect === `number`) appState.bestCorrect = saved.bestCorrect;
+      const saved = await loadSavedState();
+      if (saved && typeof saved === `object`) {
+        if (Array.isArray(saved.masteredIds)) appState.masteredIds = saved.masteredIds;
+        if (typeof saved.dailyMinutes === `number`) appState.dailyMinutes = saved.dailyMinutes;
+        if (typeof saved.bestScore === `number`) appState.bestScore = saved.bestScore;
+        if (typeof saved.bestCorrect === `number`) appState.bestCorrect = saved.bestCorrect;
+        if (saved.bestByDuration && typeof saved.bestByDuration === `object`) {
+          appState.bestByDuration = saved.bestByDuration;
         }
+      }
+      /* Alte Bestleistung ohne Dauer gilt fuer die 3-Minuten-Runde */
+      if (appState.bestScore > 0 && !appState.bestByDuration[`180`]) {
+        appState.bestByDuration[`180`] = { score: appState.bestScore, correct: appState.bestCorrect };
       }
 
       const sliderEl = document.getElementById(`plan-minutes-slider`);
